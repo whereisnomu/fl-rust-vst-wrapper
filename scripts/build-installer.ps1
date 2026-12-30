@@ -24,14 +24,16 @@ foreach ($name in @("FL Rust Wrapper.vst3","FL Rust Wrapper Effect.vst3")) {
     if (!(Test-Path -LiteralPath (Join-Path $src "Contents/x86_64-win/fl-wrapper-worker-x86.exe"))) { throw "Build both bundles first" }
     Copy-Item -LiteralPath $src -Destination (Join-Path $payload $name) -Recurse
 }
+Invoke-InstallerProcess $Python @((Join-Path $root "scripts/release_check.py"),"--write-manifest",$payload)
 $release = Join-Path $root "releases"
 New-Item -ItemType Directory -Force -Path $release | Out-Null
 Invoke-InstallerProcess $Python @("-m","PyInstaller","--noconfirm","--onefile","--windowed",
     "--name","FL-Rust-Wrapper-Setup","--paths",(Join-Path $root "scripts"),
-    "--add-data",($payload + ";payload"),"--distpath",$release,"--workpath",(Join-Path $build "work"),
+    "--add-data",($payload + ";payload"),"--distpath",(Join-Path $build "compiled"),"--workpath",(Join-Path $build "work"),
     "--specpath",$build,(Join-Path $root "installer/installer.py"))
-$exe = Join-Path $release "FL-Rust-Wrapper-Setup.exe"
+$exe = Join-Path $build "compiled/FL-Rust-Wrapper-Setup.exe"
 Invoke-InstallerProcess $exe @("--self-test")
 $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+Copy-Item -LiteralPath $exe -Destination (Join-Path $release "FL-Rust-Wrapper-Setup.exe") -Force
 [IO.File]::WriteAllText((Join-Path $release "FL-Rust-Wrapper-Setup.sha256"), ($hash + "  FL-Rust-Wrapper-Setup.exe" + [Environment]::NewLine))
 Write-Output "Installer verified: $exe"

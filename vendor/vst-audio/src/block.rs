@@ -4,7 +4,17 @@ use std::{
     time::{Duration, Instant},
 };
 use vst_audio_protocol::{Capabilities, ProcessingSetup};
-use vst_audio_ring::{BlockError, Geometry, SampleFormat, SlotReader, SlotWriter};
+use vst_audio_ring::{BlockError, Geometry, SampleFormat, SlotReader, SlotWriter, Wait, Waited};
+
+/// Waiting policy for dedicated non-realtime rendering only.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum OfflineWaitStrategy {
+    /// Wait for the worker's existing completion event, checking the ring afterward.
+    #[default]
+    Event,
+    /// Original sleep-based polling, retained for diagnostics.
+    Polling,
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum BlockStatus {
@@ -217,7 +227,7 @@ impl BlockEndpoint {
         {
             return Err(RenderError::InvalidBuffer);
         }
-        self.wait_for_due(started, timeout)?;
+        self.wait_for_due(started, timeout, OfflineWaitStrategy::Event)?;
         let priming = self.active.lane.next_block() < u64::from(self.depth);
         let status = self.process_ready(
             |slot| {
@@ -265,7 +275,7 @@ impl BlockEndpoint {
         {
             return Err(RenderError::InvalidBuffer);
         }
-        self.wait_for_due(started, timeout)?;
+        self.wait_for_due(started, timeout, OfflineWaitStrategy::Event)?;
         let priming = self.active.lane.next_block() < u64::from(self.depth);
         let status = self.process_ready(
             |slot| {
@@ -436,16 +446,39 @@ impl BlockEndpoint {
         self.process_ready_with_publication(write, read)
     }
 
-    pub(crate) fn wait_for_due(&mut self, started: Instant, timeout: Duration) -> Result<(), RenderError> {
+    pub(crate) fn wait_for_due(
+        &mut self,
+        started: Instant,
+        timeout: Duration,
+        strategy: OfflineWaitStrategy,
+    ) -> Result<(), RenderError> {
         loop {
             self.check_render_generation()?;
             if self.active.lane.due_completed() != Some(false) {
                 return Ok(());
             }
-            if started.elapsed() >= timeout {
+            let elapsed = started.elapsed();
+            if elapsed >= timeout {
                 return Err(RenderError::TimedOut);
             }
-            std::thread::sleep(Duration::from_micros(100));
+            match strategy {
+                OfflineWaitStrategy::Polling => std::thread::sleep(Duration::from_micros(100)),
+                OfflineWaitStrategy::Event => {
+                    // The event is only a hint. It may be stale or coalesced, so
+                    // the ring sequence remains the authority on every wake.
+                    // Bound each wait to recheck recovery and lifecycle gates.
+                    let remaining = timeout.saturating_sub(elapsed);
+                    if self
+                        .active
+                        .done
+                        .wait(remaining.min(Duration::from_millis(10)))
+                        == Waited::PeerGone
+                    {
+                        self.check_render_generation()?;
+                        return Err(RenderError::NotRunning);
+                    }
+                }
+            }
         }
     }
 

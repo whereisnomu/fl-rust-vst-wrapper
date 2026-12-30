@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<offline_wait_study date="2026-12-30T16:55:54.656629+03:00" scope="headless nested A/B" seconds="5" repeats="3">
+  <plugin name="khs-gain" path="C:\Program Files\Common Files\VST3\kiloHearts\kHs Gain.vst3">
+    <run strategy="polling" repeat="0" offline_wall_ms="986.081" offline_cpu_ms="78.125" offline_audio_s="5.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" inner_fast="true" />
+    <run strategy="event" repeat="0" offline_wall_ms="23.722" offline_cpu_ms="15.625" offline_audio_s="5.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" inner_fast="true" />
+    <run strategy="event" repeat="1" offline_wall_ms="18.574" offline_cpu_ms="15.625" offline_audio_s="5.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" inner_fast="true" />
+    <run strategy="polling" repeat="1" offline_wall_ms="982.442" offline_cpu_ms="109.375" offline_audio_s="5.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" inner_fast="true" />
+    <run strategy="polling" repeat="2" offline_wall_ms="979.417" offline_cpu_ms="0.000" offline_audio_s="5.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" inner_fast="true" />
+    <run strategy="event" repeat="2" offline_wall_ms="25.100" offline_cpu_ms="15.625" offline_audio_s="5.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" inner_fast="true" />
+    <median strategy="polling" wall_ms="982.442" cpu_ms="78.125" />
+    <median strategy="event" wall_ms="23.722" cpu_ms="15.625" />
+  </plugin>
+  <plugin name="fixture-instrument" path="dist\FL Wrapper Test.vst3" audio_hash_match="true">
+    <run strategy="polling" repeat="0" offline_wall_ms="972.142" offline_cpu_ms="46.875" offline_audio_s="5.000" offline_misses="0" offline_peak="0.078740" offline_wait_failed="false" audio_hash="fcfb552596af8425" inner_fast="true" />
+    <run strategy="event" repeat="0" offline_wall_ms="24.658" offline_cpu_ms="15.625" offline_audio_s="5.000" offline_misses="0" offline_peak="0.078740" offline_wait_failed="false" audio_hash="fcfb552596af8425" inner_fast="true" />
+    <run strategy="event" repeat="1" offline_wall_ms="24.512" offline_cpu_ms="62.500" offline_audio_s="5.000" offline_misses="0" offline_peak="0.078740" offline_wait_failed="false" audio_hash="fcfb552596af8425" inner_fast="true" />
+    <run strategy="polling" repeat="1" offline_wall_ms="974.525" offline_cpu_ms="31.250" offline_audio_s="5.000" offline_misses="0" offline_peak="0.078740" offline_wait_failed="false" audio_hash="fcfb552596af8425" inner_fast="true" />
+    <run strategy="polling" repeat="2" offline_wall_ms="976.504" offline_cpu_ms="46.875" offline_audio_s="5.000" offline_misses="0" offline_peak="0.078740" offline_wait_failed="false" audio_hash="fcfb552596af8425" inner_fast="true" />
+    <run strategy="event" repeat="2" offline_wall_ms="26.243" offline_cpu_ms="15.625" offline_audio_s="5.000" offline_misses="0" offline_peak="0.078740" offline_wait_failed="false" audio_hash="fcfb552596af8425" inner_fast="true" />
+    <median strategy="polling" wall_ms="974.525" cpu_ms="46.875" />
+    <median strategy="event" wall_ms="24.658" cpu_ms="15.625" />
+  </plugin>
+</offline_wait_study>

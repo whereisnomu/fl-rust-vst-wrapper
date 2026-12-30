@@ -1,5 +1,6 @@
 """Per-user FL Rust Wrapper installer and menu synchronizer."""
 import ctypes
+from contextlib import ExitStack
 import hashlib
 import json
 import os
@@ -12,6 +13,7 @@ import traceback
 import winreg
 
 import menu_bridge as menu
+from bundle_install import FileChanges, install_bundle, verify_payload
 
 APP = Path(os.environ["LOCALAPPDATA"]) / "FLRustWrapper"
 BACK = Path(os.environ["LOCALAPPDATA"]) / "FLWrapperTest/menu-originals"
@@ -42,6 +44,7 @@ def manifest(root):
 
 
 def validate_payload():
+    verify_payload(PAYLOAD, [module.name for module in MODULES])
     for module in MODULES:
         root = PAYLOAD / module.name
         for name, machine in ((module.name, b"\x64\x86"), ("fl-wrapper-worker.exe", b"\x64\x86"),
@@ -115,59 +118,72 @@ def install():
                                    for n in (mod.name, "fl-wrapper-worker.exe")):
             raise ValueError("Unrecognized bundle: " + str(mod))
     backup.mkdir(parents=True)
-    changed = []
     applied = []
+    files = FileChanges()
     try:
-        for mod in MODULES:
-            source = PAYLOAD / mod.name
-            saved = backup / mod.name
-            if mod.exists():
-                shutil.copytree(mod, saved)
-            changed.append((mod, saved))
-            shutil.copytree(source, mod, dirs_exist_ok=True)
-            if manifest(source) != {k: v for k, v in manifest(mod).items() if k in manifest(source)}:
-                raise ValueError("Bundle verification failed")
-        for kind in KINDS:
-            menu.register(DB / kind)
-        plans, skipped = menu.bulk(DB, BACK)
-        menu.apply(plans)
-        applied = [p for p in plans if p[3] != p[4]]
-        APP.mkdir(parents=True, exist_ok=True)
-        if Path(sys.executable).resolve() != EXE.resolve():
-            EXE.parent.mkdir(parents=True, exist_ok=True)
-            if not EXE.exists():
-                shutil.copy2(sys.executable, EXE)
-        (APP / "active-runtime.txt").write_text(str(EXE), encoding="utf-8")
-        shortcut()
-        migrate_legacy_shortcut(backup)
-        (APP / "installed.json").write_text(json.dumps({m.name: manifest(PAYLOAD/m.name) for m in MODULES}, indent=2))
+        with ExitStack() as bundles:
+            for mod in MODULES:
+                bundles.enter_context(install_bundle(PAYLOAD / mod.name, mod, backup / mod.name))
+            for kind, module in zip(KINDS, MODULES):
+                entry = DB / "Installed" / kind / "VST3" / (module.stem + ".fst")
+                files.run((entry, entry.with_suffix(".nfo"), DB / "Installed/.Plugins.ini"),
+                          lambda kind=kind: menu.register(DB / kind))
+            plans, skipped = menu.bulk(DB, BACK)
+            menu.apply(plans)
+            applied = [p for p in plans if p[3] != p[4]]
+            APP.mkdir(parents=True, exist_ok=True)
+            if Path(sys.executable).resolve() != EXE.resolve():
+                EXE.parent.mkdir(parents=True, exist_ok=True)
+                if not EXE.exists():
+                    shutil.copy2(sys.executable, EXE)
+            files.run((APP / "active-runtime.txt",),
+                      lambda: (APP / "active-runtime.txt").write_text(str(EXE), encoding="utf-8"))
+            files.run((LINK,), shortcut)
+            files.run((STARTUP / "FL Rust Menu.lnk",), lambda: migrate_legacy_shortcut(backup))
+            files.run((APP / "installed.json",), lambda: (APP / "installed.json").write_text(
+                json.dumps({m.name: manifest(PAYLOAD/m.name) for m in MODULES}, indent=2), encoding="utf-8"))
     except Exception:
-        for path, _, _, before, after in reversed(applied):
-            if path.read_bytes() == after:
-                menu.replace(path, after, before)
-        for mod, saved in reversed(changed):
-            if saved.exists():
-                shutil.copytree(saved, mod, dirs_exist_ok=True)
-            else:
-                for src in (PAYLOAD / mod.name).rglob("*"):
-                    if src.is_file():
-                        dst = mod / src.relative_to(PAYLOAD / mod.name)
-                        if dst.is_file() and digest(dst) == digest(src):
-                            dst.unlink()
+        try:
+            for path, _, _, before, after in reversed(applied):
+                if path.read_bytes() == after:
+                    menu.replace(path, after, before)
+        finally:
+            files.rollback()
         raise
     subprocess.Popen([str(EXE), "--watch"], creationflags=subprocess.CREATE_NO_WINDOW)
     return len(plans), len(skipped), backup
 
 
+def runtime_is_active():
+    try:
+        return LINK.is_file() and (APP / "active-runtime.txt").read_text(encoding="utf-8") == str(EXE)
+    except OSError:
+        return False
+
+
 def watch():
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.CreateMutexW.restype = ctypes.c_void_p
-    handle = kernel.CreateMutexW(None, False, r"Local\FLRustMenuSync")
-    if not handle or ctypes.get_last_error() == 183:
+    kernel.CloseHandle.argtypes = [ctypes.c_void_p]
+    handle = None
+    # An older runtime may still own the mutex during an update.
+    for _ in range(60):
+        if not runtime_is_active():
+            return
+        ctypes.set_last_error(0)
+        handle = kernel.CreateMutexW(None, False, r"Local\FLRustMenuSync")
+        if not handle:
+            return
+        if ctypes.get_last_error() != 183:
+            break
+        kernel.CloseHandle(handle)
+        handle = None
+        time.sleep(0.5)
+    if not handle:
         return
     previous = None
     APP.mkdir(parents=True, exist_ok=True)
-    while LINK.exists() and (APP / "active-runtime.txt").read_text(encoding="utf-8") == str(EXE):
+    while runtime_is_active():
         try:
             state = (tuple(menu.intact(m) for m in MODULES), tuple(sorted(
                 (str(p), p.stat().st_mtime_ns) for kind in KINDS for p in (DB/kind).rglob("*.fst"))))
@@ -181,6 +197,7 @@ def watch():
             with (APP / "sync.log").open("a", encoding="utf-8") as log:
                 traceback.print_exc(file=log)
         time.sleep(8)
+    kernel.CloseHandle(handle)
 
 
 def restore_menu():
@@ -203,6 +220,10 @@ if (!$l.TargetPath.StartsWith($env:FLRW_APP + '\', [StringComparison]::OrdinalIg
 def main():
     if "--self-test" in sys.argv:
         validate_payload()
+        if "--report" in sys.argv:
+            path = Path(sys.argv[sys.argv.index("--report") + 1])
+            path.write_text(json.dumps(verify_payload(PAYLOAD, [m.name for m in MODULES]),
+                                       sort_keys=True), encoding="utf-8")
         return
     if "--watch" in sys.argv:
         watch()
@@ -211,19 +232,28 @@ def main():
     from tkinter import messagebox
     root = tk.Tk()
     root.withdraw()
-    if "--restore-menu" in sys.argv:
-        if messagebox.askokcancel("FL Rust Wrapper", "Restore original FL favourites and stop menu sync? Close FL Studio first."):
+    restore_requested = "--restore-menu" in sys.argv
+    if not restore_requested and ((APP / "installed.json").exists() or LINK.exists()):
+        choice = messagebox.askyesnocancel(
+            "FL Rust Wrapper",
+            "Установленная версия обнаружена.\nДа — обновить. Нет — вернуть штатное меню FL.\nОтмена — выйти."
+        )
+        if choice is None:
+            return
+        restore_requested = not choice
+    if restore_requested:
+        if messagebox.askokcancel("FL Rust Wrapper", "Вернуть исходное меню FL и остановить синхронизацию? Сначала закройте FL Studio."):
             try:
                 restore_menu()
-                messagebox.showinfo("FL Rust Wrapper", "Original favourites restored. VST3 bundles remain installed.")
+                messagebox.showinfo("FL Rust Wrapper", "Исходное меню восстановлено. Пакеты VST3 остаются для сохранённых проектов.")
             except Exception as exc:
                 messagebox.showerror("FL Rust Wrapper", str(exc))
         return
-    if not messagebox.askokcancel("FL Rust Wrapper", "Install for the current Windows user?\nClose FL Studio first. Eligible VST favourites will use Rust Wrapper. Originals are backed up. Menu sync starts at sign-in."):
+    if not messagebox.askokcancel("FL Rust Wrapper", "Установить для текущего пользователя Windows?\nЗакройте FL Studio. Исходные избранные будут сохранены. Синхронизация меню запускается при входе в Windows."):
         return
     try:
         count, skipped, backup = install()
-        messagebox.showinfo("FL Rust Wrapper", f"Installation complete.\nUpdated: {count}\nSkipped: {skipped}\nBackup: {backup}\nStart FL Studio normally.")
+        messagebox.showinfo("FL Rust Wrapper", f"Установка завершена.\nОбновлено: {count}\nПропущено: {skipped}\nКопия: {backup}\nЗапустите FL Studio обычным способом.")
     except Exception as exc:
         APP.mkdir(parents=True, exist_ok=True)
         (APP / "install-error.log").write_text(traceback.format_exc(), encoding="utf-8")

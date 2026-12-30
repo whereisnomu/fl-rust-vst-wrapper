@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vst_cost_profile date="2026-12-30T16:31:13.880311+03:00" os_cache="uncontrolled" prewarm="disabled" rate="48000" block="128" scope="headless, no DAW" study="independent unpaced direct endpoints, 30 seconds per instance" plugin_process_mode="offline" midi="32 simultaneous notes for instrument">
+  <plugin name="Fixture effect">
+    <batch jobs="1" instances="4" total_wall_s="23.780" audio_s="120.000" cpu_ms="656.250">
+      <run scan_ms="33.681" outer_ms="33.195" ready_ms="33.198" offline_wall_ms="5867.778" offline_cpu_ms="234.375" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="28.082" outer_ms="28.532" ready_ms="28.536" offline_wall_ms="5862.063" offline_cpu_ms="62.500" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="27.738" outer_ms="27.422" ready_ms="27.424" offline_wall_ms="5881.754" offline_cpu_ms="203.125" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="28.690" outer_ms="28.930" ready_ms="28.934" offline_wall_ms="5821.939" offline_cpu_ms="156.250" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+    </batch>
+    <batch jobs="2" instances="4" total_wall_s="11.830" audio_s="120.000" cpu_ms="406.250">
+      <run scan_ms="40.546" outer_ms="43.508" ready_ms="43.511" offline_wall_ms="5834.955" offline_cpu_ms="93.750" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="40.970" outer_ms="43.434" ready_ms="43.439" offline_wall_ms="5832.863" offline_cpu_ms="62.500" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="28.899" outer_ms="27.155" ready_ms="27.156" offline_wall_ms="5776.649" offline_cpu_ms="125.000" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="29.954" outer_ms="28.659" ready_ms="28.660" offline_wall_ms="5776.964" offline_cpu_ms="125.000" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+    </batch>
+    <batch jobs="4" instances="4" total_wall_s="5.979" audio_s="120.000" cpu_ms="1031.250">
+      <run scan_ms="39.048" outer_ms="34.699" ready_ms="34.701" offline_wall_ms="5841.610" offline_cpu_ms="187.500" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="36.483" outer_ms="38.872" ready_ms="38.873" offline_wall_ms="5841.022" offline_cpu_ms="281.250" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="35.767" outer_ms="36.724" ready_ms="36.728" offline_wall_ms="5857.292" offline_cpu_ms="343.750" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="36.502" outer_ms="38.860" ready_ms="38.862" offline_wall_ms="5838.412" offline_cpu_ms="218.750" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+    </batch>
+  </plugin>
+  <plugin name="kHs Gain">
+    <batch jobs="1" instances="4" total_wall_s="24.202" audio_s="120.000" cpu_ms="843.750">
+      <run scan_ms="76.666" outer_ms="77.497" ready_ms="77.500" offline_wall_ms="5859.070" offline_cpu_ms="296.875" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="86.535" outer_ms="86.492" ready_ms="86.495" offline_wall_ms="5847.337" offline_cpu_ms="140.625" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="75.009" outer_ms="77.201" ready_ms="77.206" offline_wall_ms="5867.422" offline_cpu_ms="203.125" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="74.830" outer_ms="79.822" ready_ms="79.825" offline_wall_ms="5889.119" offline_cpu_ms="203.125" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+    </batch>
+    <batch jobs="2" instances="4" total_wall_s="12.155" audio_s="120.000" cpu_ms="1140.625">
+      <run scan_ms="85.873" outer_ms="94.469" ready_ms="94.470" offline_wall_ms="5865.672" offline_cpu_ms="328.125" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="83.983" outer_ms="94.020" ready_ms="94.024" offline_wall_ms="5862.543" offline_cpu_ms="281.250" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="78.990" outer_ms="91.544" ready_ms="91.545" offline_wall_ms="5875.872" offline_cpu_ms="250.000" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="75.818" outer_ms="89.336" ready_ms="89.337" offline_wall_ms="5877.433" offline_cpu_ms="281.250" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+    </batch>
+    <batch jobs="4" instances="4" total_wall_s="6.193" audio_s="120.000" cpu_ms="453.125">
+      <run scan_ms="126.705" outer_ms="101.599" ready_ms="101.602" offline_wall_ms="5887.186" offline_cpu_ms="109.375" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="115.108" outer_ms="102.046" ready_ms="102.049" offline_wall_ms="5891.525" offline_cpu_ms="93.750" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="116.919" outer_ms="95.627" ready_ms="95.630" offline_wall_ms="5889.926" offline_cpu_ms="156.250" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+      <run scan_ms="93.294" outer_ms="88.629" ready_ms="88.636" offline_wall_ms="5889.542" offline_cpu_ms="93.750" offline_audio_s="30.000" offline_misses="0" offline_peak="0.249986" offline_wait_failed="false" />
+    </batch>
+  </plugin>
+  <plugin name="Odin III">
+    <batch jobs="1" instances="4" total_wall_s="24.139" audio_s="120.000" cpu_ms="3203.125">
+      <run scan_ms="0.000" outer_ms="103.959" ready_ms="103.964" offline_wall_ms="5885.445" offline_cpu_ms="906.250" offline_audio_s="30.000" offline_misses="0" offline_peak="0.789800" offline_wait_failed="false" />
+      <run scan_ms="0.000" outer_ms="98.168" ready_ms="98.178" offline_wall_ms="5890.619" offline_cpu_ms="812.500" offline_audio_s="30.000" offline_misses="0" offline_peak="0.748263" offline_wait_failed="false" />
+      <run scan_ms="0.000" outer_ms="98.737" ready_ms="98.741" offline_wall_ms="5896.620" offline_cpu_ms="734.375" offline_audio_s="30.000" offline_misses="0" offline_peak="0.707745" offline_wait_failed="false" />
+      <run scan_ms="0.000" outer_ms="109.570" ready_ms="109.578" offline_wall_ms="5939.838" offline_cpu_ms="750.000" offline_audio_s="30.000" offline_misses="0" offline_peak="0.401473" offline_wait_failed="false" />
+    </batch>
+    <batch jobs="2" instances="4" total_wall_s="12.225" audio_s="120.000" cpu_ms="3296.875">
+      <run scan_ms="0.000" outer_ms="127.053" ready_ms="127.057" offline_wall_ms="5940.728" offline_cpu_ms="890.625" offline_audio_s="30.000" offline_misses="0" offline_peak="0.484399" offline_wait_failed="false" />
+      <run scan_ms="0.000" outer_ms="127.011" ready_ms="127.015" offline_wall_ms="5942.395" offline_cpu_ms="859.375" offline_audio_s="30.000" offline_misses="0" offline_peak="1.182494" offline_wait_failed="false" />
+      <run scan_ms="0.000" outer_ms="127.663" ready_ms="127.666" offline_wall_ms="5933.924" offline_cpu_ms="750.000" offline_audio_s="30.000" offline_misses="0" offline_peak="1.176632" offline_wait_failed="false" />
+      <run scan_ms="0.000" outer_ms="127.668" ready_ms="127.672" offline_wall_ms="5934.461" offline_cpu_ms="796.875" offline_audio_s="30.000" offline_misses="0" offline_peak="0.575302" offline_wait_failed="false" />
+    </batch>
+    <batch jobs="4" instances="4" total_wall_s="6.311" audio_s="120.000" cpu_ms="3781.250">
+      <run scan_ms="0.000" outer_ms="219.367" ready_ms="219.375" offline_wall_ms="6011.966" offline_cpu_ms="859.375" offline_audio_s="30.000" offline_misses="0" offline_peak="0.515124" offline_wait_failed="false" />
+      <run scan_ms="0.000" outer_ms="219.660" ready_ms="219.668" offline_wall_ms="6011.961" offline_cpu_ms="890.625" offline_audio_s="30.000" offline_misses="0" offline_peak="0.533685" offline_wait_failed="false" />
+      <run scan_ms="0.000" outer_ms="143.256" ready_ms="143.272" offline_wall_ms="6013.635" offline_cpu_ms="1000.000" offline_audio_s="30.000" offline_misses="0" offline_peak="0.698628" offline_wait_failed="false" />
+      <run scan_ms="0.000" outer_ms="148.150" ready_ms="148.155" offline_wall_ms="6016.383" offline_cpu_ms="1031.250" offline_audio_s="30.000" offline_misses="0" offline_peak="1.218047" offline_wait_failed="false" />
+    </batch>
+  </plugin>
+</vst_cost_profile>

@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vst_cost_profile date="2026-12-30T16:33:39.102583+03:00" os_cache="uncontrolled" prewarm="disabled" rate="48000" block="128" scope="headless, no DAW" study="two seconds idle followed by observed worker exit">
+  <plugin name="Fixture effect">
+    <run mode="direct" scan_ms="29.227" outer_ms="28.884" ready_ms="28.890" idle_s="2" host_idle_cpu_ms="15.625" host_idle_ws_mib="7.285" outer_idle_cpu_ms="0.000" outer_idle_ws_mib="10.895" drop_return_ms="0.001" outer_exited="true" outer_exit_after_drop_ms="7.052" />
+    <run mode="wrapped" scan_ms="27.003" outer_ms="29.783" ready_ms="68.106" idle_s="2" host_idle_cpu_ms="0.000" host_idle_ws_mib="7.332" outer_idle_cpu_ms="15.625" outer_idle_ws_mib="12.672" inner_idle_cpu_ms="0.000" inner_idle_ws_mib="10.949" drop_return_ms="0.001" outer_exited="true" outer_exit_after_drop_ms="22.427" inner_exited="true" inner_exit_after_drop_ms="23.547" />
+  </plugin>
+  <plugin name="kHs Gain">
+    <run mode="direct" scan_ms="75.805" outer_ms="78.649" ready_ms="78.653" idle_s="2" host_idle_cpu_ms="0.000" host_idle_ws_mib="7.285" outer_idle_cpu_ms="0.000" outer_idle_ws_mib="40.000" drop_return_ms="0.001" outer_exited="true" outer_exit_after_drop_ms="13.805" />
+    <run mode="wrapped" scan_ms="75.147" outer_ms="29.276" ready_ms="119.273" idle_s="2" host_idle_cpu_ms="0.000" host_idle_ws_mib="7.344" outer_idle_cpu_ms="15.625" outer_idle_ws_mib="12.602" inner_idle_cpu_ms="0.000" inner_idle_ws_mib="39.523" drop_return_ms="0.001" outer_exited="true" outer_exit_after_drop_ms="26.572" inner_exited="true" inner_exit_after_drop_ms="31.740" />
+  </plugin>
+  <plugin name="Odin III">
+    <run mode="direct" scan_ms="0.000" outer_ms="103.836" ready_ms="103.846" idle_s="2" host_idle_cpu_ms="0.000" host_idle_ws_mib="7.113" outer_idle_cpu_ms="0.000" outer_idle_ws_mib="143.652" drop_return_ms="0.001" outer_exited="true" outer_exit_after_drop_ms="99.396" />
+    <run mode="wrapped" scan_ms="0.000" outer_ms="31.250" ready_ms="142.827" idle_s="2" host_idle_cpu_ms="0.000" host_idle_ws_mib="7.129" outer_idle_cpu_ms="0.000" outer_idle_ws_mib="12.598" inner_idle_cpu_ms="15.625" inner_idle_ws_mib="142.676" drop_return_ms="0.001" outer_exited="true" outer_exit_after_drop_ms="27.155" inner_exited="true" inner_exit_after_drop_ms="44.223" />
+  </plugin>
+  <plugin name="Kontakt 8 empty">
+    <run mode="direct" scan_ms="0.000" outer_ms="991.136" ready_ms="991.140" idle_s="2" host_idle_cpu_ms="0.000" host_idle_ws_mib="7.121" outer_idle_cpu_ms="31.250" outer_idle_ws_mib="295.738" drop_return_ms="0.002" outer_exited="true" outer_exit_after_drop_ms="2041.318" />
+    <run mode="wrapped" scan_ms="0.000" outer_ms="35.433" ready_ms="1007.848" idle_s="2" host_idle_cpu_ms="15.625" host_idle_ws_mib="7.176" outer_idle_cpu_ms="0.000" outer_idle_ws_mib="12.629" inner_idle_cpu_ms="46.875" inner_idle_ws_mib="295.945" drop_return_ms="0.001" outer_exited="true" outer_exit_after_drop_ms="28.573" inner_exited="true" inner_exit_after_drop_ms="64.921" />
+  </plugin>
+</vst_cost_profile>

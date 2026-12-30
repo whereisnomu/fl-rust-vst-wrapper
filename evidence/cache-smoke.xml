@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<cache-smoke scope="isolated FL CLI test tone" sha256="656b9386443a8e0a991d61a5595e378a78697eaa0b5d1ca64c81a82edb81014f">
+  <run name="first" result="miss" seconds="4.830541" />
+  <run name="repeat" result="hit" seconds="0.105962" />
+</cache-smoke>

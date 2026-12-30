@@ -34,7 +34,7 @@ pub use vst_audio_ring::{
 };
 
 mod block;
-pub use block::{BlockEndpoint, BlockStatus, RenderError, Rendered};
+pub use block::{BlockEndpoint, BlockStatus, OfflineWaitStrategy, RenderError, Rendered};
 
 mod audio;
 pub use audio::{AudioEndpoint, AudioStatus, ProcessReport};

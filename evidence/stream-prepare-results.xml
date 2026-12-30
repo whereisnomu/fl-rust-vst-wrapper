@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<stream-fast os_cache="uncontrolled" experimental="true" timing="WAV creation to last modification; includes plugin readiness">
+  <run mode="native" index="0" total_s="30.955" wav_s="0.486" max_lsb="0" sha256="1b637bae9cf55a6e6923f4d9dce699bc341cbe1e3bed6fc76bcf04f0c468216e" ready="[]" failed="False" />
+  <run mode="fast25" index="1" total_s="6.876" wav_s="1.376" max_lsb="1" sha256="d49d0ddfdd32208c69e56982e983fdeca48ad387cb070beb0db8ffe95bec56c3" ready="[('1161', 'true')]" failed="False" />
+  <run mode="prep25" index="2" total_s="5.309" wav_s="0.799" max_lsb="1" sha256="d49d0ddfdd32208c69e56982e983fdeca48ad387cb070beb0db8ffe95bec56c3" ready="[('584', 'true')]" failed="False" />
+  <run mode="prep25" index="3" total_s="5.520" wav_s="0.791" max_lsb="1" sha256="d49d0ddfdd32208c69e56982e983fdeca48ad387cb070beb0db8ffe95bec56c3" ready="[('577', 'true')]" failed="False" />
+  <run mode="fast25" index="4" total_s="5.997" wav_s="1.336" max_lsb="1" sha256="d49d0ddfdd32208c69e56982e983fdeca48ad387cb070beb0db8ffe95bec56c3" ready="[('1119', 'true')]" failed="False" />
+  <run mode="native" index="5" total_s="36.029" wav_s="0.596" max_lsb="0" sha256="1b637bae9cf55a6e6923f4d9dce699bc341cbe1e3bed6fc76bcf04f0c468216e" ready="[]" failed="False" />
+  <run mode="prep25" index="6" total_s="6.198" wav_s="0.806" max_lsb="1" sha256="d49d0ddfdd32208c69e56982e983fdeca48ad387cb070beb0db8ffe95bec56c3" ready="[('597', 'true')]" failed="False" />
+</stream-fast>

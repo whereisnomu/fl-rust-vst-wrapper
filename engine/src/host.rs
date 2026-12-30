@@ -358,6 +358,20 @@ impl WrapperEngine {
         }
     }
     pub fn configure(&self, rate: u32, frames: u32) -> bool {
+        // Dedicated export experiments may prepare Kontakt for offline processing
+        // during FL's preliminary realtime setup. Never enable this for live use.
+        if std::env::var_os("FL_WRAPPER_PREPARE_OFFLINE").as_deref() == Some("1".as_ref()) {
+            let d = self
+                .shared
+                .desired
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            let kontakt = prepare_offline(&d.preset);
+            drop(d);
+            if kontakt {
+                return self.configure_mode(rate, OFFLINE_WINDOW, true);
+            }
+        }
         self.configure_mode(rate, frames, false)
     }
     pub fn configure_offline(&self, rate: u32) -> bool {
@@ -574,14 +588,26 @@ impl WrapperEngine {
         let Ok(preset) = Preset::decode(bytes) else {
             return false;
         };
-        change(&self.shared, |d| d.preset = preset);
+        let prepare = prepare_offline(&preset);
+        if prepare {
+            self.shared
+                .latency
+                .store(pipeline(OFFLINE_WINDOW), Ordering::Release);
+        }
+        change(&self.shared, |d| {
+            d.preset = preset;
+            if prepare && d.configured {
+                d.frames = OFFLINE_WINDOW;
+                d.offline = true;
+            }
+        });
         true
     }
     // Called exclusively for kOffline. Never wait for a worker on the realtime path.
     // Kontakt can keep loading samples after setState returns. I/O quiet is
     // a bounded heuristic, not a vendor readiness notification.
     #[cfg(windows)]
-    fn settle_samples(&self, revision: u64) -> bool {
+    fn settle_samples(&self, revision: u64, quiet_ms: u64) -> bool {
         #[link(name = "kernel32")]
         unsafe extern "system" {
             fn OpenProcess(access: u32, inherit: i32, pid: u32) -> isize;
@@ -616,7 +642,7 @@ impl WrapperEngine {
             if delta >= 4096 {
                 quiet = Instant::now()
             }
-            if quiet.elapsed() >= Duration::from_millis(300) {
+            if quiet.elapsed() >= Duration::from_millis(quiet_ms) {
                 break true;
             }
             if start.elapsed() >= Duration::from_secs(4) {
@@ -653,14 +679,22 @@ impl WrapperEngine {
             if let Some(mut item) = a.active.take() {
                 if item.revision == revision {
                     if fast {
-                        item.endpoint.enable_offline_wait();
+                        if std::env::var_os("FL_WRAPPER_OFFLINE_WAIT_POLLING").as_deref()
+                            == Some("1".as_ref())
+                        {
+                            item.endpoint.enable_offline_wait_with_strategy(
+                                vst_audio::OfflineWaitStrategy::Polling,
+                            );
+                        } else {
+                            item.endpoint.enable_offline_wait();
+                        }
                     }
                     a.active = Some(item);
                     if self.shared.ready.load(Ordering::Acquire)
                         && self.shared.parameters_ready.load(Ordering::Acquire)
                     {
                         #[cfg(windows)]
-                        if streaming && !self.settle_samples(revision) {
+                        if streaming && !self.settle_samples(revision, settle_quiet_ms()) {
                             return false;
                         }
                         Trace::new().event(format_args!(
@@ -697,14 +731,13 @@ impl WrapperEngine {
                 return false;
             }
             let mode = std::env::var("FL_WRAPPER_FAST_OFFLINE").ok();
+            let streaming = is_kontakt(&d.preset);
+            let stream_fast = std::env::var("FL_WRAPPER_STREAM_FAST").ok();
             (
                 d.rate,
-                fast_export(&d.preset.plugin, d.preset.class_id, mode.as_deref()),
-                d.preset
-                    .plugin
-                    .file_name()
-                    .is_some_and(|n| n.eq_ignore_ascii_case("Kontakt 8.vst3"))
-                    || d.preset.class_id == Some(*b"NTSVKik8ontakt 8"),
+                fast_export(&d.preset.plugin, d.preset.class_id, mode.as_deref())
+                    || stream_fast_enabled(streaming, mode.as_deref(), stream_fast.as_deref()),
+                streaming,
             )
         };
         if output.len() != 2 || !self.offline_ready(revision, fast, streaming) {
@@ -937,9 +970,60 @@ fn fast_export(plugin: &std::path::Path, cid: Option<[u8; 16]>, mode: Option<&st
         || (cid.is_none() && name.eq_ignore_ascii_case("FL Wrapper Test.vst3"))
 }
 
+// Streaming instruments remain conservative unless the experiment is explicitly enabled.
+fn is_kontakt(preset: &Preset) -> bool {
+    preset
+        .plugin
+        .file_name()
+        .is_some_and(|n| n.eq_ignore_ascii_case("Kontakt 8.vst3"))
+        || preset.class_id == Some(*b"NTSVKik8ontakt 8")
+}
+fn prepare_offline(preset: &Preset) -> bool {
+    let mode = std::env::var("FL_WRAPPER_FAST_OFFLINE").ok();
+    let fast = std::env::var("FL_WRAPPER_STREAM_FAST").ok();
+    is_kontakt(preset)
+        && std::env::var_os("FL_WRAPPER_PREPARE_OFFLINE").as_deref() == Some("1".as_ref())
+        && stream_fast_enabled(true, mode.as_deref(), fast.as_deref())
+}
+fn stream_fast_enabled(streaming: bool, mode: Option<&str>, opt_in: Option<&str>) -> bool {
+    streaming && mode != Some("0") && opt_in == Some("1")
+}
+
+// Shorter quiet periods are experimental and only affect the opt-in fast path.
+fn quiet_ms(fast: bool, value: Option<&str>) -> u64 {
+    if fast {
+        value
+            .and_then(|v| v.parse::<u64>().ok())
+            .filter(|v| (15..=300).contains(v))
+            .unwrap_or(300)
+    } else {
+        300
+    }
+}
+#[cfg(windows)]
+fn settle_quiet_ms() -> u64 {
+    let fast = std::env::var("FL_WRAPPER_STREAM_FAST").ok();
+    let mode = std::env::var("FL_WRAPPER_FAST_OFFLINE").ok();
+    let quiet = std::env::var("FL_WRAPPER_SETTLE_MS").ok();
+    quiet_ms(
+        stream_fast_enabled(true, mode.as_deref(), fast.as_deref()),
+        quiet.as_deref(),
+    )
+}
+
 #[cfg(test)]
 mod offline_tests {
     use super::*;
+    #[test]
+    fn streaming_fast_path_requires_explicit_opt_in() {
+        assert!(!stream_fast_enabled(true, None, None));
+        assert!(!stream_fast_enabled(true, Some("0"), Some("1")));
+        assert!(!stream_fast_enabled(false, None, Some("1")));
+        assert!(stream_fast_enabled(true, None, Some("1")));
+        assert_eq!(quiet_ms(false, Some("15")), 300);
+        assert_eq!(quiet_ms(true, Some("25")), 25);
+        assert_eq!(quiet_ms(true, Some("0")), 300);
+    }
     #[test]
     fn fast_export_requires_verified_identity() {
         let path = std::path::Path::new("FL Wrapper Test.vst3");

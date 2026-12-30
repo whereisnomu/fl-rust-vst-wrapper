@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<buffer_cost_profile date="2026-12-30T16:29:19.630151+03:00" scope="stereo f32 copy microbenchmark, not plugin DSP">
+  <run frames="128" channels="2" pattern="reused" passes="1" iterations="262144" ns_per_block="6.860" gib_per_s="139.012" />
+  <run frames="128" channels="2" pattern="reused" passes="2" iterations="131072" ns_per_block="14.816" gib_per_s="128.733" />
+  <run frames="128" channels="2" pattern="reused" passes="4" iterations="65536" ns_per_block="30.060" gib_per_s="126.904" />
+  <run frames="128" channels="2" pattern="streaming" passes="1" iterations="262144" ns_per_block="170.728" gib_per_s="5.586" />
+  <run frames="128" channels="2" pattern="streaming" passes="2" iterations="131072" ns_per_block="175.262" gib_per_s="10.883" />
+  <run frames="128" channels="2" pattern="streaming" passes="4" iterations="65536" ns_per_block="229.550" gib_per_s="16.618" />
+  <run frames="512" channels="2" pattern="reused" passes="1" iterations="65536" ns_per_block="26.015" gib_per_s="146.636" />
+  <run frames="512" channels="2" pattern="reused" passes="2" iterations="32768" ns_per_block="51.953" gib_per_s="146.852" />
+  <run frames="512" channels="2" pattern="reused" passes="4" iterations="16384" ns_per_block="109.412" gib_per_s="139.462" />
+  <run frames="512" channels="2" pattern="streaming" passes="1" iterations="65536" ns_per_block="478.433" gib_per_s="7.973" />
+  <run frames="512" channels="2" pattern="streaming" passes="2" iterations="32768" ns_per_block="627.597" gib_per_s="12.157" />
+  <run frames="512" channels="2" pattern="streaming" passes="4" iterations="16384" ns_per_block="877.563" gib_per_s="17.388" />
+  <run frames="1024" channels="2" pattern="reused" passes="1" iterations="32768" ns_per_block="56.760" gib_per_s="134.416" />
+  <run frames="1024" channels="2" pattern="reused" passes="2" iterations="16384" ns_per_block="114.832" gib_per_s="132.880" />
+  <run frames="1024" channels="2" pattern="reused" passes="4" iterations="8192" ns_per_block="237.573" gib_per_s="128.455" />
+  <run frames="1024" channels="2" pattern="streaming" passes="1" iterations="32768" ns_per_block="923.288" gib_per_s="8.263" />
+  <run frames="1024" channels="2" pattern="streaming" passes="2" iterations="16384" ns_per_block="1260.345" gib_per_s="12.107" />
+  <run frames="1024" channels="2" pattern="streaming" passes="4" iterations="8192" ns_per_block="1589.819" gib_per_s="19.196" />
+  <run frames="4096" channels="2" pattern="reused" passes="1" iterations="8192" ns_per_block="411.707" gib_per_s="74.125" />
+  <run frames="4096" channels="2" pattern="reused" passes="2" iterations="4096" ns_per_block="822.412" gib_per_s="74.215" />
+  <run frames="4096" channels="2" pattern="reused" passes="4" iterations="2048" ns_per_block="1650.000" gib_per_s="73.982" />
+  <run frames="4096" channels="2" pattern="streaming" passes="1" iterations="8192" ns_per_block="3482.971" gib_per_s="8.762" />
+  <run frames="4096" channels="2" pattern="streaming" passes="2" iterations="4096" ns_per_block="5756.567" gib_per_s="10.603" />
+  <run frames="4096" channels="2" pattern="streaming" passes="4" iterations="2048" ns_per_block="6014.209" gib_per_s="20.297" />
+</buffer_cost_profile>

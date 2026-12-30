@@ -289,7 +289,7 @@ def register(root):
 def intact(module):
     directory = module/"Contents/x86_64-win"
     return all((directory/file).is_file() and (directory/file).stat().st_size
-               for file in (module.name, "fl-wrapper-worker.exe"))
+               for file in (module.name, "fl-wrapper-worker.exe", "fl-wrapper-worker-x86.exe"))
 
 
 def recovery(db, backups, native=False, modules=(MODULE,FX_MODULE)):

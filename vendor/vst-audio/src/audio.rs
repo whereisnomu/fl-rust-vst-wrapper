@@ -15,6 +15,7 @@ use vst_audio_transport_sys::{Event, SharedRegion};
 #[derive(Debug)]
 pub(crate) struct PreparedAudio {
     pub lane: BlockLane<Arc<SharedRegion>, Arc<Event>>,
+    pub done: Arc<Event>,
     pub geometry: Geometry,
     pub latency: u32,
     pub setup: ProcessingSetup,
@@ -32,6 +33,7 @@ impl PreparedAudio {
             control,
             region,
             work,
+            done,
             publisher,
             geometry,
             latency_frames,
@@ -43,6 +45,7 @@ impl PreparedAudio {
         Ok((
             Self {
                 lane,
+                done,
                 geometry,
                 latency: latency_frames,
                 setup,
@@ -71,6 +74,7 @@ pub struct ProcessReport {
 #[derive(Debug)]
 pub struct AudioEndpoint {
     offline_wait: bool,
+    offline_wait_strategy: crate::OfflineWaitStrategy,
     wait_failed: bool,
     blocks: BlockEndpoint,
     fallback: Fallback,
@@ -134,6 +138,7 @@ impl AudioEndpoint {
         let f32 = g.sample_format == SampleFormat::F32;
         Ok(Self {
             offline_wait: false,
+            offline_wait_strategy: crate::OfflineWaitStrategy::Event,
             wait_failed: false,
             blocks,
             fallback,
@@ -358,42 +363,42 @@ impl AudioEndpoint {
                 report.events_dropped =
                     report.events_dropped.saturating_add(self.delivered.dropped);
             }
-            for current in frame..frame + segment {
-                while event_index < events.len()
-                    && events[event_index].sample_offset as usize == current
-                {
-                    let mut event = events[event_index];
-                    event.sample_offset = self.fill as u32 + (current - frame) as u32;
-                    if let EventData::Transport(value) = event.data {
-                        call_context = value;
-                        context_origin = current;
-                    }
-                    self.pending.push(event);
-                    self.pending_input_events = self.pending_input_events.saturating_add(1);
-                    event_index += 1;
+            // Events are sorted and validated above. Visit only event offsets;
+            // an empty packet should cost the same for 32 or 8192 frames.
+            while event_index < events.len()
+                && (events[event_index].sample_offset as usize) < frame + segment
+            {
+                let mut event = events[event_index];
+                let current = event.sample_offset as usize;
+                event.sample_offset = self.fill as u32 + (current - frame) as u32;
+                if let EventData::Transport(value) = event.data {
+                    call_context = value;
+                    context_origin = current;
                 }
-                let output_at = self.output_at + current - frame;
-                while self.event_cursor < self.delivered.as_slice().len()
-                    && self.delivered.as_slice()[self.event_cursor].sample_offset as usize
-                        <= output_at
-                {
-                    let mut event = self.delivered.as_slice()[self.event_cursor];
-                    self.event_cursor += 1;
-                    if valid_output {
-                        event.sample_offset = current as u32;
-                        let undeclared_bus =
-                            matches!(event.data, EventData::Midi(_) | EventData::SysEx { .. })
-                                && event.bus >= self.blocks.capabilities().output_event_buses;
-                        if undeclared_bus {
-                            report.events_dropped = report.events_dropped.saturating_add(1);
-                        } else if let Some(destination) =
-                            output_events.get_mut(report.events_written)
-                        {
-                            *destination = event;
-                            report.events_written += 1;
-                        } else {
-                            report.events_dropped = report.events_dropped.saturating_add(1);
-                        }
+                self.pending.push(event);
+                self.pending_input_events = self.pending_input_events.saturating_add(1);
+                event_index += 1;
+            }
+            while self.event_cursor < self.delivered.as_slice().len()
+                && (self.delivered.as_slice()[self.event_cursor].sample_offset as usize)
+                    < self.output_at + segment
+            {
+                let mut event = self.delivered.as_slice()[self.event_cursor];
+                self.event_cursor += 1;
+                if valid_output {
+                    event.sample_offset = (frame
+                        + (event.sample_offset as usize).saturating_sub(self.output_at))
+                        as u32;
+                    let undeclared_bus =
+                        matches!(event.data, EventData::Midi(_) | EventData::SysEx { .. })
+                            && event.bus >= self.blocks.capabilities().output_event_buses;
+                    if undeclared_bus {
+                        report.events_dropped = report.events_dropped.saturating_add(1);
+                    } else if let Some(destination) = output_events.get_mut(report.events_written) {
+                        *destination = event;
+                        report.events_written += 1;
+                    } else {
+                        report.events_dropped = report.events_dropped.saturating_add(1);
                     }
                 }
             }
@@ -452,6 +457,13 @@ impl AudioEndpoint {
         self.offline_wait = true;
     }
 
+    /// Select a wait strategy on a dedicated offline endpoint. Polling is
+    /// retained for diagnostics and comparisons with the original implementation.
+    pub fn enable_offline_wait_with_strategy(&mut self, strategy: crate::OfflineWaitStrategy) {
+        self.offline_wait_strategy = strategy;
+        self.offline_wait = true;
+    }
+
     pub fn offline_wait_enabled(&self) -> bool {
         self.offline_wait
     }
@@ -461,9 +473,17 @@ impl AudioEndpoint {
     }
 
     fn finish_quantum(&mut self) -> u32 {
-        if self.offline_wait && (self.wait_failed || self.blocks.wait_for_due(
-            std::time::Instant::now(), std::time::Duration::from_secs(2)
-        ).is_err()) {
+        if self.offline_wait
+            && (self.wait_failed
+                || self
+                    .blocks
+                    .wait_for_due(
+                        std::time::Instant::now(),
+                        std::time::Duration::from_secs(2),
+                        self.offline_wait_strategy,
+                    )
+                    .is_err())
+        {
             self.wait_failed = true;
             self.ready = false;
             self.pending.clear();
@@ -566,13 +586,15 @@ impl Sample for f32 {
     ) {
         if delayed {
             if let Some(input) = input {
-                ring_read(history32, history_read, output);
+                if !valid {
+                    ring_read(history32, history_read, output);
+                }
                 ring_write(history32, history_at, input);
                 sanitize_written(history32, history_at, input.len());
-            } else {
+            } else if !valid {
                 output.fill(0.0);
             }
-        } else {
+        } else if !valid {
             output.fill(0.0);
         }
         if valid {
@@ -607,13 +629,15 @@ impl Sample for f64 {
     ) {
         if delayed {
             if let Some(input) = input {
-                ring_read(history64, history_read, output);
+                if !valid {
+                    ring_read(history64, history_read, output);
+                }
                 ring_write(history64, history_at, input);
                 sanitize_written(history64, history_at, input.len());
-            } else {
+            } else if !valid {
                 output.fill(0.0);
             }
-        } else {
+        } else if !valid {
             output.fill(0.0);
         }
         if valid {
@@ -756,6 +780,7 @@ fn audio_test_rig(
     let lane = BlockLane::new(region.clone(), work.clone(), publisher, 0, 1).unwrap();
     let prepared = PreparedAudio {
         lane,
+        done: Arc::new(Event::create().unwrap()),
         geometry,
         latency: plugin_latency,
         setup,
@@ -783,6 +808,41 @@ fn audio_test_rig(
         shared,
         sequence_origin,
     }
+}
+
+#[cfg(test)]
+#[test]
+fn offline_event_wait_times_out_and_observes_shutdown() {
+    use crate::{OfflineWaitStrategy, RenderError};
+    use std::time::{Duration, Instant};
+
+    let rig = audio_test_rig(SampleFormat::F32, Fallback::Silence, 4, 4, 8, 1, 2, 0, 0, 0);
+    rig.shared.set_lifecycle(Lifecycle::Running);
+    rig.shared
+        .generation
+        .store(1, std::sync::atomic::Ordering::Release);
+    let mut blocks = rig.endpoint.into_blocks();
+    assert_eq!(
+        blocks.process(&[0.0; 4], &mut [0.0; 8]),
+        BlockStatus::Missed
+    );
+    assert_eq!(
+        blocks.wait_for_due(
+            Instant::now(),
+            Duration::from_millis(2),
+            OfflineWaitStrategy::Event
+        ),
+        Err(RenderError::TimedOut)
+    );
+    rig.shared.set_lifecycle(Lifecycle::Stopped);
+    assert_eq!(
+        blocks.wait_for_due(
+            Instant::now(),
+            Duration::from_secs(1),
+            OfflineWaitStrategy::Event
+        ),
+        Err(RenderError::NotRunning)
+    );
 }
 
 #[cfg(test)]

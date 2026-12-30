@@ -8,6 +8,7 @@ RECORDS = {
     "FL_VALIDATION.xml": "validation",
     "WORKLOG.xml": "worklog",
     "WRAPPER_ARCHITECTURE.xml": "architecture",
+    "release-readiness.xml": "release-readiness",
 }
 
 

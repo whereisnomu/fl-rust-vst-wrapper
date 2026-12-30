@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<class_cache_profile date="2026-12-30T16:36:31.527257+03:00" scope="in-process metadata cache, no audio instance" repeats="1000">
+  <plugin name="Fixture effect" scan_ms="30.740" classes="1" hits="1000" cache_p50_us="52.600" cache_p95_us="79.900" />
+  <plugin name="kHs Gain" scan_ms="80.003" classes="1" hits="1000" cache_p50_us="46.400" cache_p95_us="51.400" />
+  <plugin name="Odin III" scan_ms="37.838" classes="1" hits="1000" cache_p50_us="48.100" cache_p95_us="57.400" />
+  <plugin name="Kontakt 8 empty" scan_ms="1880.418" classes="1" hits="1000" cache_p50_us="45.800" cache_p95_us="49.600" />
+</class_cache_profile>

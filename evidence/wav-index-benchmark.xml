@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<cache-benchmark scope="cached CLI including dependency checks" dependencies="as declared by caller" runs="5" metadata_index="True" median_s="0.109608">
+  <run index="0" seconds="0.125473" sha256="469573677b63655ab58316d0c2849fc36cb8bbb5663b199d212ca7487eda74c2" />
+  <run index="1" seconds="0.105685" sha256="469573677b63655ab58316d0c2849fc36cb8bbb5663b199d212ca7487eda74c2" />
+  <run index="2" seconds="0.111402" sha256="469573677b63655ab58316d0c2849fc36cb8bbb5663b199d212ca7487eda74c2" />
+  <run index="3" seconds="0.102997" sha256="469573677b63655ab58316d0c2849fc36cb8bbb5663b199d212ca7487eda74c2" />
+  <run index="4" seconds="0.109608" sha256="469573677b63655ab58316d0c2849fc36cb8bbb5663b199d212ca7487eda74c2" />
+</cache-benchmark>

@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vst_cost_profile date="2026-12-30T16:29:19.740287+03:00" os_cache="uncontrolled" prewarm="disabled" rate="48000" block="128" scope="headless, no DAW" study="on-demand preset loading, fresh worker">
+  <preset name="preset-01" plugin="Kontakt 8">
+    <error mode="direct" detail="probe exit 1: profile_error=worker response to request 4 timed out&#10;" />
+    <error mode="wrapped" detail="probe exit 1: profile_error=inner load failed&#10;" />
+    <error mode="wrapped" detail="probe exit 1: profile_error=inner load failed&#10;" />
+    <run mode="direct" repeat="1" first_signal_ms="none" scan_ms="0.000" outer_ms="9406.319" ready_ms="9406.324" block="128" blocks="1125" latency_frames="256" p50_us="5.800" p95_us="10.000" p99_us="13.900" max_us="20.700" misses="0" over_budget="0" peak="0.000000" host_cpu_ms="78.125" host_ws_mib="7.199" outer_cpu_ms="31.250" outer_ws_mib="302.859" state_bytes="11028" save_ms="9.168" restore_ack_ms="9.190" restore_ok="true" drop_ms="0.006" />
+  </preset>
+  <preset name="preset-02" plugin="Kontakt 8">
+    <error mode="direct" detail="probe exit 1: profile_error=worker response to request 4 timed out&#10;" />
+    <error mode="wrapped" detail="probe exit 1: profile_error=inner load failed&#10;" />
+    <error mode="wrapped" detail="probe exit 1: profile_error=inner load failed&#10;" />
+    <error mode="direct" detail="probe exit 1: profile_error=worker response to request 4 timed out&#10;" />
+  </preset>
+</vst_cost_profile>
