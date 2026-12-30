@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='utf-8'?>
+<benchmark date="2026-12-29T21:28:17.977963+03:00" host="fl-probe" os_cache="uncontrolled" rate="48000" block="128">
+  <plugin name="kHs Gain">
+    <direct>
+      <run load_ms="83.596" first_signal_wall_ms="89.236" latency_frames="256" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.032" stopped_ms="16.354" index="0" />
+      <run load_ms="83.873" first_signal_wall_ms="89.717" latency_frames="256" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.046" stopped_ms="21.276" index="1" />
+      <run load_ms="85.116" first_signal_wall_ms="90.682" latency_frames="256" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.032" stopped_ms="15.672" index="2" />
+      <run load_ms="88.721" first_signal_wall_ms="94.347" latency_frames="256" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.063" stopped_ms="15.834" index="3" />
+      <run load_ms="79.391" first_signal_wall_ms="84.914" latency_frames="256" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.030" stopped_ms="16.210" index="4" />
+      <run load_ms="81.457" first_signal_wall_ms="87.127" latency_frames="256" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.034" stopped_ms="21.515" index="5" />
+      <run load_ms="83.090" first_signal_wall_ms="88.609" latency_frames="256" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.055" stopped_ms="16.286" index="6" />
+      <repeat_median load_ms="83.4815" first_signal_wall_ms="89.163" latency_frames="256.0" peak="0.25" non_processed_callbacks="2.0" drop_return_ms="0.04" stopped_ms="16.248" />
+    </direct>
+    <wrapped>
+      <run load_ms="28.582" first_signal_wall_ms="151.482" latency_frames="896" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.029" stopped_ms="21.029" index="0" />
+      <run load_ms="27.005" first_signal_wall_ms="142.130" latency_frames="896" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.037" stopped_ms="32.065" index="1" />
+      <run load_ms="27.178" first_signal_wall_ms="142.421" latency_frames="896" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.051" stopped_ms="21.080" index="2" />
+      <run load_ms="26.574" first_signal_wall_ms="144.409" latency_frames="896" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.036" stopped_ms="26.667" index="3" />
+      <run load_ms="27.980" first_signal_wall_ms="143.084" latency_frames="896" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.034" stopped_ms="20.301" index="4" />
+      <run load_ms="27.732" first_signal_wall_ms="139.840" latency_frames="896" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.033" stopped_ms="20.742" index="5" />
+      <run load_ms="27.842" first_signal_wall_ms="140.070" latency_frames="896" peak="0.250000" non_processed_callbacks="2" drop_return_ms="0.033" stopped_ms="25.911" index="6" />
+      <repeat_median load_ms="27.455" first_signal_wall_ms="142.2755" latency_frames="896.0" peak="0.25" non_processed_callbacks="2.0" drop_return_ms="0.035" stopped_ms="23.4955" />
+    </wrapped>
+    <discovery>
+      <run scan_miss_ms="70.978000" scan_hit_ms="0.062700" index="0" />
+      <run scan_miss_ms="70.985000" scan_hit_ms="0.102800" index="1" />
+      <run scan_miss_ms="70.039100" scan_hit_ms="0.091900" index="2" />
+      <run scan_miss_ms="72.311000" scan_hit_ms="0.091500" index="3" />
+      <run scan_miss_ms="70.945100" scan_hit_ms="0.064100" index="4" />
+      <run scan_miss_ms="73.086100" scan_hit_ms="0.064400" index="5" />
+      <run scan_miss_ms="72.098100" scan_hit_ms="0.063500" index="6" />
+      <repeat_median scan_miss_ms="71.54155" scan_hit_ms="0.07795" />
+    </discovery>
+  </plugin>
+  <plugin name="Odin III">
+    <direct>
+      <run load_ms="334.065" first_signal_wall_ms="339.657" latency_frames="256" peak="0.265657" non_processed_callbacks="2" drop_return_ms="0.043" stopped_ms="112.095" index="0" />
+      <run load_ms="219.693" first_signal_wall_ms="225.212" latency_frames="256" peak="0.256771" non_processed_callbacks="2" drop_return_ms="0.045" stopped_ms="102.099" index="1" />
+      <run load_ms="219.070" first_signal_wall_ms="224.593" latency_frames="256" peak="0.273209" non_processed_callbacks="2" drop_return_ms="0.034" stopped_ms="101.579" index="2" />
+      <run load_ms="213.362" first_signal_wall_ms="218.875" latency_frames="256" peak="0.280871" non_processed_callbacks="2" drop_return_ms="0.037" stopped_ms="98.143" index="3" />
+      <run load_ms="227.873" first_signal_wall_ms="233.738" latency_frames="256" peak="0.262078" non_processed_callbacks="2" drop_return_ms="0.038" stopped_ms="92.059" index="4" />
+      <run load_ms="213.423" first_signal_wall_ms="218.947" latency_frames="256" peak="0.280850" non_processed_callbacks="2" drop_return_ms="0.035" stopped_ms="90.537" index="5" />
+      <run load_ms="228.357" first_signal_wall_ms="233.985" latency_frames="256" peak="0.270164" non_processed_callbacks="2" drop_return_ms="0.043" stopped_ms="112.554" index="6" />
+      <repeat_median load_ms="219.3815" first_signal_wall_ms="224.9025" latency_frames="256.0" peak="0.271686" non_processed_callbacks="2.0" drop_return_ms="0.0375" stopped_ms="99.861" />
+    </direct>
+    <wrapped>
+      <run load_ms="26.640" first_signal_wall_ms="301.615" latency_frames="896" peak="0.394708" non_processed_callbacks="2" drop_return_ms="0.030" stopped_ms="20.752" index="0" />
+      <run load_ms="28.203" first_signal_wall_ms="303.357" latency_frames="896" peak="0.378963" non_processed_callbacks="2" drop_return_ms="0.030" stopped_ms="25.985" index="1" />
+      <run load_ms="24.866" first_signal_wall_ms="300.042" latency_frames="896" peak="0.501012" non_processed_callbacks="2" drop_return_ms="0.030" stopped_ms="25.685" index="2" />
+      <run load_ms="27.337" first_signal_wall_ms="302.279" latency_frames="896" peak="0.480443" non_processed_callbacks="2" drop_return_ms="0.030" stopped_ms="21.418" index="3" />
+      <run load_ms="26.060" first_signal_wall_ms="300.905" latency_frames="896" peak="0.423553" non_processed_callbacks="2" drop_return_ms="0.029" stopped_ms="25.937" index="4" />
+      <run load_ms="29.339" first_signal_wall_ms="304.085" latency_frames="896" peak="0.397913" non_processed_callbacks="2" drop_return_ms="0.042" stopped_ms="25.763" index="5" />
+      <run load_ms="26.871" first_signal_wall_ms="301.622" latency_frames="896" peak="0.417785" non_processed_callbacks="2" drop_return_ms="0.051" stopped_ms="32.100" index="6" />
+      <repeat_median load_ms="27.104" first_signal_wall_ms="301.9505" latency_frames="896.0" peak="0.420669" non_processed_callbacks="2.0" drop_return_ms="0.03" stopped_ms="25.85" />
+    </wrapped>
+    <discovery>
+      <run scan_miss_ms="29.846300" scan_hit_ms="0.068600" index="0" />
+      <run scan_miss_ms="31.300000" scan_hit_ms="0.063800" index="1" />
+      <run scan_miss_ms="31.658800" scan_hit_ms="0.064600" index="2" />
+      <run scan_miss_ms="29.309100" scan_hit_ms="0.063200" index="3" />
+      <run scan_miss_ms="31.726600" scan_hit_ms="0.065000" index="4" />
+      <run scan_miss_ms="27.046000" scan_hit_ms="0.065300" index="5" />
+      <run scan_miss_ms="29.827000" scan_hit_ms="0.066500" index="6" />
+      <repeat_median scan_miss_ms="30.5635" scan_hit_ms="0.0648" />
+    </discovery>
+  </plugin>
+</benchmark>

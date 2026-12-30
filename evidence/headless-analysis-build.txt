@@ -1,0 +1,106 @@
+Windows filename checks passed
+
+
+
+running 3 tests
+test analysis::tests::meters_stereo_and_resets_without_reusing_old_blocks ... ok
+test analysis::tests::overflow_and_nonfinite_samples_are_counted ... ok
+test catalog::tests::finds_bundles_without_entering_them ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test malformed_or_trailing_state_is_rejected ... ok
+test preset_round_trip_preserves_path_and_opaque_state ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test tests::marker_notes_are_distinguishable ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test tests::zero_sample_flush_applies_last_valid_parameter_without_audio_buffers ... ok
+test tests::midi_mapping_preserves_channel_controller_and_pitch_bend ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+   Compiling fl-engine v0.1.0 (PROJECT_ROOT\engine)
+   Compiling fl-probe v0.1.0 (PROJECT_ROOT\probe)
+   Compiling fl-wrapper v0.1.0 (PROJECT_ROOT\wrapper)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.52s
+     Running unittests src\lib.rs (target\debug\build\fl-engine/12a997dbf0f86c0e\out\fl_engine-12a997dbf0f86c0e.exe)
+     Running unittests src\bin\fl-wrapper-worker.rs (target\debug\build\fl-engine/d769bafaec71aec3\out\fl_wrapper_worker-d769bafaec71aec3.exe)
+     Running tests\state.rs (target\debug\build\fl-engine/6ead912c3b18190d\out\state-6ead912c3b18190d.exe)
+     Running unittests src\lib.rs (target\debug\build\fl-fixture/022f9898fd706331\out\fl_fixture-022f9898fd706331.exe)
+     Running unittests src\bin\fl-engine-editor-probe.rs (target\debug\build\fl-probe/80e987da75daec00\out\fl_engine_editor_probe-80e987da75daec00.exe)
+     Running unittests src\bin\fl-lifecycle.rs (target\debug\build\fl-probe/57b53ea10fcf0f9e\out\fl_lifecycle-57b53ea10fcf0f9e.exe)
+     Running unittests src\main.rs (target\debug\build\fl-probe/c74a18b8e87bbb4f\out\fl_probe-c74a18b8e87bbb4f.exe)
+     Running unittests src\bin\fl-ui-probe.rs (target\debug\build\fl-probe/4378a5185077aad1\out\fl_ui_probe-4378a5185077aad1.exe)
+     Running unittests src\lib.rs (target\debug\build\fl-shell/c0d0cbfaeae599b0\out\fl_shell-c0d0cbfaeae599b0.exe)
+     Running unittests src\lib.rs (target\debug\build\fl-wrapper/f8bcaa02dbb1b8e5\out\fl_wrapper-f8bcaa02dbb1b8e5.exe)
+   Doc-tests fl_engine
+   Doc-tests fl_shell
+
+
+   Compiling fl-engine v0.1.0 (PROJECT_ROOT\engine)
+   Compiling fl-probe v0.1.0 (PROJECT_ROOT\probe)
+   Compiling fl-wrapper v0.1.0 (PROJECT_ROOT\wrapper)
+    Finished `release` profile [optimized] target(s) in 2.48s
+
+Bundles created under PROJECT_ROOT\dist
+
+   Compiling fl-wrapper v0.1.0 (PROJECT_ROOT\wrapper)
+    Finished `release` profile [optimized] target(s) in 0.58s
+
+Bundles created under PROJECT_ROOT\dist
+
+    Finished `release` profile [optimized] target(s) in 0.06s
+
+Bundles created under PROJECT_ROOT\dist
+

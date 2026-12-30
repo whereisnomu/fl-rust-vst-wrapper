@@ -1,0 +1,21 @@
+<?xml version='1.0' encoding='utf-8'?>
+<menu-test date="2026-12-29" host="FL Studio 2026" profile="regular">
+  <instrument name="Kontakt 8">
+    <trace>unix_us=1798567810675619 pid=22232 trace=1 elapsed_ms=0.005 control_started</trace>
+    <trace>unix_us=1798567810681231 pid=22232 trace=1 elapsed_ms=5.614 load_started</trace>
+    <trace>unix_us=1798567820631067 pid=22232 trace=1 elapsed_ms=9955.588 load_ready pid=25988</trace>
+    <trace>unix_us=1798567821198713 pid=22232 trace=1 elapsed_ms=10523.242 editor_opened</trace>
+    <trace>unix_us=1798567840383216 pid=22232 trace=1 elapsed_ms=29708.009 stop_requested pid=25988</trace>
+    <trace>unix_us=1798567840828526 pid=22232 trace=1 elapsed_ms=30153.325 audio_blocks processed=5727 fallback=5 invalid=0</trace>
+  </instrument>
+  <instrument name="Odin III">
+    <trace>unix_us=1798567830268361 pid=22232 trace=2 elapsed_ms=0.001 control_started</trace>
+    <trace>unix_us=1798567830274023 pid=22232 trace=2 elapsed_ms=5.663 load_started</trace>
+    <trace>unix_us=1798567830640347 pid=22232 trace=2 elapsed_ms=371.992 load_ready pid=17452</trace>
+    <trace>unix_us=1798567830898672 pid=22232 trace=2 elapsed_ms=630.321 editor_opened</trace>
+    <trace>unix_us=1798567840380160 pid=22232 trace=2 elapsed_ms=10111.940 stop_requested pid=17452</trace>
+    <trace>unix_us=1798567840532748 pid=22232 trace=2 elapsed_ms=10264.530 worker_stopped pid=17452</trace>
+    <trace>unix_us=1798567840532786 pid=22232 trace=2 elapsed_ms=10264.567 audio_blocks processed=2788 fallback=5 invalid=0</trace>
+    <trace>unix_us=1798567840532790 pid=22232 trace=2 elapsed_ms=10264.571 control_stopped</trace>
+  </instrument>
+</menu-test>

@@ -1,0 +1,14 @@
+<fl_batch source_sha256="a28896767d2a36f1af37c37650a74bff29f63db9920a4f927631886a1f5c8bd6" plugins="FL Wrapper Test + kHs Gain" prewarm="kHs Gain" exact="True">
+  <group mode="base" hits="7" median_write_s="4.31855">
+    <project index="0" peak="1005" pcm_sha256="afe7eee6651f2869fb6b0b84e573b6f4b45cbded152994446fd641650da292d4" write_s="4.2963" />
+    <project index="1" peak="1005" pcm_sha256="afe7eee6651f2869fb6b0b84e573b6f4b45cbded152994446fd641650da292d4" write_s="4.3342" />
+    <project index="2" peak="1005" pcm_sha256="afe7eee6651f2869fb6b0b84e573b6f4b45cbded152994446fd641650da292d4" write_s="4.3204" />
+    <project index="3" peak="1005" pcm_sha256="afe7eee6651f2869fb6b0b84e573b6f4b45cbded152994446fd641650da292d4" write_s="4.3167" />
+  </group>
+  <group mode="fast" hits="7" median_write_s="0.32315">
+    <project index="0" peak="1005" pcm_sha256="afe7eee6651f2869fb6b0b84e573b6f4b45cbded152994446fd641650da292d4" write_s="0.3138" />
+    <project index="1" peak="1005" pcm_sha256="afe7eee6651f2869fb6b0b84e573b6f4b45cbded152994446fd641650da292d4" write_s="0.3321" />
+    <project index="2" peak="1005" pcm_sha256="afe7eee6651f2869fb6b0b84e573b6f4b45cbded152994446fd641650da292d4" write_s="0.3316" />
+    <project index="3" peak="1005" pcm_sha256="afe7eee6651f2869fb6b0b84e573b6f4b45cbded152994446fd641650da292d4" write_s="0.3147" />
+  </group>
+</fl_batch>

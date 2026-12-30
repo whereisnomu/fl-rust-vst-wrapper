@@ -1,0 +1,4 @@
+<hybrid gain="0.5" modules_installed="both">
+  <run native="instrument" pid="28904" rms="0.014876506128467174" blocks="402" pcm_sha256="9c58faf3a16a62d1a4b304eb591dd9573f68dbfa294289ba4f7267f9d817db5b" />
+  <run native="effect" pid="16412" rms="0.014094917486401319" blocks="392" pcm_sha256="ce08eaae31540f87fc8ace96f4c5c3a3af6de30e9cf2a4ebb70180b668d3ea7d" />
+</hybrid>

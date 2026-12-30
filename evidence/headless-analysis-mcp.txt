@@ -1,0 +1,4 @@
+Fixture to MCP passed.
+<wrapper-analysis version="1" instances="1">
+  <instance unix_us="1798553470673615" pid="31780" trace="1" elapsed_ms="1510.386" module="host" enabled="true" frames="47616" peak_l="0.078740157" peak_r="0.078740157" rms_l="0.075055610" rms_r="0.075055610" dropped_blocks="0" invalid_samples="0" />
+</wrapper-analysis>

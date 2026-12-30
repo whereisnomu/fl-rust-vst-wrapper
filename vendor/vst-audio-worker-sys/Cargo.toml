@@ -1,0 +1,55 @@
+[package]
+name = "vst-audio-worker-sys"
+description = "Internal native plugin ABI and editor implementation for vst-audio workers"
+keywords = ["vst", "vst3", "audio", "plugin", "ffi"]
+categories = ["multimedia::audio", "external-ffi-bindings"]
+version = "0.14.0"
+edition = "2024"
+rust-version = "1.99"
+license = "(MIT OR Apache-2.0) AND BSD-3-Clause AND ISC"
+repository = "https://github.com/115dkk/vst-audio"
+publish = false
+
+[lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+missing_debug_implementations = "warn"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"
+multiple_unsafe_ops_per_block = "deny"
+missing_safety_doc = "deny"
+dbg_macro = "deny"
+
+[features]
+# Test only: never enable in distribution builds.
+__test-drop-editor-edits = []
+
+[dependencies]
+crossbeam-queue = "0.3"
+vst-audio-protocol = { git = "https://github.com/115dkk/vst-audio", rev = "126cee594d2ace9378408e67b0813e32a42237b3" }
+vst3 = "=0.3.0"
+vst-audio-ring = { git = "https://github.com/115dkk/vst-audio", rev = "126cee594d2ace9378408e67b0813e32a42237b3" }
+thiserror = "2.0.21"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation", "Win32_Globalization", "Win32_Security", "Win32_Storage_FileSystem",
+    "Win32_Security_Isolation", "Win32_Security_Authorization", "Win32_System_SystemServices",
+    "Win32_System_IO", "Win32_System_Memory", "Win32_System_Threading",
+    "Win32_System_JobObjects", "Win32_System_Pipes", "Win32_System_LibraryLoader",
+    "Win32_System_Diagnostics_Debug", "Win32_System_SystemInformation",
+    "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi", "Win32_Media_Audio"
+] }
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = "0.13"
+wayland-client = "0.31"
+wayland-backend = { version = "0.3", features = ["client_system", "dlopen"] }
+wayland-protocols = { version = "0.32", features = ["client", "unstable", "staging"] }
+wayland-sys = { version = "0.31", features = ["client", "dlopen"] }
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSString", "NSDate", "NSGeometry", "NSRunLoop", "NSObject", "NSProcessInfo"] }
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSApplication", "NSWindow", "NSView", "NSResponder", "NSEvent", "NSRunningApplication", "NSGraphics", "NSBitmapImageRep", "NSImageRep"] }

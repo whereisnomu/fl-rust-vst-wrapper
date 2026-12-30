@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<marker-onsets sample_rate="44100" max_gap="4096" direct_amplitude="0.06135800853" wrapped_amplitude="-0.03067900427" observation="coincident">
+  <capture role="direct" file="pdc-direct.wav" />
+  <capture role="wrapped" file="fl-pdc-live-wrapped.wav" />
+  <capture role="mixed" file="fl-pdc-live-mixed.wav" />
+  <onset kind="coincident" direct_sample="67134" />
+  <onset kind="coincident" direct_sample="142734" />
+  <onset kind="coincident" direct_sample="218334" />
+  <onset kind="coincident" direct_sample="293934" />
+  <onset kind="coincident" direct_sample="369534" />
+  <onset kind="coincident" direct_sample="445134" />
+  <onset kind="coincident" direct_sample="520734" />
+  <onset kind="coincident" direct_sample="596334" />
+  <onset kind="coincident" direct_sample="671934" />
+  <onset kind="coincident" direct_sample="747534" />
+  <onset kind="coincident" direct_sample="823134" />
+  <onset kind="coincident" direct_sample="898734" />
+  <onset kind="coincident" direct_sample="974334" />
+  <onset kind="coincident" direct_sample="1049934" />
+  <onset kind="coincident" direct_sample="1125534" />
+  <onset kind="coincident" direct_sample="1201134" />
+  <onset kind="coincident" direct_sample="1276734" />
+  <limitation>Onset alignment alone does not prove PDC. Confirm nonzero reported latency, identical MIDI timing and routing, and compare with PDC disabled.</limitation>
+</marker-onsets>

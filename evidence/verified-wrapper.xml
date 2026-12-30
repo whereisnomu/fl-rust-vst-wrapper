@@ -1,0 +1,449 @@
+<wrapper_batch version="1" timeout="50" rate="48000" block="128">
+  <plugin name="D-50" entry="Generators/Instrument/D-50.fst" kind="instrument" format="VST3" cid="88994f4ba536774dbb76b380ca2aa909" target="C:\Program Files\Common Files\VST3\Roland Cloud\D-50.vst3" outcome="signal">
+    <rust load_ms="69.256" latency_frames="896" inner_ready_ms="563.952" first_signal_wall_ms="588.332" peak="0.207146" non_processed_callbacks="2" stopped_ms="25.834" status="signal" exit="0" seconds="0.797" />
+  </plugin>
+  <plugin name="JUNO-60" entry="Generators/Instrument/JUNO-60.fst" kind="instrument" format="VST3" cid="e84705cd320c8a4fbf57643bfac6de43" target="C:\Program Files\Common Files\VST3\Roland Cloud\JUNO-60.vst3" outcome="signal">
+    <rust load_ms="69.197" latency_frames="896" inner_ready_ms="575.149" first_signal_wall_ms="636.524" peak="0.384163" non_processed_callbacks="2" stopped_ms="25.900" status="signal" exit="0" seconds="0.844" />
+  </plugin>
+  <plugin name="JUNO-106" entry="Generators/Instrument/JUNO-106.fst" kind="instrument" format="VST3" cid="b7d46e055dd6ab4cb336a22ddd285025" target="C:\Program Files\Common Files\VST3\Roland Cloud\JUNO-106.vst3" outcome="signal">
+    <rust load_ms="69.265" latency_frames="896" inner_ready_ms="693.873" first_signal_wall_ms="755.379" peak="0.474644" non_processed_callbacks="2" stopped_ms="25.319" status="signal" exit="0" seconds="0.969" />
+  </plugin>
+  <plugin name="JUPITER-8" entry="Generators/Instrument/JUPITER-8.fst" kind="instrument" format="VST3" cid="11c60611bb9d7b4fbfb023d047e6520d" target="C:\Program Files\Common Files\VST3\Roland Cloud\JUPITER-8.vst3" outcome="signal">
+    <rust load_ms="30.261" latency_frames="896" inner_ready_ms="476.431" first_signal_wall_ms="538.143" peak="0.186956" non_processed_callbacks="2" stopped_ms="30.917" status="signal" exit="0" seconds="0.687" />
+  </plugin>
+  <plugin name="JUPITER-4" entry="Generators/Instrument/JUPITER-4.fst" kind="instrument" format="VST3" cid="19439295d5fd9249b0c1b372074284f4" target="C:\Program Files\Common Files\VST3\Roland Cloud\JUPITER-4.vst3" outcome="signal">
+    <rust load_ms="35.583" latency_frames="896" inner_ready_ms="587.127" first_signal_wall_ms="648.529" peak="0.226848" non_processed_callbacks="2" stopped_ms="25.865" status="signal" exit="0" seconds="0.781" />
+  </plugin>
+  <plugin name="JV-1080" entry="Generators/Instrument/JV-1080.fst" kind="instrument" format="VST3" cid="f462104e32ad2d4386c4e247c2da4295" target="C:\Program Files\Common Files\VST3\Roland Cloud\JV-1080.vst3" outcome="signal">
+    <rust load_ms="30.299" latency_frames="896" inner_ready_ms="719.444" first_signal_wall_ms="1037.325" peak="0.002696" non_processed_callbacks="2" stopped_ms="35.896" status="signal" exit="0" seconds="1.187" />
+  </plugin>
+  <plugin name="JD-800" entry="Generators/Instrument/JD-800.fst" kind="instrument" format="VST3" cid="0b67bf186229d14392c11bf79a1639fd" target="C:\Program Files\Common Files\VST3\Roland Cloud\JD-800.vst3" outcome="signal">
+    <rust load_ms="69.028" latency_frames="896" inner_ready_ms="2093.227" first_signal_wall_ms="2154.788" peak="0.262000" non_processed_callbacks="2" stopped_ms="20.735" status="signal" exit="0" seconds="2.359" />
+  </plugin>
+  <plugin name="JX-3P" entry="Generators/Instrument/JX-3P.fst" kind="instrument" format="VST3" cid="57cdb06e48913f4c84aa3c2318a5589b" target="C:\Program Files\Common Files\VST3\Roland Cloud\JX-3P.vst3" outcome="signal">
+    <rust load_ms="32.775" latency_frames="896" inner_ready_ms="272.595" first_signal_wall_ms="795.502" peak="0.442278" non_processed_callbacks="2" stopped_ms="31.425" status="signal" exit="0" seconds="0.953" />
+  </plugin>
+  <plugin name="PROMARS" entry="Generators/Instrument/PROMARS.fst" kind="instrument" format="VST3" cid="2f75c8d5f9b55144b88ce1ef3876e36d" target="C:\Program Files\Common Files\VST3\Roland Cloud\PROMARS.vst3" outcome="signal">
+    <rust load_ms="31.162" latency_frames="896" inner_ready_ms="284.052" first_signal_wall_ms="350.880" peak="0.259755" non_processed_callbacks="2" stopped_ms="25.890" status="signal" exit="0" seconds="0.485" />
+  </plugin>
+  <plugin name="SH-101" entry="Generators/Instrument/SH-101.fst" kind="instrument" format="VST3" cid="ebf5e6a0c56f31047ec06c08bad903db" target="C:\Program Files\Common Files\VST3\Roland Cloud\SH-101.vst3" outcome="signal">
+    <rust load_ms="30.628" latency_frames="896" inner_ready_ms="237.867" first_signal_wall_ms="299.572" peak="0.155027" non_processed_callbacks="2" stopped_ms="25.471" status="signal" exit="0" seconds="0.437" />
+  </plugin>
+  <plugin name="SH-2" entry="Generators/Instrument/SH-2.fst" kind="instrument" format="VST3" cid="95e9e6c966042d48a9a1b6dc6f1f9c73" target="C:\Program Files\Common Files\VST3\Roland Cloud\SH-2.vst3" outcome="signal">
+    <rust load_ms="30.820" latency_frames="896" inner_ready_ms="258.477" first_signal_wall_ms="319.986" peak="0.454475" non_processed_callbacks="2" stopped_ms="26.737" status="signal" exit="0" seconds="0.469" />
+  </plugin>
+  <plugin name="SRX BRASS" entry="Generators/Instrument/SRX BRASS.fst" kind="instrument" format="VST3" cid="6a2708bbe0a6234cbdf9fcf485be5d54" target="C:\Program Files\Common Files\VST3\Roland Cloud\SRX BRASS.vst3" outcome="signal">
+    <rust load_ms="29.334" latency_frames="896" inner_ready_ms="723.139" first_signal_wall_ms="792.670" peak="0.116274" non_processed_callbacks="2" stopped_ms="20.982" status="signal" exit="0" seconds="0.922" />
+  </plugin>
+  <plugin name="Phase Plant" entry="Generators/Instrument/Phase Plant.fst" kind="instrument" format="VST3" cid="9b22b4ee3200d247007429f2006dab52" target="C:\Program Files\Common Files\VST3\kiloHearts\Phase Plant.vst3" outcome="silent">
+    <rust load_ms="28.769" latency_frames="896" inner_ready_ms="387.665" first_signal_wall_ms="-1.000" peak="0.000000" non_processed_callbacks="2" stopped_ms="40.867" status="silent" exit="0" seconds="3.469" />
+  </plugin>
+  <plugin name="SRX DANCE TRAX" entry="Generators/Instrument/SRX DANCE TRAX.fst" kind="instrument" format="VST3" cid="c51c8d687fc908468c9780694c3fc4a7" target="C:\Program Files\Common Files\VST3\Roland Cloud\SRX DANCE TRAX.vst3" outcome="signal">
+    <rust load_ms="30.086" latency_frames="896" inner_ready_ms="994.409" first_signal_wall_ms="1061.400" peak="0.564374" non_processed_callbacks="2" stopped_ms="35.803" status="signal" exit="0" seconds="1.203" />
+  </plugin>
+  <plugin name="Kontakt 8" entry="Generators/Instrument/Kontakt 8.fst" kind="instrument" format="VST3" cid="4e5453564b696b386f6e74616b742038" target="C:\Program Files\Common Files\VST3\Kontakt 8.vst3" outcome="silent">
+    <rust load_ms="30.127" latency_frames="896" inner_ready_ms="2007.802" first_signal_wall_ms="-1.000" peak="0.000000" non_processed_callbacks="2" stopped_ms="35.908" status="silent" exit="0" seconds="5.078" />
+  </plugin>
+  <plugin name="Kontakt 8_2" entry="Generators/Instrument/Kontakt 8_2.fst" kind="instrument" format="VST3" cid="4e5453564b696b386f6e74616b742038" target="C:\Program Files\Common Files\VST3\Kontakt 8.vst3" outcome="silent">
+    <rust load_ms="31.436" latency_frames="896" inner_ready_ms="1467.428" first_signal_wall_ms="-1.000" peak="0.000000" non_processed_callbacks="2" stopped_ms="37.063" status="silent" exit="0" seconds="4.532" />
+  </plugin>
+  <plugin name="SRX ELECTRIC PIANO" entry="Generators/Instrument/SRX ELECTRIC PIANO.fst" kind="instrument" format="VST3" cid="148ad165a4b74aa37e8fa4274a27dfa2" target="C:\Program Files\Common Files\VST3\Roland Cloud\SRX ELECTRIC PIANO.vst3" outcome="signal">
+    <rust load_ms="29.967" latency_frames="896" inner_ready_ms="812.627" first_signal_wall_ms="879.858" peak="0.164921" non_processed_callbacks="2" stopped_ms="26.049" status="signal" exit="0" seconds="1.016" />
+  </plugin>
+  <plugin name="SRX KEYBOARDS" entry="Generators/Instrument/SRX KEYBOARDS.fst" kind="instrument" format="VST3" cid="ec9a18da4f8bcd468e2439551637e3d2" target="C:\Program Files\Common Files\VST3\Roland Cloud\SRX KEYBOARDS.vst3" outcome="signal">
+    <rust load_ms="32.916" latency_frames="896" inner_ready_ms="884.317" first_signal_wall_ms="951.458" peak="0.139775" non_processed_callbacks="2" stopped_ms="25.469" status="signal" exit="0" seconds="1.094" />
+  </plugin>
+  <plugin name="SRX PIANO 1" entry="Generators/Instrument/SRX PIANO 1.fst" kind="instrument" format="VST3" cid="d2edd90b5a24744b979e89ae7a18435b" target="C:\Program Files\Common Files\VST3\Roland Cloud\SRX PIANO 1.vst3" outcome="signal">
+    <rust load_ms="31.558" latency_frames="896" inner_ready_ms="998.676" first_signal_wall_ms="1065.467" peak="0.195895" non_processed_callbacks="2" stopped_ms="30.649" status="signal" exit="0" seconds="1.203" />
+  </plugin>
+  <plugin name="SRX ORCHESTRA" entry="Generators/Instrument/SRX ORCHESTRA.fst" kind="instrument" format="VST3" cid="d5d82718e88cfd49ba2bfb6a7d89551e" target="C:\Program Files\Common Files\VST3\Roland Cloud\SRX ORCHESTRA.vst3" outcome="signal">
+    <rust load_ms="30.043" latency_frames="896" inner_ready_ms="998.672" first_signal_wall_ms="1132.376" peak="0.004880" non_processed_callbacks="2" stopped_ms="25.495" status="signal" exit="0" seconds="1.282" />
+  </plugin>
+  <plugin name="SRX PIANO 2" entry="Generators/Instrument/SRX PIANO 2.fst" kind="instrument" format="VST3" cid="29be13b46a7522448e8d26f5d836479d" target="C:\Program Files\Common Files\VST3\Roland Cloud\SRX PIANO 2.vst3" outcome="signal">
+    <rust load_ms="33.472" latency_frames="896" inner_ready_ms="998.331" first_signal_wall_ms="1062.786" peak="0.179629" non_processed_callbacks="2" stopped_ms="30.990" status="signal" exit="0" seconds="1.219" />
+  </plugin>
+  <plugin name="SRX STRINGS" entry="Generators/Instrument/SRX STRINGS.fst" kind="instrument" format="VST3" cid="fb15ae47d5db9a448137ff41b2451dec" target="C:\Program Files\Common Files\VST3\Roland Cloud\SRX STRINGS.vst3" outcome="signal">
+    <rust load_ms="33.530" latency_frames="896" inner_ready_ms="856.425" first_signal_wall_ms="1054.255" peak="0.149029" non_processed_callbacks="2" stopped_ms="25.771" status="signal" exit="0" seconds="1.203" />
+  </plugin>
+  <plugin name="SYSTEM-1" entry="Generators/Instrument/SYSTEM-1.fst" kind="instrument" format="VST3" cid="c76063c9b2ef894dab70c99931d97a79" target="C:\Program Files\Common Files\VST3\Roland Cloud\SYSTEM-1.vst3" outcome="signal">
+    <rust load_ms="32.964" latency_frames="896" inner_ready_ms="272.155" first_signal_wall_ms="334.065" peak="0.241492" non_processed_callbacks="2" stopped_ms="20.415" status="signal" exit="0" seconds="0.453" />
+  </plugin>
+  <plugin name="SYSTEM-100" entry="Generators/Instrument/SYSTEM-100.fst" kind="instrument" format="VST3" cid="f4805749481ae44eb0a18774f8a79c33" target="C:\Program Files\Common Files\VST3\Roland Cloud\SYSTEM-100.vst3" outcome="signal">
+    <rust load_ms="34.802" latency_frames="896" inner_ready_ms="318.577" first_signal_wall_ms="380.219" peak="0.269091" non_processed_callbacks="2" stopped_ms="25.686" status="signal" exit="0" seconds="0.516" />
+  </plugin>
+  <plugin name="SYSTEM-8" entry="Generators/Instrument/SYSTEM-8.fst" kind="instrument" format="VST3" cid="d7ea8271adbddd4eb0e7515cb609a57f" target="C:\Program Files\Common Files\VST3\Roland Cloud\SYSTEM-8.vst3" outcome="signal">
+    <rust load_ms="33.308" latency_frames="896" inner_ready_ms="336.990" first_signal_wall_ms="398.915" peak="0.288503" non_processed_callbacks="2" stopped_ms="25.889" status="signal" exit="0" seconds="0.547" />
+  </plugin>
+  <plugin name="SRX STUDIO" entry="Generators/Instrument/SRX STUDIO.fst" kind="instrument" format="VST3" cid="9a48a86d4dd69542ab445ffc9a9de674" target="C:\Program Files\Common Files\VST3\Roland Cloud\SRX STUDIO.vst3" outcome="signal">
+    <rust load_ms="32.423" latency_frames="896" inner_ready_ms="1095.201" first_signal_wall_ms="1162.661" peak="0.110884" non_processed_callbacks="2" stopped_ms="26.151" status="signal" exit="0" seconds="1.297" />
+  </plugin>
+  <plugin name="TB-303" entry="Generators/Instrument/TB-303.fst" kind="instrument" format="VST3" cid="8556134fabbee745afb99d2a7a9b56a7" target="C:\Program Files\Common Files\VST3\Roland Cloud\TB-303.vst3" outcome="signal">
+    <rust load_ms="45.166" latency_frames="896" inner_ready_ms="273.093" first_signal_wall_ms="302.577" peak="0.140756" non_processed_callbacks="2" stopped_ms="25.819" status="signal" exit="0" seconds="0.453" />
+  </plugin>
+  <plugin name="SRX WORLD" entry="Generators/Instrument/SRX WORLD.fst" kind="instrument" format="VST3" cid="bc6c8ef44dd58b41bec1a09f1ca54059" target="C:\Program Files\Common Files\VST3\Roland Cloud\SRX WORLD.vst3" outcome="signal">
+    <rust load_ms="33.520" latency_frames="896" inner_ready_ms="1133.776" first_signal_wall_ms="1198.129" peak="0.202854" non_processed_callbacks="2" stopped_ms="26.098" status="signal" exit="0" seconds="1.328" />
+  </plugin>
+  <plugin name="TR-606" entry="Generators/Instrument/TR-606.fst" kind="instrument" format="VST3" cid="14ff5ca72dd4714d92e5f0bc285d2efb" target="C:\Program Files\Common Files\VST3\Roland Cloud\TR-606.vst3" outcome="silent">
+    <rust load_ms="37.892" latency_frames="896" inner_ready_ms="404.234" first_signal_wall_ms="-1.000" peak="0.000000" non_processed_callbacks="2" stopped_ms="25.893" status="silent" exit="0" seconds="3.468" />
+  </plugin>
+  <plugin name="TR-707" entry="Generators/Instrument/TR-707.fst" kind="instrument" format="VST3" cid="a5b9717cbcadee4694ef643a685c4041" target="C:\Program Files\Common Files\VST3\Roland Cloud\TR-707.vst3" outcome="silent">
+    <rust load_ms="30.896" latency_frames="896" inner_ready_ms="537.901" first_signal_wall_ms="-1.000" peak="0.000000" non_processed_callbacks="2" stopped_ms="25.351" status="silent" exit="0" seconds="3.593" />
+  </plugin>
+  <plugin name="TR-727" entry="Generators/Instrument/TR-727.fst" kind="instrument" format="VST3" cid="305042b0a813614896fe26016b698fd9" target="C:\Program Files\Common Files\VST3\Roland Cloud\TR-727.vst3" outcome="silent">
+    <rust load_ms="48.456" latency_frames="896" inner_ready_ms="560.850" first_signal_wall_ms="-1.000" peak="0.000000" non_processed_callbacks="2" stopped_ms="41.626" status="silent" exit="0" seconds="3.640" />
+  </plugin>
+  <plugin name="TR-808" entry="Generators/Instrument/TR-808.fst" kind="instrument" format="VST3" cid="7519db54e0c17745806ad183dd44c1bc" target="C:\Program Files\Common Files\VST3\Roland Cloud\TR-808.vst3" outcome="silent">
+    <rust load_ms="49.798" latency_frames="896" inner_ready_ms="605.389" first_signal_wall_ms="-1.000" peak="0.000000" non_processed_callbacks="2" stopped_ms="31.269" status="silent" exit="0" seconds="3.687" />
+  </plugin>
+  <plugin name="Hive" entry="Generators/Instrument-u-he/Hive.fst" kind="instrument" format="VST3" cid="695b9dd3afd6fa421234567868495645" target="C:\Program Files\Common Files\VST3\u-he\Hive.vst3" outcome="signal">
+    <rust load_ms="43.508" latency_frames="896" inner_ready_ms="200.126" first_signal_wall_ms="347.226" peak="0.446872" non_processed_callbacks="2" stopped_ms="30.670" status="signal" exit="0" seconds="0.516" />
+  </plugin>
+  <plugin name="XV-5080" entry="Generators/Instrument/XV-5080.fst" kind="instrument" format="VST3" cid="06824735f046d844a693c4c098cba5dd" target="C:\Program Files\Common Files\VST3\Roland Cloud\XV-5080.vst3" outcome="signal">
+    <rust load_ms="33.392" latency_frames="896" inner_ready_ms="835.933" first_signal_wall_ms="903.062" peak="0.130501" non_processed_callbacks="2" stopped_ms="20.677" status="signal" exit="0" seconds="1.047" />
+  </plugin>
+  <plugin name="Odin III" entry="Generators/Odin III.fst" kind="instrument" format="VST3" cid="01efcdab8291ebfa536c6d744f646e33" target="C:\Program Files\Common Files\VST3\Odin III.vst3" outcome="signal">
+    <rust load_ms="31.480" latency_frames="896" inner_ready_ms="216.856" first_signal_wall_ms="278.548" peak="0.726158" non_processed_callbacks="2" stopped_ms="20.942" status="signal" exit="0" seconds="0.406" />
+  </plugin>
+  <plugin name="Serum 2" entry="Generators/Serum 2.fst" kind="instrument" format="VST3" cid="58455356736673506572756d20320000" target="C:\Program Files\Common Files\VST3\Serum2.vst3" outcome="signal">
+    <rust load_ms="37.215" latency_frames="896" inner_ready_ms="228.107" first_signal_wall_ms="289.808" peak="0.428033" non_processed_callbacks="2" stopped_ms="25.686" status="signal" exit="0" seconds="0.422" />
+  </plugin>
+  <plugin name="Serum" entry="Generators/Serum.fst" kind="instrument" format="VST3" cid="58545356736673586572756d00000000" target="C:\Program Files\Common Files\VST3\Serum.vst3" outcome="signal">
+    <rust load_ms="30.444" latency_frames="896" inner_ready_ms="375.962" first_signal_wall_ms="437.788" peak="0.434632" non_processed_callbacks="2" stopped_ms="31.179" status="signal" exit="0" seconds="0.594" />
+  </plugin>
+  <plugin name="autochroma" entry="Effects/autochroma.fst" kind="effect" format="VST3" cid="01efcdab8291ebfa496d616749616331" target="C:\Program Files\Common Files\VST3\autochroma.vst3" outcome="signal">
+    <rust load_ms="39.446" latency_frames="896" inner_ready_ms="340.019" first_signal_wall_ms="364.268" peak="0.191560" non_processed_callbacks="2" stopped_ms="25.926" status="signal" exit="0" seconds="0.531" />
+  </plugin>
+  <plugin name="Deleight" entry="Effects/Deleight.fst" kind="effect" format="VST3" cid="47545356306c6477656c656967687400" target="C:\Program Files\Common Files\VST3\Audiority\Deleight.vst3" outcome="signal">
+    <rust load_ms="33.992" latency_frames="896" inner_ready_ms="112.889" first_signal_wall_ms="137.223" peak="0.250000" non_processed_callbacks="2" stopped_ms="25.580" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="SNESVerb" entry="Effects/effect/SNESVerb.fst" kind="effect" format="VST2" cid="" target="[local]/SNESVerb.dll" outcome="signal">
+    <rust load_ms="31.471" latency_frames="896" inner_ready_ms="137.251" first_signal_wall_ms="159.035" peak="0.250000" non_processed_callbacks="2" stopped_ms="25.638" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="TR-909" entry="Generators/Instrument/TR-909.fst" kind="instrument" format="VST3" cid="6bf6e591ec71f8498c4e32bf03b26562" target="C:\Program Files\Common Files\VST3\Roland Cloud\TR-909.vst3" outcome="silent">
+    <rust load_ms="30.155" latency_frames="896" inner_ready_ms="437.314" first_signal_wall_ms="-1.000" peak="0.000000" non_processed_callbacks="2" stopped_ms="31.771" status="silent" exit="0" seconds="3.500" />
+  </plugin>
+  <plugin name="Guitar Rig 7" entry="Effects/Fx/Guitar Rig 7.fst" kind="effect" format="VST3" cid="4e545356246967547569746172207269" target="C:\Program Files\Common Files\VST3\Guitar Rig 7.vst3" outcome="signal">
+    <rust load_ms="31.575" latency_frames="896" inner_ready_ms="1126.204" first_signal_wall_ms="1153.071" peak="0.250003" non_processed_callbacks="2" stopped_ms="21.145" status="signal" exit="0" seconds="1.313" />
+  </plugin>
+  <plugin name="kHs Reverser" entry="Effects/Fx/kHs Reverser.fst" kind="effect" format="VST3" cid="b449b7ebfa004c46001fa3fe00fa0365" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Reverser.vst3" outcome="signal">
+    <rust load_ms="29.672" latency_frames="896" inner_ready_ms="130.385" first_signal_wall_ms="157.201" peak="0.125000" non_processed_callbacks="2" stopped_ms="30.651" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="Phase Plant" entry="Generators/synth/Phase Plant.fst" kind="instrument" format="VST2" cid="" target="C:\Program Files\Steinberg\VstPlugins\kiloHearts\Phase Plant.dll" outcome="silent">
+    <rust load_ms="35.739" latency_frames="896" inner_ready_ms="261.827" first_signal_wall_ms="-1.000" peak="0.000000" non_processed_callbacks="2" stopped_ms="46.691" status="silent" exit="0" seconds="3.359" />
+  </plugin>
+  <plugin name="kHs Tape Stop" entry="Effects/Fx/kHs Tape Stop.fst" kind="effect" format="VST3" cid="3ed1253662009b490008041b00a15772" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Tape Stop.vst3" outcome="signal">
+    <rust load_ms="30.833" latency_frames="896" inner_ready_ms="123.158" first_signal_wall_ms="147.473" peak="0.250000" non_processed_callbacks="2" stopped_ms="26.063" status="signal" exit="0" seconds="0.312" />
+  </plugin>
+  <plugin name="kHs Trance Gate" entry="Effects/Fx/kHs Trance Gate.fst" kind="effect" format="VST3" cid="d89213f591003246001e63d1009075d0" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Trance Gate.vst3" outcome="signal">
+    <rust load_ms="44.591" latency_frames="896" inner_ready_ms="149.572" first_signal_wall_ms="176.631" peak="0.247449" non_processed_callbacks="2" stopped_ms="25.757" status="signal" exit="0" seconds="0.360" />
+  </plugin>
+  <plugin name="Multipass" entry="Effects/Fx/Multipass.fst" kind="effect" format="VST3" cid="9748ff20b500604600f5788b00f29978" target="C:\Program Files\Common Files\VST3\kiloHearts\Multipass.vst3" outcome="signal">
+    <rust load_ms="41.816" latency_frames="896" inner_ready_ms="244.385" first_signal_wall_ms="265.955" peak="0.279648" non_processed_callbacks="2" stopped_ms="20.526" status="signal" exit="0" seconds="0.453" />
+  </plugin>
+  <plugin name="Melodyne" entry="Effects/Fx/Melodyne.fst" kind="effect" format="VST3" cid="4d545356706c6d67656c6f64796e6520" target="C:\Program Files\Common Files\VST3\Celemony\Melodyne\Melodyne.vst3" outcome="signal">
+    <rust load_ms="44.645" latency_frames="896" inner_ready_ms="658.807" first_signal_wall_ms="683.294" peak="0.250000" non_processed_callbacks="2" stopped_ms="26.242" status="signal" exit="0" seconds="0.860" />
+  </plugin>
+  <plugin name="Serum 2 FX" entry="Effects/Fx/Serum 2 FX.fst" kind="effect" format="VST3" cid="58455356736673516572756d20322066" target="C:\Program Files\Common Files\VST3\Serum2.vst3" outcome="signal">
+    <rust load_ms="45.265" latency_frames="896" inner_ready_ms="279.181" first_signal_wall_ms="303.610" peak="0.250000" non_processed_callbacks="2" stopped_ms="31.413" status="signal" exit="0" seconds="0.484" />
+  </plugin>
+  <plugin name="Snap Heap" entry="Effects/Fx/Snap Heap.fst" kind="effect" format="VST3" cid="5cfe86b415005e400011ca40000eeb8d" target="C:\Program Files\Common Files\VST3\kiloHearts\Snap Heap.vst3" outcome="signal">
+    <rust load_ms="37.255" latency_frames="896" inner_ready_ms="184.585" first_signal_wall_ms="209.033" peak="0.250000" non_processed_callbacks="2" stopped_ms="36.694" status="signal" exit="0" seconds="0.437" />
+  </plugin>
+  <plugin name="ValhallaSupermassive" entry="Effects/Fx/ValhallaSupermassive.fst" kind="effect" format="VST3" cid="73545356614d7673616c68616c6c6173" target="C:\Program Files\Common Files\VST3\ValhallaDSP\ValhallaSupermassive.vst3" outcome="signal">
+    <rust load_ms="47.845" latency_frames="896" inner_ready_ms="132.808" first_signal_wall_ms="157.260" peak="0.176777" non_processed_callbacks="2" stopped_ms="25.530" status="signal" exit="0" seconds="0.375" />
+  </plugin>
+  <plugin name="ValhallaPlate" entry="Effects/Fx/ValhallaPlate.fst" kind="effect" format="VST3" cid="70545356616c7674616c68616c6c6170" target="C:\Program Files\Common Files\VST3\ValhallaDSP\ValhallaPlate.vst3" outcome="signal">
+    <rust load_ms="47.788" latency_frames="896" inner_ready_ms="154.369" first_signal_wall_ms="197.328" peak="0.101156" non_processed_callbacks="2" stopped_ms="25.953" status="signal" exit="0" seconds="0.422" />
+  </plugin>
+  <plugin name="ValhallaUberMod" entry="Effects/Fx/ValhallaUberMod.fst" kind="effect" format="VST3" cid="7554535665627672616c68616c6c6175" target="C:\Program Files\Common Files\VST3\ValhallaDSP\ValhallaUberMod.vst3" outcome="signal">
+    <rust load_ms="43.276" latency_frames="896" inner_ready_ms="131.368" first_signal_wall_ms="155.792" peak="0.265718" non_processed_callbacks="2" stopped_ms="30.728" status="signal" exit="0" seconds="0.344" />
+  </plugin>
+  <plugin name="ValhallaVintageVerb" entry="Effects/Fx/ValhallaVintageVerb.fst" kind="effect" format="VST3" cid="7654535665657633616c68616c6c6176" target="C:\Program Files\Common Files\VST3\ValhallaDSP\ValhallaVintageVerb.vst3" outcome="signal">
+    <rust load_ms="43.854" latency_frames="896" inner_ready_ms="125.966" first_signal_wall_ms="171.650" peak="0.129299" non_processed_callbacks="2" stopped_ms="26.195" status="signal" exit="0" seconds="0.360" />
+  </plugin>
+  <plugin name="Dark Memory" entry="Effects/Fx-Delay/Dark Memory.fst" kind="effect" format="VST3" cid="655453566448644d61726b206d656d6f" target="C:\Program Files\Common Files\VST3\Audiority\Dark Memory.vst3" outcome="signal">
+    <rust load_ms="38.060" latency_frames="896" inner_ready_ms="176.910" first_signal_wall_ms="198.708" peak="0.249798" non_processed_callbacks="2" stopped_ms="20.421" status="signal" exit="0" seconds="0.375" />
+  </plugin>
+  <plugin name="JUNO-60 CHORUS" entry="Effects/Fx/JUNO-60 CHORUS.fst" kind="effect" format="VST3" cid="e11a06bc05727c46a062aa53f1cd1416" target="C:\Program Files\Common Files\VST3\Roland Cloud\JUNO-60 CHORUS.vst3" outcome="signal">
+    <rust load_ms="37.638" latency_frames="896" inner_ready_ms="3946.808" first_signal_wall_ms="3968.610" peak="0.360725" non_processed_callbacks="2" stopped_ms="31.159" status="signal" exit="0" seconds="4.157" />
+  </plugin>
+  <plugin name="Echoes T7E mkII" entry="Effects/Fx-Delay/Echoes T7E mkII.fst" kind="effect" format="VST3" cid="455453563772656563686f6573207437" target="C:\Program Files\Common Files\VST3\Audiority\Echoes T7E mkII.vst3" outcome="signal">
+    <rust load_ms="43.076" latency_frames="896" inner_ready_ms="175.286" first_signal_wall_ms="196.679" peak="0.222285" non_processed_callbacks="2" stopped_ms="25.959" status="signal" exit="0" seconds="0.375" />
+  </plugin>
+  <plugin name="PlexiTape" entry="Effects/Fx-Delay/PlexiTape.fst" kind="effect" format="VST3" cid="50545356547870706c65786974617065" target="C:\Program Files\Common Files\VST3\Audiority\PlexiTape.vst3" outcome="signal">
+    <rust load_ms="34.928" latency_frames="896" inner_ready_ms="176.630" first_signal_wall_ms="195.517" peak="0.234211" non_processed_callbacks="2" stopped_ms="25.760" status="signal" exit="0" seconds="0.390" />
+  </plugin>
+  <plugin name="ValhallaDelay" entry="Effects/Fx-Delay/ValhallaDelay.fst" kind="effect" format="VST3" cid="64545356614c7679616c68616c6c6164" target="C:\Program Files\Common Files\VST3\ValhallaDSP\ValhallaDelay.vst3" outcome="signal">
+    <rust load_ms="35.993" latency_frames="896" inner_ready_ms="251.979" first_signal_wall_ms="276.438" peak="0.142500" non_processed_callbacks="2" stopped_ms="25.687" status="signal" exit="0" seconds="0.485" />
+  </plugin>
+  <plugin name="Space Age 555" entry="Effects/Fx-Delay/Space Age 555.fst" kind="effect" format="VST3" cid="63545356634573357061636520616765" target="C:\Program Files\Common Files\VST3\Audiority\Space Age 555.vst3" outcome="signal">
+    <rust load_ms="34.858" latency_frames="896" inner_ready_ms="453.545" first_signal_wall_ms="474.949" peak="0.247841" non_processed_callbacks="2" stopped_ms="31.263" status="signal" exit="0" seconds="0.656" />
+  </plugin>
+  <plugin name="ValhallaFreqEcho" entry="Effects/Fx-Delay/ValhallaFreqEcho.fst" kind="effect" format="VST3" cid="4654535645717668616c68616c6c6166" target="C:\Program Files\Common Files\VST3\ValhallaDSP\ValhallaFreqEcho.vst3" outcome="signal">
+    <rust load_ms="43.796" latency_frames="896" inner_ready_ms="119.474" first_signal_wall_ms="140.907" peak="0.120692" non_processed_callbacks="2" stopped_ms="31.059" status="signal" exit="0" seconds="0.359" />
+  </plugin>
+  <plugin name="GrainSpace" entry="Effects/Fx-Delay-Modulation-Pitch Shift-/GrainSpace.fst" kind="effect" format="VST3" cid="41545356476467537261696e73706163" target="C:\Program Files\Common Files\VST3\Audiority\GrainSpace.vst3" outcome="signal">
+    <rust load_ms="34.813" latency_frames="896" inner_ready_ms="115.789" first_signal_wall_ms="137.365" peak="0.374298" non_processed_callbacks="2" stopped_ms="26.653" status="signal" exit="0" seconds="0.344" />
+  </plugin>
+  <plugin name="Polaris" entry="Effects/Fx-Delay-Reverb/Polaris.fst" kind="effect" format="VST3" cid="575453563869706b6f6c617269730000" target="C:\Program Files\Common Files\VST3\Audiority\Polaris.vst3" outcome="signal">
+    <rust load_ms="42.471" latency_frames="896" inner_ready_ms="121.164" first_signal_wall_ms="148.358" peak="0.127938" non_processed_callbacks="2" stopped_ms="25.816" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="Space Station UM282" entry="Effects/Fx-Delay-Reverb/Space Station UM282.fst" kind="effect" format="VST3" cid="535453565573736d7061636520737461" target="C:\Program Files\Common Files\VST3\Audiority\Space Station UM282.vst3" outcome="signal">
+    <rust load_ms="35.494" latency_frames="896" inner_ready_ms="114.493" first_signal_wall_ms="138.928" peak="0.386854" non_processed_callbacks="2" stopped_ms="31.256" status="signal" exit="0" seconds="0.343" />
+  </plugin>
+  <plugin name="VertiVerb VRS23" entry="Effects/Fx-Delay-Reverb/VertiVerb VRS23.fst" kind="effect" format="VST3" cid="76545356325676336572746976657262" target="C:\Program Files\Common Files\VST3\Audiority\VertiVerb VRS23.vst3" outcome="signal">
+    <rust load_ms="33.644" latency_frames="896" inner_ready_ms="137.231" first_signal_wall_ms="159.031" peak="0.226848" non_processed_callbacks="2" stopped_ms="25.297" status="signal" exit="0" seconds="0.344" />
+  </plugin>
+  <plugin name="Big Goat" entry="Effects/Fx-Distortion/Big Goat.fst" kind="effect" format="VST3" cid="4754535630356234696720676f617400" target="C:\Program Files\Common Files\VST3\Audiority\Big Goat.vst3" outcome="signal">
+    <rust load_ms="42.292" latency_frames="896" inner_ready_ms="155.601" first_signal_wall_ms="179.964" peak="0.227323" non_processed_callbacks="2" stopped_ms="26.043" status="signal" exit="0" seconds="0.360" />
+  </plugin>
+  <plugin name="Blue Face" entry="Effects/Fx-Distortion/Blue Face.fst" kind="effect" format="VST3" cid="47545356313562796c75652066616365" target="C:\Program Files\Common Files\VST3\Audiority\Blue Face.vst3" outcome="signal">
+    <rust load_ms="44.813" latency_frames="896" inner_ready_ms="129.569" first_signal_wall_ms="153.902" peak="0.331725" non_processed_callbacks="2" stopped_ms="25.824" status="signal" exit="0" seconds="0.359" />
+  </plugin>
+  <plugin name="Chief Chorus" entry="Effects/Fx-Distortion/Chief Chorus.fst" kind="effect" format="VST3" cid="6354535645436332686965662063686f" target="C:\Program Files\Common Files\VST3\Audiority\Chief Chorus.vst3" outcome="signal">
+    <rust load_ms="40.581" latency_frames="896" inner_ready_ms="120.276" first_signal_wall_ms="144.605" peak="0.504877" non_processed_callbacks="2" stopped_ms="26.009" status="signal" exit="0" seconds="0.343" />
+  </plugin>
+  <plugin name="Distortion 1 mkII" entry="Effects/Fx-Distortion/Distortion 1 mkII.fst" kind="effect" format="VST3" cid="44545356317364326973746f7274696f" target="C:\Program Files\Common Files\VST3\Audiority\Distortion 1 mkII.vst3" outcome="signal">
+    <rust load_ms="44.251" latency_frames="896" inner_ready_ms="178.922" first_signal_wall_ms="203.356" peak="0.222787" non_processed_callbacks="2" stopped_ms="22.182" status="signal" exit="0" seconds="0.391" />
+  </plugin>
+  <plugin name="Doomagorgon" entry="Effects/Fx-Distortion/Doomagorgon.fst" kind="effect" format="VST3" cid="64545356674d64526f6f6d61676f7267" target="C:\Program Files\Common Files\VST3\Audiority\Doomagorgon.vst3" outcome="signal">
+    <rust load_ms="50.211" latency_frames="896" inner_ready_ms="198.049" first_signal_wall_ms="219.640" peak="0.246639" non_processed_callbacks="2" stopped_ms="26.638" status="signal" exit="0" seconds="0.407" />
+  </plugin>
+  <plugin name="Dr Drive" entry="Effects/Fx-Distortion/Dr Drive.fst" kind="effect" format="VST3" cid="62545356724464447220647269766500" target="C:\Program Files\Common Files\VST3\Audiority\Dr Drive.vst3" outcome="signal">
+    <rust load_ms="48.880" latency_frames="896" inner_ready_ms="146.057" first_signal_wall_ms="167.894" peak="0.542129" non_processed_callbacks="2" stopped_ms="26.066" status="signal" exit="0" seconds="0.344" />
+  </plugin>
+  <plugin name="Faturator" entry="Effects/Fx-Distortion/Faturator.fst" kind="effect" format="VST3" cid="d836c647c900b443004d3162002cd4d5" target="C:\Program Files\Common Files\VST3\kiloHearts\Faturator.vst3" outcome="signal">
+    <rust load_ms="33.755" latency_frames="896" inner_ready_ms="184.839" first_signal_wall_ms="209.076" peak="0.245456" non_processed_callbacks="2" stopped_ms="35.670" status="signal" exit="0" seconds="0.422" />
+  </plugin>
+  <plugin name="Green Reaper" entry="Effects/Fx-Distortion/Green Reaper.fst" kind="effect" format="VST3" cid="62545356535467397265656e20726561" target="C:\Program Files\Common Files\VST3\Audiority\Green Reaper.vst3" outcome="signal">
+    <rust load_ms="45.894" latency_frames="896" inner_ready_ms="172.963" first_signal_wall_ms="199.802" peak="0.233603" non_processed_callbacks="2" stopped_ms="21.443" status="signal" exit="0" seconds="0.375" />
+  </plugin>
+  <plugin name="Heavy Pedal mkII" entry="Effects/Fx-Distortion/Heavy Pedal mkII.fst" kind="effect" format="VST3" cid="635453564d4868326561767920706564" target="C:\Program Files\Common Files\VST3\Audiority\Heavy Pedal mkII.vst3" outcome="signal">
+    <rust load_ms="32.572" latency_frames="896" inner_ready_ms="141.305" first_signal_wall_ms="165.560" peak="0.221496" non_processed_callbacks="2" stopped_ms="25.970" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="kHs Bitcrush" entry="Effects/Fx-Distortion/kHs Bitcrush.fst" kind="effect" format="VST3" cid="7d69fe71c0006f4800492e140051e999" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Bitcrush.vst3" outcome="signal">
+    <rust load_ms="42.248" latency_frames="896" inner_ready_ms="169.627" first_signal_wall_ms="191.225" peak="0.254772" non_processed_callbacks="2" stopped_ms="32.310" status="signal" exit="0" seconds="0.390" />
+  </plugin>
+  <plugin name="kHs Clipper" entry="Effects/Fx-Distortion/kHs Clipper.fst" kind="effect" format="VST3" cid="c6b1428637006943002fd4cd00a3bd83" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Clipper.vst3" outcome="signal">
+    <rust load_ms="43.075" latency_frames="896" inner_ready_ms="164.063" first_signal_wall_ms="182.928" peak="0.250000" non_processed_callbacks="2" stopped_ms="30.322" status="signal" exit="0" seconds="0.390" />
+  </plugin>
+  <plugin name="kHs Distortion" entry="Effects/Fx-Distortion/kHs Distortion.fst" kind="effect" format="VST3" cid="fa8986f34300704c00f430a600c8fc70" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Distortion.vst3" outcome="signal">
+    <rust load_ms="36.582" latency_frames="896" inner_ready_ms="146.458" first_signal_wall_ms="170.753" peak="0.436111" non_processed_callbacks="2" stopped_ms="26.711" status="signal" exit="0" seconds="0.360" />
+  </plugin>
+  <plugin name="kHs Phase Distortion" entry="Effects/Fx-Distortion/kHs Phase Distortion.fst" kind="effect" format="VST3" cid="2010bc6da4005d48003e4e9600ed0b11" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Phase Distortion.vst3" outcome="signal">
+    <rust load_ms="32.935" latency_frames="896" inner_ready_ms="130.649" first_signal_wall_ms="155.154" peak="0.355083" non_processed_callbacks="2" stopped_ms="31.010" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="kHs Shaper Table" entry="Effects/Fx-Distortion/kHs Shaper Table.fst" kind="effect" format="VST3" cid="734d9f63a700384c00276c2d00f6d2ed" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Shaper Table.vst3" outcome="signal">
+    <rust load_ms="34.233" latency_frames="896" inner_ready_ms="166.119" first_signal_wall_ms="187.701" peak="0.250000" non_processed_callbacks="2" stopped_ms="25.382" status="signal" exit="0" seconds="0.390" />
+  </plugin>
+  <plugin name="kHs Shaper" entry="Effects/Fx-Distortion/kHs Shaper.fst" kind="effect" format="VST3" cid="d83612aafc00774d00a4ec8200886f87" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Shaper.vst3" outcome="signal">
+    <rust load_ms="35.632" latency_frames="896" inner_ready_ms="137.523" first_signal_wall_ms="164.296" peak="0.266133" non_processed_callbacks="2" stopped_ms="25.793" status="signal" exit="0" seconds="0.344" />
+  </plugin>
+  <plugin name="L12X Solid State Amplifier" entry="Effects/Fx-Distortion/L12X Solid State Amplifier.fst" kind="effect" format="VST3" cid="4c54535632316c7831327820736f6c69" target="C:\Program Files\Common Files\VST3\Audiority\L12X Solid State Amplifier.vst3" outcome="signal">
+    <rust load_ms="48.157" latency_frames="896" inner_ready_ms="157.706" first_signal_wall_ms="200.691" peak="0.123208" non_processed_callbacks="2" stopped_ms="25.706" status="signal" exit="0" seconds="0.391" />
+  </plugin>
+  <plugin name="Klirrton Grindstein" entry="Effects/Fx-Distortion/Klirrton Grindstein.fst" kind="effect" format="VST3" cid="6b54535647726b736c697272746f6e20" target="C:\Program Files\Common Files\VST3\Audiority\Klirrton Grindstein.vst3" outcome="signal">
+    <rust load_ms="50.866" latency_frames="896" inner_ready_ms="260.638" first_signal_wall_ms="287.687" peak="0.825674" non_processed_callbacks="2" stopped_ms="31.252" status="signal" exit="0" seconds="0.485" />
+  </plugin>
+  <plugin name="Pre X7" entry="Effects/Fx-Distortion/Pre X7.fst" kind="effect" format="VST3" cid="50545356587870377265207837000000" target="C:\Program Files\Common Files\VST3\Audiority\Pre-X7.vst3" outcome="signal">
+    <rust load_ms="70.561" latency_frames="896" inner_ready_ms="157.555" first_signal_wall_ms="179.033" peak="0.168093" non_processed_callbacks="2" stopped_ms="25.700" status="signal" exit="0" seconds="0.359" />
+  </plugin>
+  <plugin name="Pyros" entry="Effects/Fx-Distortion/Pyros.fst" kind="effect" format="VST3" cid="615453567342705279726f7300000000" target="C:\Program Files\Common Files\VST3\Audiority\Pyros.vst3" outcome="signal">
+    <rust load_ms="33.071" latency_frames="896" inner_ready_ms="108.536" first_signal_wall_ms="130.130" peak="0.265165" non_processed_callbacks="2" stopped_ms="25.755" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="Solidus VS8100" entry="Effects/Fx-Distortion/Solidus VS8100.fst" kind="effect" format="VST3" cid="56545356387373316f6c696475732076" target="C:\Program Files\Common Files\VST3\Audiority\Solidus VS8100.vst3" outcome="signal">
+    <rust load_ms="45.804" latency_frames="896" inner_ready_ms="203.058" first_signal_wall_ms="224.881" peak="0.955421" non_processed_callbacks="2" stopped_ms="25.750" status="signal" exit="0" seconds="0.390" />
+  </plugin>
+  <plugin name="Solidus Randy 250" entry="Effects/Fx-Distortion/Solidus Randy 250.fst" kind="effect" format="VST3" cid="52545356316873356f6c696475732072" target="C:\Program Files\Common Files\VST3\Audiority\Solidus Randy 250.vst3" outcome="signal">
+    <rust load_ms="30.196" latency_frames="896" inner_ready_ms="280.438" first_signal_wall_ms="301.820" peak="0.895253" non_processed_callbacks="2" stopped_ms="25.603" status="signal" exit="0" seconds="0.469" />
+  </plugin>
+  <plugin name="ZENOLOGY_2" entry="Generators/Instrument/ZENOLOGY_2.fst" kind="instrument" format="VST3" cid="df554732df8f8847b4ce5b70a8037ec4" target="C:\Program Files\Common Files\VST3\Roland Cloud\ZENOLOGY.vst3" outcome="signal">
+    <rust load_ms="64.101" latency_frames="896" inner_ready_ms="13211.492" first_signal_wall_ms="13278.594" peak="0.012011" non_processed_callbacks="2" stopped_ms="30.953" status="signal" exit="0" seconds="13.438" />
+  </plugin>
+  <plugin name="The Driver" entry="Effects/Fx-Distortion/The Driver.fst" kind="effect" format="VST3" cid="6d5453564448744d6865206472697665" target="C:\Program Files\Common Files\VST3\Audiority\The Driver.vst3" outcome="signal">
+    <rust load_ms="49.826" latency_frames="896" inner_ready_ms="251.160" first_signal_wall_ms="270.260" peak="0.408815" non_processed_callbacks="2" stopped_ms="32.232" status="signal" exit="0" seconds="0.453" />
+  </plugin>
+  <plugin name="The Bluesman" entry="Effects/Fx-Distortion/The Bluesman.fst" kind="effect" format="VST3" cid="6d5453564248744d686520626c756573" target="C:\Program Files\Common Files\VST3\Audiority\The Bluesman.vst3" outcome="signal">
+    <rust load_ms="47.648" latency_frames="896" inner_ready_ms="361.525" first_signal_wall_ms="383.161" peak="0.221420" non_processed_callbacks="2" stopped_ms="25.921" status="signal" exit="0" seconds="0.563" />
+  </plugin>
+  <plugin name="The Sword" entry="Effects/Fx-Distortion/The Sword.fst" kind="effect" format="VST3" cid="545453565368747768652073776f7264" target="C:\Program Files\Common Files\VST3\Audiority\The Sword.vst3" outcome="signal">
+    <rust load_ms="37.337" latency_frames="896" inner_ready_ms="119.450" first_signal_wall_ms="141.214" peak="0.252370" non_processed_callbacks="2" stopped_ms="20.347" status="signal" exit="0" seconds="0.312" />
+  </plugin>
+  <plugin name="The Shredder" entry="Effects/Fx-Distortion/The Shredder.fst" kind="effect" format="VST3" cid="6d5453565348744d6865207368726564" target="C:\Program Files\Common Files\VST3\Audiority\The Shredder.vst3" outcome="signal">
+    <rust load_ms="38.023" latency_frames="896" inner_ready_ms="208.482" first_signal_wall_ms="232.956" peak="0.221349" non_processed_callbacks="2" stopped_ms="26.132" status="signal" exit="0" seconds="0.438" />
+  </plugin>
+  <plugin name="The Overseer" entry="Effects/Fx-Distortion/The Overseer.fst" kind="effect" format="VST3" cid="6d545356474874566865206f76657273" target="C:\Program Files\Common Files\VST3\Audiority\The Overseer.vst3" outcome="signal">
+    <rust load_ms="40.407" latency_frames="896" inner_ready_ms="293.674" first_signal_wall_ms="315.195" peak="0.378985" non_processed_callbacks="2" stopped_ms="31.664" status="signal" exit="0" seconds="0.515" />
+  </plugin>
+  <plugin name="Harmonic Maximizer" entry="Effects/Fx-Dynamics/Harmonic Maximizer.fst" kind="effect" format="VST3" cid="415453564864684d61726d6f6e696320" target="C:\Program Files\Common Files\VST3\Audiority\Harmonic Maximizer.vst3" outcome="signal">
+    <rust load_ms="34.937" latency_frames="896" inner_ready_ms="113.440" first_signal_wall_ms="137.833" peak="0.249999" non_processed_callbacks="2" stopped_ms="25.767" status="signal" exit="0" seconds="0.312" />
+  </plugin>
+  <plugin name="kHs Compactor" entry="Effects/Fx-Dynamics/kHs Compactor.fst" kind="effect" format="VST3" cid="64f4b6989b00914200af201b00bbccbf" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Compactor.vst3" outcome="signal">
+    <rust load_ms="40.836" latency_frames="896" inner_ready_ms="137.967" first_signal_wall_ms="170.142" peak="0.250000" non_processed_callbacks="2" stopped_ms="20.610" status="signal" exit="0" seconds="0.344" />
+  </plugin>
+  <plugin name="Virtual Tape Machines" entry="Effects/Fx-Distortion/Virtual Tape Machines.fst" kind="effect" format="VST3" cid="cf5987873ea4f5498785302af2bdaf65" target="C:\Program Files\Common Files\VST3\Slate Digital\Virtual Tape Machines.vst3" outcome="signal">
+    <rust load_ms="34.665" latency_frames="896" inner_ready_ms="485.533" first_signal_wall_ms="525.670" peak="0.336701" non_processed_callbacks="2" stopped_ms="30.282" status="signal" exit="0" seconds="0.719" />
+  </plugin>
+  <plugin name="kHs Compressor" entry="Effects/Fx-Dynamics/kHs Compressor.fst" kind="effect" format="VST3" cid="70b8ab3462002148003d227500c57453" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Compressor.vst3" outcome="signal">
+    <rust load_ms="43.371" latency_frames="896" inner_ready_ms="231.650" first_signal_wall_ms="253.371" peak="0.250000" non_processed_callbacks="2" stopped_ms="20.692" status="signal" exit="0" seconds="0.422" />
+  </plugin>
+  <plugin name="kHs Dynamics" entry="Effects/Fx-Dynamics/kHs Dynamics.fst" kind="effect" format="VST3" cid="99087ed021002c430081f37800bafe7e" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Dynamics.vst3" outcome="signal">
+    <rust load_ms="30.972" latency_frames="896" inner_ready_ms="128.540" first_signal_wall_ms="152.850" peak="0.250000" non_processed_callbacks="2" stopped_ms="26.323" status="signal" exit="0" seconds="0.422" />
+  </plugin>
+  <plugin name="kHs Limiter" entry="Effects/Fx-Dynamics/kHs Limiter.fst" kind="effect" format="VST3" cid="fb6b81ed61002a41001c14d000e85b14" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Limiter.vst3" outcome="signal">
+    <rust load_ms="33.568" latency_frames="896" inner_ready_ms="178.143" first_signal_wall_ms="199.944" peak="0.250000" non_processed_callbacks="2" stopped_ms="25.864" status="signal" exit="0" seconds="0.359" />
+  </plugin>
+  <plugin name="kHs Transient Shaper" entry="Effects/Fx-Dynamics/kHs Transient Shaper.fst" kind="effect" format="VST3" cid="ab80e438ba00e24400020ffd00eda277" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Transient Shaper.vst3" outcome="signal">
+    <rust load_ms="39.907" latency_frames="896" inner_ready_ms="147.131" first_signal_wall_ms="169.015" peak="0.250000" non_processed_callbacks="2" stopped_ms="20.628" status="signal" exit="0" seconds="0.344" />
+  </plugin>
+  <plugin name="LDC2 Compander" entry="Effects/Fx-Dynamics/LDC2 Compander.fst" kind="effect" format="VST3" cid="4c54535643646c3264633220636f6d70" target="C:\Program Files\Common Files\VST3\Audiority\LDC2-Compander.vst3" outcome="signal">
+    <rust load_ms="32.653" latency_frames="896" inner_ready_ms="121.465" first_signal_wall_ms="145.985" peak="0.293480" non_processed_callbacks="2" stopped_ms="30.300" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="PolyComp" entry="Effects/Fx-Dynamics/PolyComp.fst" kind="effect" format="VST3" cid="505453564d6370706f6c79636f6d7000" target="C:\Program Files\Common Files\VST3\Audiority\PolyComp.vst3" outcome="signal">
+    <rust load_ms="32.030" latency_frames="896" inner_ready_ms="122.556" first_signal_wall_ms="141.782" peak="0.271185" non_processed_callbacks="2" stopped_ms="26.006" status="signal" exit="0" seconds="0.313" />
+  </plugin>
+  <plugin name="TS-1 Transient Shaper" entry="Effects/Fx-Dynamics/TS-1 Transient Shaper.fst" kind="effect" format="VST3" cid="4f54535678717469732d31207472616e" target="C:\Program Files\Common Files\VST3\Audiority\TS1-TransientShaper.vst3" outcome="signal">
+    <rust load_ms="37.774" latency_frames="896" inner_ready_ms="120.619" first_signal_wall_ms="144.802" peak="0.149885" non_processed_callbacks="2" stopped_ms="25.890" status="signal" exit="0" seconds="0.312" />
+  </plugin>
+  <plugin name="Carve EQ" entry="Effects/Fx-EQ/Carve EQ.fst" kind="effect" format="VST3" cid="f46abe358d009443005d2d2c00830f34" target="C:\Program Files\Common Files\VST3\kiloHearts\Carve EQ.vst3" outcome="signal">
+    <rust load_ms="37.454" latency_frames="896" inner_ready_ms="158.951" first_signal_wall_ms="178.089" peak="0.250000" non_processed_callbacks="2" stopped_ms="26.265" status="signal" exit="0" seconds="0.375" />
+  </plugin>
+  <plugin name="kHs 3-Band EQ" entry="Effects/Fx-EQ/kHs 3-Band EQ.fst" kind="effect" format="VST3" cid="72b596d63300bc440072c4b500a11c12" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs 3-Band EQ.vst3" outcome="signal">
+    <rust load_ms="29.758" latency_frames="896" inner_ready_ms="137.614" first_signal_wall_ms="159.261" peak="0.250000" non_processed_callbacks="2" stopped_ms="25.391" status="signal" exit="0" seconds="0.344" />
+  </plugin>
+  <plugin name="Slice EQ" entry="Effects/Fx-EQ/Slice EQ.fst" kind="effect" format="VST3" cid="e4f48886050099430024a5370037b96f" target="C:\Program Files\Common Files\VST3\kiloHearts\Slice EQ.vst3" outcome="signal">
+    <rust load_ms="33.086" latency_frames="896" inner_ready_ms="156.053" first_signal_wall_ms="177.649" peak="0.250000" non_processed_callbacks="2" stopped_ms="25.982" status="signal" exit="0" seconds="0.360" />
+  </plugin>
+  <plugin name="Disperser" entry="Effects/Fx-Filter/Disperser.fst" kind="effect" format="VST3" cid="e3408e413200c94f001fed4600b686f0" target="C:\Program Files\Common Files\VST3\kiloHearts\Disperser.vst3" outcome="signal">
+    <rust load_ms="29.975" latency_frames="896" inner_ready_ms="215.507" first_signal_wall_ms="236.951" peak="0.291910" non_processed_callbacks="2" stopped_ms="26.034" status="signal" exit="0" seconds="0.438" />
+  </plugin>
+  <plugin name="kHs Comb Filter" entry="Effects/Fx-Filter/kHs Comb Filter.fst" kind="effect" format="VST3" cid="80b9fc5b01002c4000b7bae8003a3fae" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Comb Filter.vst3" outcome="signal">
+    <rust load_ms="40.346" latency_frames="896" inner_ready_ms="139.333" first_signal_wall_ms="163.845" peak="0.447009" non_processed_callbacks="2" stopped_ms="20.868" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="kHs Filter Table" entry="Effects/Fx-Filter/kHs Filter Table.fst" kind="effect" format="VST3" cid="1080adcc80007c45007c377400022240" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Filter Table.vst3" outcome="signal">
+    <rust load_ms="31.611" latency_frames="896" inner_ready_ms="174.839" first_signal_wall_ms="196.286" peak="0.250000" non_processed_callbacks="2" stopped_ms="25.583" status="signal" exit="0" seconds="0.375" />
+  </plugin>
+  <plugin name="kHs Filter" entry="Effects/Fx-Filter/kHs Filter.fst" kind="effect" format="VST3" cid="cb553f795000a64900bf8dab00b4efa0" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Filter.vst3" outcome="signal">
+    <rust load_ms="44.434" latency_frames="896" inner_ready_ms="190.684" first_signal_wall_ms="214.793" peak="0.234779" non_processed_callbacks="2" stopped_ms="25.634" status="signal" exit="0" seconds="0.406" />
+  </plugin>
+  <plugin name="kHs Formant Filter" entry="Effects/Fx-Filter/kHs Formant Filter.fst" kind="effect" format="VST3" cid="0e3fa1452b007e4b00d5520e00c0706f" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Formant Filter.vst3" outcome="signal">
+    <rust load_ms="37.012" latency_frames="896" inner_ready_ms="148.040" first_signal_wall_ms="172.573" peak="0.371041" non_processed_callbacks="2" stopped_ms="20.590" status="signal" exit="0" seconds="0.375" />
+  </plugin>
+  <plugin name="kHs Ladder Filter" entry="Effects/Fx-Filter/kHs Ladder Filter.fst" kind="effect" format="VST3" cid="75b451a01b00c840004803a500416817" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Ladder Filter.vst3" outcome="signal">
+    <rust load_ms="33.702" latency_frames="896" inner_ready_ms="132.608" first_signal_wall_ms="156.697" peak="0.116349" non_processed_callbacks="2" stopped_ms="25.942" status="signal" exit="0" seconds="0.343" />
+  </plugin>
+  <plugin name="kHs Nonlinear Filter" entry="Effects/Fx-Filter/kHs Nonlinear Filter.fst" kind="effect" format="VST3" cid="7479f1141800c14800360cdc00795e26" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Nonlinear Filter.vst3" outcome="signal">
+    <rust load_ms="31.922" latency_frames="896" inner_ready_ms="151.511" first_signal_wall_ms="176.028" peak="0.222642" non_processed_callbacks="2" stopped_ms="25.557" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="Low Filter" entry="Effects/Fx-Filter/Low Filter.fst" kind="effect" format="VST3" cid="415453564c756c666f772066696c7465" target="C:\Program Files\Common Files\VST3\Audiority\Low Filter.vst3" outcome="signal">
+    <rust load_ms="41.939" latency_frames="896" inner_ready_ms="111.451" first_signal_wall_ms="135.826" peak="0.256159" non_processed_callbacks="2" stopped_ms="25.844" status="signal" exit="0" seconds="0.312" />
+  </plugin>
+  <plugin name="Side Filter" entry="Effects/Fx-Filter/Side Filter.fst" kind="effect" format="VST3" cid="41545356537573666964652066696c74" target="C:\Program Files\Common Files\VST3\Audiority\Side Filter.vst3" outcome="signal">
+    <rust load_ms="32.738" latency_frames="896" inner_ready_ms="111.091" first_signal_wall_ms="132.864" peak="0.250904" non_processed_callbacks="2" stopped_ms="26.024" status="signal" exit="0" seconds="0.313" />
+  </plugin>
+  <plugin name="Chorus Ensembler" entry="Effects/Fx-Modulation/Chorus Ensembler.fst" kind="effect" format="VST3" cid="6354535645436331686f72757320656e" target="C:\Program Files\Common Files\VST3\Audiority\Chorus Ensembler.vst3" outcome="signal">
+    <rust load_ms="34.151" latency_frames="896" inner_ready_ms="114.530" first_signal_wall_ms="141.318" peak="0.266199" non_processed_callbacks="2" stopped_ms="26.212" status="signal" exit="0" seconds="0.313" />
+  </plugin>
+  <plugin name="Dr Phase" entry="Effects/Fx-Modulation/Dr Phase.fst" kind="effect" format="VST3" cid="44545356507264737220706861736500" target="C:\Program Files\Common Files\VST3\Audiority\Dr Phase.vst3" outcome="signal">
+    <rust load_ms="37.050" latency_frames="896" inner_ready_ms="132.256" first_signal_wall_ms="161.705" peak="0.237452" non_processed_callbacks="2" stopped_ms="30.668" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="Electric Matter" entry="Effects/Fx-Modulation/Electric Matter.fst" kind="effect" format="VST3" cid="645453564d4565366c65637472696320" target="C:\Program Files\Common Files\VST3\Audiority\Electric Matter.vst3" outcome="signal">
+    <rust load_ms="33.566" latency_frames="896" inner_ready_ms="112.182" first_signal_wall_ms="136.328" peak="0.417417" non_processed_callbacks="2" stopped_ms="26.155" status="signal" exit="0" seconds="0.312" />
+  </plugin>
+  <plugin name="Flanger 117" entry="Effects/Fx-Modulation/Flanger 117.fst" kind="effect" format="VST3" cid="66545356314c66376c616e6765722031" target="C:\Program Files\Common Files\VST3\Audiority\Flanger 117.vst3" outcome="signal">
+    <rust load_ms="32.209" latency_frames="896" inner_ready_ms="159.825" first_signal_wall_ms="181.272" peak="0.249189" non_processed_callbacks="2" stopped_ms="25.498" status="signal" exit="0" seconds="0.343" />
+  </plugin>
+  <plugin name="kHs Chorus" entry="Effects/Fx-Modulation/kHs Chorus.fst" kind="effect" format="VST3" cid="6b578d141e0012460048f299005b2b0e" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Chorus.vst3" outcome="signal">
+    <rust load_ms="32.812" latency_frames="896" inner_ready_ms="134.087" first_signal_wall_ms="155.726" peak="0.161804" non_processed_callbacks="2" stopped_ms="20.699" status="signal" exit="0" seconds="0.344" />
+  </plugin>
+  <plugin name="kHs Ensemble" entry="Effects/Fx-Modulation/kHs Ensemble.fst" kind="effect" format="VST3" cid="91e831efff00584a0023df99003f2d6d" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Ensemble.vst3" outcome="signal">
+    <rust load_ms="33.969" latency_frames="896" inner_ready_ms="131.879" first_signal_wall_ms="161.539" peak="0.215849" non_processed_callbacks="2" stopped_ms="25.539" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="kHs Flanger" entry="Effects/Fx-Modulation/kHs Flanger.fst" kind="effect" format="VST3" cid="5bc2536bc400a046005d49c20068b559" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Flanger.vst3" outcome="signal">
+    <rust load_ms="36.982" latency_frames="896" inner_ready_ms="132.478" first_signal_wall_ms="156.959" peak="0.176777" non_processed_callbacks="2" stopped_ms="20.366" status="signal" exit="0" seconds="0.313" />
+  </plugin>
+  <plugin name="kHs Phaser" entry="Effects/Fx-Modulation/kHs Phaser.fst" kind="effect" format="VST3" cid="d345b2384100524900aca9bf0084c828" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Phaser.vst3" outcome="signal">
+    <rust load_ms="41.265" latency_frames="896" inner_ready_ms="136.866" first_signal_wall_ms="161.401" peak="0.124975" non_processed_callbacks="2" stopped_ms="26.092" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="kHs Ring Mod" entry="Effects/Fx-Modulation/kHs Ring Mod.fst" kind="effect" format="VST3" cid="8f0fdbe34600794200954c9e00d314d8" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Ring Mod.vst3" outcome="signal">
+    <rust load_ms="32.516" latency_frames="896" inner_ready_ms="121.883" first_signal_wall_ms="145.941" peak="0.255032" non_processed_callbacks="2" stopped_ms="25.778" status="signal" exit="0" seconds="0.329" />
+  </plugin>
+  <plugin name="Tube Modulator" entry="Effects/Fx-Modulation/Tube Modulator.fst" kind="effect" format="VST3" cid="44545356687a7462756265206d6f6475" target="C:\Program Files\Common Files\VST3\Audiority\Tube Modulator.vst3" outcome="signal">
+    <rust load_ms="29.424" latency_frames="896" inner_ready_ms="100.975" first_signal_wall_ms="125.278" peak="0.267165" non_processed_callbacks="2" stopped_ms="25.593" status="signal" exit="0" seconds="0.297" />
+  </plugin>
+  <plugin name="ValhallaSpaceModulator" entry="Effects/Fx-Modulation/ValhallaSpaceModulator.fst" kind="effect" format="VST3" cid="535453564d707664616c68616c6c6173" target="C:\Program Files\Common Files\VST3\ValhallaDSP\ValhallaSpaceModulator.vst3" outcome="signal">
+    <rust load_ms="33.860" latency_frames="896" inner_ready_ms="499.405" first_signal_wall_ms="521.138" peak="0.354029" non_processed_callbacks="2" stopped_ms="31.214" status="signal" exit="0" seconds="0.703" />
+  </plugin>
+  <plugin name="kHs Frequency Shifter" entry="Effects/Fx-Pitch Shift/kHs Frequency Shifter.fst" kind="effect" format="VST3" cid="384b2409ab00314800f0e31600c1ce74" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Frequency Shifter.vst3" outcome="signal">
+    <rust load_ms="28.575" latency_frames="896" inner_ready_ms="316.970" first_signal_wall_ms="338.827" peak="0.290440" non_processed_callbacks="2" stopped_ms="25.768" status="signal" exit="0" seconds="0.500" />
+  </plugin>
+  <plugin name="Big Swarma" entry="Effects/Fx-Modulation-Pitch Shift/Big Swarma.fst" kind="effect" format="VST3" cid="7354535673506257696720737761726d" target="C:\Program Files\Common Files\VST3\Audiority\Big Swarma.vst3" outcome="signal">
+    <rust load_ms="34.655" latency_frames="896" inner_ready_ms="517.779" first_signal_wall_ms="542.208" peak="0.228494" non_processed_callbacks="2" stopped_ms="25.873" status="signal" exit="0" seconds="0.718" />
+  </plugin>
+  <plugin name="Octaver 82" entry="Effects/Fx-Pitch Shift/Octaver 82.fst" kind="effect" format="VST3" cid="6f54535638436f326374617665722038" target="C:\Program Files\Common Files\VST3\Audiority\Octaver 82.vst3" outcome="signal">
+    <rust load_ms="33.727" latency_frames="896" inner_ready_ms="134.339" first_signal_wall_ms="158.757" peak="0.235603" non_processed_callbacks="2" stopped_ms="25.502" status="signal" exit="0" seconds="0.343" />
+  </plugin>
+  <plugin name="ValhallaFutureVerb" entry="Effects/Fx-Reverb/ValhallaFutureVerb.fst" kind="effect" format="VST3" cid="485453567265766f616c68616c6c6166" target="C:\Program Files\Common Files\VST3\ValhallaDSP\ValhallaFutureVerb.vst3" outcome="signal">
+    <rust load_ms="31.425" latency_frames="896" inner_ready_ms="131.794" first_signal_wall_ms="161.619" peak="0.195017" non_processed_callbacks="2" stopped_ms="20.370" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="kHs Pitch Shifter" entry="Effects/Fx-Pitch Shift/kHs Pitch Shifter.fst" kind="effect" format="VST3" cid="27703c046f00604700f8c5c20036fd57" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Pitch Shifter.vst3" outcome="signal">
+    <rust load_ms="48.252" latency_frames="896" inner_ready_ms="142.808" first_signal_wall_ms="220.636" peak="0.250000" non_processed_callbacks="2" stopped_ms="26.724" status="signal" exit="0" seconds="0.391" />
+  </plugin>
+  <plugin name="ValhallaShimmer" entry="Effects/Fx-Reverb/ValhallaShimmer.fst" kind="effect" format="VST3" cid="735453566d687672616c68616c6c6173" target="C:\Program Files\Common Files\VST3\ValhallaDSP\ValhallaShimmer.vst3" outcome="signal">
+    <rust load_ms="72.228" latency_frames="896" inner_ready_ms="170.550" first_signal_wall_ms="195.020" peak="0.176777" non_processed_callbacks="2" stopped_ms="25.430" status="signal" exit="0" seconds="0.407" />
+  </plugin>
+  <plugin name="ValhallaVintageVerb" entry="Effects/Fx-Reverb/ValhallaVintageVerb.fst" kind="effect" format="VST3" cid="7654535665657633616c68616c6c6176" target="C:\Program Files\Common Files\VST3\ValhallaDSP\ValhallaVintageVerb.vst3" outcome="signal">
+    <rust load_ms="72.754" latency_frames="896" inner_ready_ms="153.956" first_signal_wall_ms="202.128" peak="0.129299" non_processed_callbacks="2" stopped_ms="25.388" status="signal" exit="0" seconds="0.406" />
+  </plugin>
+  <plugin name="ValhallaRoom" entry="Effects/Fx-Reverb/ValhallaRoom.fst" kind="effect" format="VST3" cid="525453567575766d616c68616c6c6172" target="C:\Program Files\Common Files\VST3\ValhallaDSP\ValhallaRoom.vst3" outcome="signal">
+    <rust load_ms="72.820" latency_frames="896" inner_ready_ms="174.609" first_signal_wall_ms="209.341" peak="0.175851" non_processed_callbacks="2" stopped_ms="20.229" status="signal" exit="0" seconds="0.422" />
+  </plugin>
+  <plugin name="XenoVerb" entry="Effects/Fx-Reverb/XenoVerb.fst" kind="effect" format="VST3" cid="4754535676787862656e6f7665726200" target="C:\Program Files\Common Files\VST3\Audiority\XenoVerb.vst3" outcome="signal">
+    <rust load_ms="30.875" latency_frames="896" inner_ready_ms="145.049" first_signal_wall_ms="164.168" peak="0.256086" non_processed_callbacks="2" stopped_ms="25.457" status="signal" exit="0" seconds="0.343" />
+  </plugin>
+  <plugin name="kHs Delay" entry="Effects/Fx-Spatial/kHs Delay.fst" kind="effect" format="VST3" cid="d000915d8a00c04500c52e1200bb99bf" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Delay.vst3" outcome="signal">
+    <rust load_ms="53.313" latency_frames="896" inner_ready_ms="169.316" first_signal_wall_ms="190.907" peak="0.125000" non_processed_callbacks="2" stopped_ms="25.588" status="signal" exit="0" seconds="0.375" />
+  </plugin>
+  <plugin name="kHs Convolver" entry="Effects/Fx-Spatial/kHs Convolver.fst" kind="effect" format="VST3" cid="b250d6e09c00d44000aeebef00625edb" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Convolver.vst3" outcome="signal">
+    <rust load_ms="51.165" latency_frames="896" inner_ready_ms="172.552" first_signal_wall_ms="197.050" peak="0.250000" non_processed_callbacks="2" stopped_ms="25.986" status="signal" exit="0" seconds="0.375" />
+  </plugin>
+  <plugin name="kHs Dual Delay" entry="Effects/Fx-Spatial/kHs Dual Delay.fst" kind="effect" format="VST3" cid="3235ed00a90057450028037a00175a0e" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Dual Delay.vst3" outcome="signal">
+    <rust load_ms="53.285" latency_frames="896" inner_ready_ms="162.912" first_signal_wall_ms="184.692" peak="0.166667" non_processed_callbacks="2" stopped_ms="25.395" status="signal" exit="0" seconds="0.344" />
+  </plugin>
+  <plugin name="kHs Haas" entry="Effects/Fx-Spatial/kHs Haas.fst" kind="effect" format="VST3" cid="3c50f374b2004e4d000a6c3100d57595" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Haas.vst3" outcome="signal">
+    <rust load_ms="35.926" latency_frames="896" inner_ready_ms="133.052" first_signal_wall_ms="157.395" peak="0.250000" non_processed_callbacks="2" stopped_ms="26.026" status="signal" exit="0" seconds="0.344" />
+  </plugin>
+  <plugin name="kHs Resonator" entry="Effects/Fx-Spatial/kHs Resonator.fst" kind="effect" format="VST3" cid="f1ad80837100274200b3e57500d761b0" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Resonator.vst3" outcome="signal">
+    <rust load_ms="33.874" latency_frames="896" inner_ready_ms="130.851" first_signal_wall_ms="152.475" peak="0.343590" non_processed_callbacks="2" stopped_ms="25.960" status="signal" exit="0" seconds="0.344" />
+  </plugin>
+  <plugin name="kHs Reverb" entry="Effects/Fx-Spatial/kHs Reverb.fst" kind="effect" format="VST3" cid="7fc0c6576500164200bf482a003afa7a" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Reverb.vst3" outcome="signal">
+    <rust load_ms="31.645" latency_frames="896" inner_ready_ms="139.890" first_signal_wall_ms="161.751" peak="0.240177" non_processed_callbacks="2" stopped_ms="25.428" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="kHs Channel Mixer" entry="Effects/Fx-Tools/kHs Channel Mixer.fst" kind="effect" format="VST3" cid="bcdc4ab84100a345001dc32c001ab4e2" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Channel Mixer.vst3" outcome="signal">
+    <rust load_ms="35.604" latency_frames="896" inner_ready_ms="132.369" first_signal_wall_ms="156.544" peak="0.250000" non_processed_callbacks="2" stopped_ms="20.354" status="signal" exit="0" seconds="0.313" />
+  </plugin>
+  <plugin name="kHs Gain" entry="Effects/Fx-Tools/kHs Gain.fst" kind="effect" format="VST3" cid="5116aba77200cc4400e35a8d00748379" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Gain.vst3" outcome="signal">
+    <rust load_ms="33.366" latency_frames="896" inner_ready_ms="134.379" first_signal_wall_ms="155.815" peak="0.250000" non_processed_callbacks="2" stopped_ms="25.829" status="signal" exit="0" seconds="0.328" />
+  </plugin>
+  <plugin name="kHs Gate" entry="Effects/Fx-Tools/kHs Gate.fst" kind="effect" format="VST3" cid="93c43a003b00204c005be4bc00006604" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Gate.vst3" outcome="signal">
+    <rust load_ms="38.246" latency_frames="896" inner_ready_ms="165.394" first_signal_wall_ms="189.802" peak="0.250000" non_processed_callbacks="2" stopped_ms="21.224" status="signal" exit="0" seconds="0.360" />
+  </plugin>
+  <plugin name="kHs Stereo" entry="Effects/Fx-Tools/kHs Stereo.fst" kind="effect" format="VST3" cid="92789e2a1c00c649003552a000f21ce9" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Stereo.vst3" outcome="signal">
+    <rust load_ms="55.545" latency_frames="896" inner_ready_ms="172.776" first_signal_wall_ms="194.610" peak="0.250000" non_processed_callbacks="2" stopped_ms="26.374" status="signal" exit="0" seconds="0.375" />
+  </plugin>
+  <plugin name="Purity_x64" entry="Installed/Generators/VST/Purity_x64.fst" kind="instrument" format="VST2" cid="" target="C:\Program Files (x86)\Steinberg\VstPlugins\LUXONIX\Purity.dll" outcome="error">
+    <rust load_ms="35.667" latency_frames="896" status="error" detail="probe_error=inner load failed unix_us=1798631210530756 pid=10384 trace=1 elapsed_ms=11.666 load_failed plugin is built for x86; no worker for those architectures is configured" exit="1" seconds="0.078" />
+  </plugin>
+  <plugin name="Serum 2 FX" entry="Effects/Serum 2 FX.fst" kind="effect" format="VST3" cid="58455356736673516572756d20322066" target="C:\Program Files\Common Files\VST3\Serum2.vst3" outcome="signal">
+    <rust load_ms="40.887" latency_frames="896" inner_ready_ms="347.472" first_signal_wall_ms="371.823" peak="0.250000" non_processed_callbacks="2" stopped_ms="26.542" status="signal" exit="0" seconds="0.547" />
+  </plugin>
+  <plugin name="ZENOLOGY FX" entry="Effects/Fx/ZENOLOGY FX.fst" kind="effect" format="VST3" cid="91c47e738f3b7d428a6ea797404975b5" target="C:\Program Files\Common Files\VST3\Roland Cloud\ZENOLOGY FX.vst3" outcome="signal">
+    <rust load_ms="37.577" latency_frames="896" inner_ready_ms="14157.306" first_signal_wall_ms="14178.897" peak="0.371221" non_processed_callbacks="2" stopped_ms="20.710" status="signal" exit="0" seconds="14.344" />
+  </plugin>
+  <plugin name="Kontakt 8" entry="Installed/Generators/VST3/Kontakt 8.fst" kind="instrument" format="VST3" cid="4e5453564b696b386f6e74616b742038" target="C:\Program Files\Common Files\VST3\Kontakt 8 Portable\Kontakt 8.vst3" outcome="silent">
+    <rust load_ms="32.231" latency_frames="896" inner_ready_ms="1120.927" first_signal_wall_ms="-1.000" peak="0.000000" non_processed_callbacks="2" stopped_ms="41.311" status="silent" exit="0" seconds="4.187" />
+  </plugin>
+  <plugin name="Filterverse" entry="Installed/Effects/VST/Filterverse.fst" kind="effect" format="VST2" cid="" target="[local]/Filterverse.dll" outcome="error">
+    <rust load_ms="31.609" latency_frames="896" status="error" detail="probe_error=inner load timed out" exit="1" seconds="45.062" />
+  </plugin>
+</wrapper_batch>

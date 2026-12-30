@@ -1,0 +1,713 @@
+{
+  "date": "2026-12-30T00:31:44.130258+03:00",
+  "sample_rate": 48000,
+  "scope": "Same external probe: direct synthetic VST3 vs Rust wrapper; not FL Studio",
+  "os_cache": "uncontrolled",
+  "runs_per_mode": 5,
+  "cases": [
+    {
+      "block_frames": 128,
+      "fixture_delay_frames": 0,
+      "samples": {
+        "direct": [
+          {
+            "load_ms": 22.258,
+            "first_signal_wall_ms": 27.704,
+            "latency_frames": 256,
+            "measured_signal_delay_frames": 256,
+            "stopped_ms": 10.101,
+            "drop_return_ms": 0.033,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 24.3,
+            "first_signal_wall_ms": 29.761,
+            "latency_frames": 256,
+            "measured_signal_delay_frames": 256,
+            "stopped_ms": 10.546,
+            "drop_return_ms": 0.026,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 21.86,
+            "first_signal_wall_ms": 27.454,
+            "latency_frames": 256,
+            "measured_signal_delay_frames": 256,
+            "stopped_ms": 10.139,
+            "drop_return_ms": 0.033,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 22.238,
+            "first_signal_wall_ms": 27.77,
+            "latency_frames": 256,
+            "measured_signal_delay_frames": 256,
+            "stopped_ms": 10.581,
+            "drop_return_ms": 0.034,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 22.73,
+            "first_signal_wall_ms": 28.442,
+            "latency_frames": 256,
+            "measured_signal_delay_frames": 256,
+            "stopped_ms": 10.687,
+            "drop_return_ms": 0.036,
+            "non_processed_callbacks": 2
+          }
+        ],
+        "wrapped": [
+          {
+            "load_ms": 24.513,
+            "first_signal_wall_ms": 80.992,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 896,
+            "stopped_ms": 20.791,
+            "drop_return_ms": 0.035,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 27.331,
+            "first_signal_wall_ms": 83.528,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 896,
+            "stopped_ms": 25.836,
+            "drop_return_ms": 0.028,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 24.774,
+            "first_signal_wall_ms": 81.273,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 896,
+            "stopped_ms": 21.075,
+            "drop_return_ms": 0.041,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 24.834,
+            "first_signal_wall_ms": 84.022,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 896,
+            "stopped_ms": 28.347,
+            "drop_return_ms": 0.048,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 24.866,
+            "first_signal_wall_ms": 81.159,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 896,
+            "stopped_ms": 26.869,
+            "drop_return_ms": 0.027,
+            "non_processed_callbacks": 2
+          }
+        ]
+      },
+      "summary": {
+        "direct": {
+          "load_ms": {
+            "median": 22.258,
+            "min": 21.86,
+            "max": 24.3
+          },
+          "first_signal_wall_ms": {
+            "median": 27.77,
+            "min": 27.454,
+            "max": 29.761
+          },
+          "latency_frames": {
+            "median": 256,
+            "min": 256,
+            "max": 256
+          },
+          "measured_signal_delay_frames": {
+            "median": 256,
+            "min": 256,
+            "max": 256
+          },
+          "stopped_ms": {
+            "median": 10.546,
+            "min": 10.101,
+            "max": 10.687
+          },
+          "drop_return_ms": {
+            "median": 0.033,
+            "min": 0.026,
+            "max": 0.036
+          },
+          "non_processed_callbacks": {
+            "median": 2,
+            "min": 2,
+            "max": 2
+          }
+        },
+        "wrapped": {
+          "load_ms": {
+            "median": 24.834,
+            "min": 24.513,
+            "max": 27.331
+          },
+          "first_signal_wall_ms": {
+            "median": 81.273,
+            "min": 80.992,
+            "max": 84.022
+          },
+          "latency_frames": {
+            "median": 896,
+            "min": 896,
+            "max": 896
+          },
+          "measured_signal_delay_frames": {
+            "median": 896,
+            "min": 896,
+            "max": 896
+          },
+          "stopped_ms": {
+            "median": 25.836,
+            "min": 20.791,
+            "max": 28.347
+          },
+          "drop_return_ms": {
+            "median": 0.035,
+            "min": 0.027,
+            "max": 0.048
+          },
+          "non_processed_callbacks": {
+            "median": 2,
+            "min": 2,
+            "max": 2
+          }
+        }
+      }
+    },
+    {
+      "block_frames": 128,
+      "fixture_delay_frames": 512,
+      "samples": {
+        "direct": [
+          {
+            "load_ms": 24.857,
+            "first_signal_wall_ms": 41.255,
+            "latency_frames": 768,
+            "measured_signal_delay_frames": 768,
+            "stopped_ms": 10.942,
+            "drop_return_ms": 0.032,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 27.115,
+            "first_signal_wall_ms": 43.539,
+            "latency_frames": 768,
+            "measured_signal_delay_frames": 768,
+            "stopped_ms": 10.641,
+            "drop_return_ms": 0.034,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 23.579,
+            "first_signal_wall_ms": 39.708,
+            "latency_frames": 768,
+            "measured_signal_delay_frames": 768,
+            "stopped_ms": 10.734,
+            "drop_return_ms": 0.025,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 23.838,
+            "first_signal_wall_ms": 40.007,
+            "latency_frames": 768,
+            "measured_signal_delay_frames": 768,
+            "stopped_ms": 10.726,
+            "drop_return_ms": 0.032,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 23.701,
+            "first_signal_wall_ms": 39.96,
+            "latency_frames": 768,
+            "measured_signal_delay_frames": 768,
+            "stopped_ms": 10.203,
+            "drop_return_ms": 0.048,
+            "non_processed_callbacks": 2
+          }
+        ],
+        "wrapped": [
+          {
+            "load_ms": 24.794,
+            "first_signal_wall_ms": 91.916,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 1408,
+            "stopped_ms": 25.948,
+            "drop_return_ms": 0.029,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 26.261,
+            "first_signal_wall_ms": 98.606,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 1408,
+            "stopped_ms": 25.755,
+            "drop_return_ms": 0.028,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 22.945,
+            "first_signal_wall_ms": 89.811,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 1408,
+            "stopped_ms": 20.873,
+            "drop_return_ms": 0.026,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 27.994,
+            "first_signal_wall_ms": 97.574,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 1408,
+            "stopped_ms": 25.712,
+            "drop_return_ms": 0.046,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 26.534,
+            "first_signal_wall_ms": 93.744,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 1408,
+            "stopped_ms": 25.766,
+            "drop_return_ms": 0.049,
+            "non_processed_callbacks": 2
+          }
+        ]
+      },
+      "summary": {
+        "direct": {
+          "load_ms": {
+            "median": 23.838,
+            "min": 23.579,
+            "max": 27.115
+          },
+          "first_signal_wall_ms": {
+            "median": 40.007,
+            "min": 39.708,
+            "max": 43.539
+          },
+          "latency_frames": {
+            "median": 768,
+            "min": 768,
+            "max": 768
+          },
+          "measured_signal_delay_frames": {
+            "median": 768,
+            "min": 768,
+            "max": 768
+          },
+          "stopped_ms": {
+            "median": 10.726,
+            "min": 10.203,
+            "max": 10.942
+          },
+          "drop_return_ms": {
+            "median": 0.032,
+            "min": 0.025,
+            "max": 0.048
+          },
+          "non_processed_callbacks": {
+            "median": 2,
+            "min": 2,
+            "max": 2
+          }
+        },
+        "wrapped": {
+          "load_ms": {
+            "median": 26.261,
+            "min": 22.945,
+            "max": 27.994
+          },
+          "first_signal_wall_ms": {
+            "median": 93.744,
+            "min": 89.811,
+            "max": 98.606
+          },
+          "latency_frames": {
+            "median": 896,
+            "min": 896,
+            "max": 896
+          },
+          "measured_signal_delay_frames": {
+            "median": 1408,
+            "min": 1408,
+            "max": 1408
+          },
+          "stopped_ms": {
+            "median": 25.755,
+            "min": 20.873,
+            "max": 25.948
+          },
+          "drop_return_ms": {
+            "median": 0.029,
+            "min": 0.026,
+            "max": 0.049
+          },
+          "non_processed_callbacks": {
+            "median": 2,
+            "min": 2,
+            "max": 2
+          }
+        }
+      }
+    },
+    {
+      "block_frames": 256,
+      "fixture_delay_frames": 0,
+      "samples": {
+        "direct": [
+          {
+            "load_ms": 24.72,
+            "first_signal_wall_ms": 30.287,
+            "latency_frames": 384,
+            "measured_signal_delay_frames": 384,
+            "stopped_ms": 15.448,
+            "drop_return_ms": 0.039,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 24.677,
+            "first_signal_wall_ms": 30.239,
+            "latency_frames": 384,
+            "measured_signal_delay_frames": 384,
+            "stopped_ms": 10.572,
+            "drop_return_ms": 0.024,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 20.922,
+            "first_signal_wall_ms": 26.716,
+            "latency_frames": 384,
+            "measured_signal_delay_frames": 384,
+            "stopped_ms": 10.364,
+            "drop_return_ms": 0.03,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 22.098,
+            "first_signal_wall_ms": 27.667,
+            "latency_frames": 384,
+            "measured_signal_delay_frames": 384,
+            "stopped_ms": 10.612,
+            "drop_return_ms": 0.04,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 22.727,
+            "first_signal_wall_ms": 28.536,
+            "latency_frames": 384,
+            "measured_signal_delay_frames": 384,
+            "stopped_ms": 10.552,
+            "drop_return_ms": 0.038,
+            "non_processed_callbacks": 2
+          }
+        ],
+        "wrapped": [
+          {
+            "load_ms": 24.445,
+            "first_signal_wall_ms": 83.27,
+            "latency_frames": 1024,
+            "measured_signal_delay_frames": 1024,
+            "stopped_ms": 21.025,
+            "drop_return_ms": 0.029,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 27.807,
+            "first_signal_wall_ms": 86.83,
+            "latency_frames": 1024,
+            "measured_signal_delay_frames": 1024,
+            "stopped_ms": 25.877,
+            "drop_return_ms": 0.026,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 25.718,
+            "first_signal_wall_ms": 84.793,
+            "latency_frames": 1024,
+            "measured_signal_delay_frames": 1024,
+            "stopped_ms": 26.235,
+            "drop_return_ms": 0.035,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 27.585,
+            "first_signal_wall_ms": 86.598,
+            "latency_frames": 1024,
+            "measured_signal_delay_frames": 1024,
+            "stopped_ms": 25.771,
+            "drop_return_ms": 0.055,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 25.894,
+            "first_signal_wall_ms": 84.741,
+            "latency_frames": 1024,
+            "measured_signal_delay_frames": 1024,
+            "stopped_ms": 25.965,
+            "drop_return_ms": 0.042,
+            "non_processed_callbacks": 2
+          }
+        ]
+      },
+      "summary": {
+        "direct": {
+          "load_ms": {
+            "median": 22.727,
+            "min": 20.922,
+            "max": 24.72
+          },
+          "first_signal_wall_ms": {
+            "median": 28.536,
+            "min": 26.716,
+            "max": 30.287
+          },
+          "latency_frames": {
+            "median": 384,
+            "min": 384,
+            "max": 384
+          },
+          "measured_signal_delay_frames": {
+            "median": 384,
+            "min": 384,
+            "max": 384
+          },
+          "stopped_ms": {
+            "median": 10.572,
+            "min": 10.364,
+            "max": 15.448
+          },
+          "drop_return_ms": {
+            "median": 0.038,
+            "min": 0.024,
+            "max": 0.04
+          },
+          "non_processed_callbacks": {
+            "median": 2,
+            "min": 2,
+            "max": 2
+          }
+        },
+        "wrapped": {
+          "load_ms": {
+            "median": 25.894,
+            "min": 24.445,
+            "max": 27.807
+          },
+          "first_signal_wall_ms": {
+            "median": 84.793,
+            "min": 83.27,
+            "max": 86.83
+          },
+          "latency_frames": {
+            "median": 1024,
+            "min": 1024,
+            "max": 1024
+          },
+          "measured_signal_delay_frames": {
+            "median": 1024,
+            "min": 1024,
+            "max": 1024
+          },
+          "stopped_ms": {
+            "median": 25.877,
+            "min": 21.025,
+            "max": 26.235
+          },
+          "drop_return_ms": {
+            "median": 0.035,
+            "min": 0.026,
+            "max": 0.055
+          },
+          "non_processed_callbacks": {
+            "median": 2,
+            "min": 2,
+            "max": 2
+          }
+        }
+      }
+    },
+    {
+      "block_frames": 256,
+      "fixture_delay_frames": 512,
+      "samples": {
+        "direct": [
+          {
+            "load_ms": 23.85,
+            "first_signal_wall_ms": 40.064,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 896,
+            "stopped_ms": 10.956,
+            "drop_return_ms": 0.033,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 22.852,
+            "first_signal_wall_ms": 39.126,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 896,
+            "stopped_ms": 10.723,
+            "drop_return_ms": 0.045,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 23.505,
+            "first_signal_wall_ms": 40.046,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 896,
+            "stopped_ms": 10.727,
+            "drop_return_ms": 0.041,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 23.692,
+            "first_signal_wall_ms": 40.236,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 896,
+            "stopped_ms": 10.558,
+            "drop_return_ms": 0.039,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 23.159,
+            "first_signal_wall_ms": 39.341,
+            "latency_frames": 896,
+            "measured_signal_delay_frames": 896,
+            "stopped_ms": 10.963,
+            "drop_return_ms": 0.028,
+            "non_processed_callbacks": 2
+          }
+        ],
+        "wrapped": [
+          {
+            "load_ms": 24.5,
+            "first_signal_wall_ms": 99.732,
+            "latency_frames": 1024,
+            "measured_signal_delay_frames": 1536,
+            "stopped_ms": 25.357,
+            "drop_return_ms": 0.031,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 25.96,
+            "first_signal_wall_ms": 95.523,
+            "latency_frames": 1024,
+            "measured_signal_delay_frames": 1536,
+            "stopped_ms": 25.68,
+            "drop_return_ms": 0.026,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 23.415,
+            "first_signal_wall_ms": 93.249,
+            "latency_frames": 1024,
+            "measured_signal_delay_frames": 1536,
+            "stopped_ms": 20.593,
+            "drop_return_ms": 0.03,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 25.209,
+            "first_signal_wall_ms": 95.022,
+            "latency_frames": 1024,
+            "measured_signal_delay_frames": 1536,
+            "stopped_ms": 25.759,
+            "drop_return_ms": 0.04,
+            "non_processed_callbacks": 2
+          },
+          {
+            "load_ms": 24.756,
+            "first_signal_wall_ms": 94.585,
+            "latency_frames": 1024,
+            "measured_signal_delay_frames": 1536,
+            "stopped_ms": 25.669,
+            "drop_return_ms": 0.027,
+            "non_processed_callbacks": 2
+          }
+        ]
+      },
+      "summary": {
+        "direct": {
+          "load_ms": {
+            "median": 23.505,
+            "min": 22.852,
+            "max": 23.85
+          },
+          "first_signal_wall_ms": {
+            "median": 40.046,
+            "min": 39.126,
+            "max": 40.236
+          },
+          "latency_frames": {
+            "median": 896,
+            "min": 896,
+            "max": 896
+          },
+          "measured_signal_delay_frames": {
+            "median": 896,
+            "min": 896,
+            "max": 896
+          },
+          "stopped_ms": {
+            "median": 10.727,
+            "min": 10.558,
+            "max": 10.963
+          },
+          "drop_return_ms": {
+            "median": 0.039,
+            "min": 0.028,
+            "max": 0.045
+          },
+          "non_processed_callbacks": {
+            "median": 2,
+            "min": 2,
+            "max": 2
+          }
+        },
+        "wrapped": {
+          "load_ms": {
+            "median": 24.756,
+            "min": 23.415,
+            "max": 25.96
+          },
+          "first_signal_wall_ms": {
+            "median": 95.022,
+            "min": 93.249,
+            "max": 99.732
+          },
+          "latency_frames": {
+            "median": 1024,
+            "min": 1024,
+            "max": 1024
+          },
+          "measured_signal_delay_frames": {
+            "median": 1536,
+            "min": 1536,
+            "max": 1536
+          },
+          "stopped_ms": {
+            "median": 25.669,
+            "min": 20.593,
+            "max": 25.759
+          },
+          "drop_return_ms": {
+            "median": 0.03,
+            "min": 0.026,
+            "max": 0.04
+          },
+          "non_processed_callbacks": {
+            "median": 2,
+            "min": 2,
+            "max": 2
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+<matrix version="1" host="fl-probe" rate="48000" block="128" jobs="1" timeout="20">
+  <plugin name="TS-1 Transient Shaper" entry="Effects/Fx-Dynamics/TS-1 Transient Shaper.fst" kind="effect" format="VST3" cid="4f54535678717469732d31207472616e" target="C:\Program Files\Common Files\VST3\Audiority\TS1-TransientShaper.vst3" outcome="both_signal">
+    <direct load_ms="147.784" latency_frames="256" first_signal_wall_ms="156.354" peak="0.149885" non_processed_callbacks="5" stopped_ms="900.699" status="signal" exit="0" seconds="1.203" />
+    <rust load_ms="28.316" latency_frames="896" inner_ready_ms="195.967" first_signal_wall_ms="217.352" peak="0.149885" non_processed_callbacks="2" stopped_ms="27.771" status="signal" exit="0" seconds="0.391" />
+  </plugin>
+</matrix>

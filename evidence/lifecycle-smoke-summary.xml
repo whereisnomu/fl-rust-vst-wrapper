@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<fl-lifecycle version="1" unit="microseconds">
+  <scope>Instrumented callback intervals only. File I/O affects timing. These values do not measure FL UI responsiveness or total host load time.</scope>
+  <shell unparsed="0">
+    <instance pid="26760" module="FL Wrapper Test" id="1">
+      <event phase="new_enter" unix_us="1798548706020222" />
+      <event phase="new_ready" unix_us="1798548706020392" />
+      <duration name="construction" ms="0.170" />
+      <event phase="initialize_enter" unix_us="1798548706020428" />
+      <event phase="initialize_return" unix_us="1798548706020435" />
+      <duration name="initialize" ms="0.007" />
+      <event phase="terminate_enter" unix_us="1798548707036400" />
+      <event phase="terminate_return" unix_us="1798548707036429" />
+      <duration name="terminate" ms="0.029" />
+      <event phase="drop_enter" unix_us="1798548707036442" />
+      <event phase="trace_released" unix_us="1798548707036603" />
+      <duration name="field_drop" ms="0.161" />
+    </instance>
+  </shell>
+  <engine unparsed="0">
+    <trace pid="38672" id="1" unfinished_load="false" unfinished_stops="0">
+      <duration name="load_ready" ms="129.637" />
+      <duration name="worker_stop" ms="10.961" />
+    </trace>
+  </engine>
+</fl-lifecycle>

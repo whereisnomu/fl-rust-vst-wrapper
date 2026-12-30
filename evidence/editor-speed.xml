@@ -1,0 +1,23 @@
+<startup host="FL64" unit="ms" os_cache="uncontrolled" metric="controller start to worker editor ack">
+  <series mode="before" median_opened="738.133" median_gap="509.996">
+    <run opened="738.133" later_ready="228.137" gap="509.996" />
+    <run opened="675.807" later_ready="211.198" gap="464.609" />
+    <run opened="751.101" later_ready="232.586" gap="518.515" />
+  </series>
+  <series mode="after" median_opened="700.966" median_gap="474.593">
+    <run opened="726.698" later_ready="319.18" gap="407.518" request="661.921" />
+    <run opened="678.127" later_ready="203.267" gap="474.860" request="615.479" />
+    <run opened="700.966" later_ready="226.373" gap="474.593" request="637.564" />
+  </series>
+  <series mode="immediate" median_opened="449.566" median_gap="158.062">
+    <run opened="862.993" later_ready="541.373" gap="321.620" request="740.346" />
+    <run opened="390.192" later_ready="272.822" gap="117.370" request="288.548" />
+    <run opened="449.566" later_ready="291.504" gap="158.062" request="338.568" />
+  </series>
+  <default_export expected_sha256="afe7eee6651f2869fb6b0b84e573b6f4b45cbded152994446fd641650da292d4">
+    <match index="0" write_ms="325.077" />
+    <match index="1" write_ms="303.433" />
+    <match index="2" write_ms="313.971" />
+    <match index="3" write_ms="302.129" />
+  </default_export>
+</startup>

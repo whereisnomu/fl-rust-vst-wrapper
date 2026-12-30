@@ -1,0 +1,6 @@
+<fixture-capture version="1" sample_rate="48000" frames="2048" dropped_frames="0" threshold="0.0001" peak_left="0.2499999995" peak_right="0.1249999995" edge_count="2" edges_truncated="false">
+  <edge channel="left" frame="0" delta="0.2499999995" />
+  <edge channel="right" frame="0" delta="-0.1249999995" />
+</fixture-capture>
+
+

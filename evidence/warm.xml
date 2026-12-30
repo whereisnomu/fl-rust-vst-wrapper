@@ -1,0 +1,26 @@
+<prewarm rate="48000" frames="128" scope="engine only" os_cache="uncontrolled">
+  <series plugin="FL Wrapper Test.vst3" mode="off">
+    <run engine_load_ms="120.716" worker_pid="34032" latency_frames="640" first_signal_wall_ms="Some(219.54770000000002)" peak="0.019685" status="Running" drop_return_ms="0.036" background_stop_ms="20.916" stopped="true" />
+    <run engine_load_ms="26.473" worker_pid="34928" latency_frames="640" first_signal_wall_ms="Some(125.53190000000001)" peak="0.078740" status="Running" drop_return_ms="0.033" background_stop_ms="16.123" stopped="true" />
+    <run engine_load_ms="31.582" worker_pid="16252" latency_frames="640" first_signal_wall_ms="Some(130.494)" peak="0.078740" status="Running" drop_return_ms="0.031" background_stop_ms="15.990" stopped="true" />
+    <run engine_load_ms="27.217" worker_pid="29464" latency_frames="640" first_signal_wall_ms="Some(126.2538)" peak="0.078740" status="Running" drop_return_ms="0.027" background_stop_ms="20.306" stopped="true" />
+  </series>
+  <series plugin="FL Wrapper Test.vst3" mode="on">
+    <run engine_load_ms="32.010" worker_pid="28564" latency_frames="640" first_signal_wall_ms="Some(130.7246)" peak="0.019685" status="Running" drop_return_ms="0.029" background_stop_ms="21.270" stopped="true" />
+    <run engine_load_ms="10.863" worker_pid="28620" latency_frames="640" first_signal_wall_ms="Some(109.8968)" peak="0.078740" status="Running" drop_return_ms="0.025" background_stop_ms="21.521" stopped="true" />
+    <run engine_load_ms="10.533" worker_pid="32976" latency_frames="640" first_signal_wall_ms="Some(109.7224)" peak="0.078740" status="Running" drop_return_ms="0.030" background_stop_ms="15.587" stopped="true" />
+    <run engine_load_ms="10.543" worker_pid="4256" latency_frames="640" first_signal_wall_ms="Some(109.405)" peak="0.078740" status="Running" drop_return_ms="0.033" background_stop_ms="15.570" stopped="true" />
+  </series>
+  <series plugin="kHs Gain.vst3" mode="off">
+    <run engine_load_ms="183.548" worker_pid="22940" latency_frames="640" first_signal_wall_ms="Some(205.3852)" peak="0.250000" status="Running" drop_return_ms="0.035" background_stop_ms="30.834" stopped="true" />
+    <run engine_load_ms="79.309" worker_pid="23964" latency_frames="640" first_signal_wall_ms="Some(100.9863)" peak="0.250000" status="Running" drop_return_ms="0.040" background_stop_ms="26.024" stopped="true" />
+    <run engine_load_ms="85.947" worker_pid="21228" latency_frames="640" first_signal_wall_ms="Some(107.8176)" peak="0.250000" status="Running" drop_return_ms="0.035" background_stop_ms="21.106" stopped="true" />
+    <run engine_load_ms="77.632" worker_pid="16380" latency_frames="640" first_signal_wall_ms="Some(99.3011)" peak="0.250000" status="Running" drop_return_ms="0.029" background_stop_ms="20.965" stopped="true" />
+  </series>
+  <series plugin="kHs Gain.vst3" mode="on">
+    <run engine_load_ms="79.694" worker_pid="39272" latency_frames="640" first_signal_wall_ms="Some(101.2842)" peak="0.250000" status="Running" drop_return_ms="0.041" background_stop_ms="25.969" stopped="true" />
+    <run engine_load_ms="10.444" worker_pid="10728" latency_frames="640" first_signal_wall_ms="Some(31.872799999999998)" peak="0.250000" status="Running" drop_return_ms="0.025" background_stop_ms="30.556" stopped="true" />
+    <run engine_load_ms="10.920" worker_pid="15688" latency_frames="640" first_signal_wall_ms="Some(32.614200000000004)" peak="0.250000" status="Running" drop_return_ms="0.029" background_stop_ms="25.764" stopped="true" />
+    <run engine_load_ms="10.437" worker_pid="11856" latency_frames="640" first_signal_wall_ms="Some(32.0241)" peak="0.250000" status="Running" drop_return_ms="0.030" background_stop_ms="25.198" stopped="true" />
+  </series>
+</prewarm>

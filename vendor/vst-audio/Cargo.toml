@@ -1,0 +1,13 @@
+# Local offline MIDI wait extension, upstream 126cee594d2ace9378408e67b0813e32a42237b3
+[package]
+name = "vst-audio"
+version = "0.14.0"
+license = "MIT OR Apache-2.0"
+edition = "2024"
+publish = false
+[dependencies]
+rtrb = "0.4"
+thiserror = "2"
+vst-audio-ring = { git = "https://github.com/115dkk/vst-audio", rev = "126cee594d2ace9378408e67b0813e32a42237b3" }
+vst-audio-protocol = { git = "https://github.com/115dkk/vst-audio", rev = "126cee594d2ace9378408e67b0813e32a42237b3" }
+vst-audio-transport-sys = { git = "https://github.com/115dkk/vst-audio", rev = "126cee594d2ace9378408e67b0813e32a42237b3" }

@@ -1,0 +1,233 @@
+case=direct-instrument timeout=False exit=0
+load_ms=120.012 worker_pid=36788 status=Running
+latency_frames=256 latency_ms=5.333 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 0, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=0.000 times_ok=true working_set_bytes=6725632 peak_working_set_bytes=6746112 memory_ok=true
+metrics=worker_loaded cpu_ms=0.000 times_ok=true working_set_bytes=10629120 peak_working_set_bytes=10629120 memory_ok=true
+first_signal_frame=Some(256) first_signal_wall_ms=125.520 peak=0.078740 non_processed_callbacks=2
+warm_measured_signal_delay_frames=Some(256) reported_frames=256
+automated_peak=0.019685 expected=0.019685
+state_bytes=21 restored_parameter=0.250000
+metrics=host_before_stop cpu_ms=0.000 times_ok=true working_set_bytes=6799360 peak_working_set_bytes=6799360 memory_ok=true
+metrics=worker_before_stop cpu_ms=0.000 times_ok=true working_set_bytes=10690560 peak_working_set_bytes=10690560 memory_ok=true
+drop_return_ms=0.027 stopped_ms=10.787 final_status=Stopped
+metrics=host_stopped cpu_ms=0.000 times_ok=true working_set_bytes=6717440 peak_working_set_bytes=6832128 memory_ok=true
+metrics=worker_stopped cpu_ms=0.000 times_ok=true working_set_bytes=32768 peak_working_set_bytes=10698752 memory_ok=true
+
+case=direct-effect timeout=False exit=0
+load_ms=25.073 worker_pid=20564 status=Running
+latency_frames=256 latency_ms=5.333 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 2, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=31.250 times_ok=true working_set_bytes=6864896 peak_working_set_bytes=6893568 memory_ok=true
+metrics=worker_loaded cpu_ms=15.625 times_ok=true working_set_bytes=10608640 peak_working_set_bytes=10608640 memory_ok=true
+first_signal_frame=Some(256) first_signal_wall_ms=30.662 peak=0.250000 non_processed_callbacks=2
+warm_measured_signal_delay_frames=Some(256) reported_frames=256
+automated_peak=0.062500 expected=0.062500
+state_bytes=21 restored_parameter=0.250000
+metrics=host_before_stop cpu_ms=31.250 times_ok=true working_set_bytes=6934528 peak_working_set_bytes=6934528 memory_ok=true
+metrics=worker_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=10665984 peak_working_set_bytes=10665984 memory_ok=true
+drop_return_ms=0.032 stopped_ms=10.561 final_status=Stopped
+metrics=host_stopped cpu_ms=31.250 times_ok=true working_set_bytes=6729728 peak_working_set_bytes=6934528 memory_ok=true
+metrics=worker_stopped cpu_ms=15.625 times_ok=true working_set_bytes=32768 peak_working_set_bytes=10674176 memory_ok=true
+
+case=wrapped-instrument timeout=False exit=0
+load_ms=61.636 worker_pid=32948 status=Running
+latency_frames=896 latency_ms=18.667 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 0, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=0.000 times_ok=true working_set_bytes=6725632 peak_working_set_bytes=6754304 memory_ok=true
+metrics=worker_loaded cpu_ms=31.250 times_ok=true working_set_bytes=11292672 peak_working_set_bytes=11292672 memory_ok=true
+first_signal_frame=Some(7040) first_signal_wall_ms=208.382 peak=0.078740 non_processed_callbacks=2
+warm_measured_signal_delay_frames=Some(896) reported_frames=896
+automated_peak=0.019685 expected=0.019685
+state_bytes=141 restored_parameter=0.250000
+metrics=host_before_stop cpu_ms=0.000 times_ok=true working_set_bytes=6803456 peak_working_set_bytes=6803456 memory_ok=true
+metrics=worker_before_stop cpu_ms=46.875 times_ok=true working_set_bytes=12611584 peak_working_set_bytes=12697600 memory_ok=true
+drop_return_ms=0.029 stopped_ms=26.509 final_status=Stopped
+metrics=host_stopped cpu_ms=31.250 times_ok=true working_set_bytes=6717440 peak_working_set_bytes=6832128 memory_ok=true
+metrics=worker_stopped cpu_ms=46.875 times_ok=true working_set_bytes=32768 peak_working_set_bytes=12697600 memory_ok=true
+
+case=wrapped-effect timeout=False exit=0
+load_ms=24.131 worker_pid=28328 status=Running
+latency_frames=896 latency_ms=18.667 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 2, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=15.625 times_ok=true working_set_bytes=6873088 peak_working_set_bytes=6926336 memory_ok=true
+metrics=worker_loaded cpu_ms=31.250 times_ok=true working_set_bytes=11370496 peak_working_set_bytes=11370496 memory_ok=true
+first_signal_frame=Some(6272) first_signal_wall_ms=155.048 peak=0.250000 non_processed_callbacks=2
+warm_measured_signal_delay_frames=Some(896) reported_frames=896
+automated_peak=0.062500 expected=0.062500
+state_bytes=148 restored_parameter=0.250000
+metrics=host_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=6950912 peak_working_set_bytes=6950912 memory_ok=true
+metrics=worker_before_stop cpu_ms=46.875 times_ok=true working_set_bytes=12726272 peak_working_set_bytes=12816384 memory_ok=true
+drop_return_ms=0.039 stopped_ms=20.931 final_status=Stopped
+metrics=host_stopped cpu_ms=15.625 times_ok=true working_set_bytes=6746112 peak_working_set_bytes=6950912 memory_ok=true
+metrics=worker_stopped cpu_ms=46.875 times_ok=true working_set_bytes=32768 peak_working_set_bytes=12816384 memory_ok=true
+
+case=direct-midi-cc timeout=False exit=0
+load_ms=22.249 worker_pid=16376 status=Running
+latency_frames=256 latency_ms=5.333 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 2, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=15.625 times_ok=true working_set_bytes=6860800 peak_working_set_bytes=6893568 memory_ok=true
+metrics=worker_loaded cpu_ms=15.625 times_ok=true working_set_bytes=10665984 peak_working_set_bytes=10665984 memory_ok=true
+first_signal_frame=Some(256) first_signal_wall_ms=27.754 peak=0.250000 non_processed_callbacks=2
+warm_measured_signal_delay_frames=Some(256) reported_frames=256
+automated_peak=0.062500 expected=0.062500
+midi_cc7_channel4_peaks=[0.0, 0.25]
+state_bytes=21 restored_parameter=0.250000
+metrics=host_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=6946816 peak_working_set_bytes=6946816 memory_ok=true
+metrics=worker_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=10727424 peak_working_set_bytes=10727424 memory_ok=true
+drop_return_ms=0.036 stopped_ms=10.759 final_status=Stopped
+metrics=host_stopped cpu_ms=15.625 times_ok=true working_set_bytes=6742016 peak_working_set_bytes=6946816 memory_ok=true
+metrics=worker_stopped cpu_ms=15.625 times_ok=true working_set_bytes=32768 peak_working_set_bytes=10735616 memory_ok=true
+
+case=wrapped-midi-cc timeout=False exit=0
+load_ms=24.794 worker_pid=492 status=Running
+latency_frames=896 latency_ms=18.667 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 2, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=0.000 times_ok=true working_set_bytes=6885376 peak_working_set_bytes=6938624 memory_ok=true
+metrics=worker_loaded cpu_ms=0.000 times_ok=true working_set_bytes=11358208 peak_working_set_bytes=11358208 memory_ok=true
+first_signal_frame=Some(2688) first_signal_wall_ms=80.964 peak=0.250000 non_processed_callbacks=2
+warm_measured_signal_delay_frames=Some(896) reported_frames=896
+automated_peak=0.062500 expected=0.062500
+midi_cc7_channel4_peaks=[0.0, 0.25]
+state_bytes=148 restored_parameter=0.250000
+metrics=host_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=6959104 peak_working_set_bytes=6959104 memory_ok=true
+metrics=worker_before_stop cpu_ms=62.500 times_ok=true working_set_bytes=12685312 peak_working_set_bytes=12771328 memory_ok=true
+drop_return_ms=0.062 stopped_ms=21.256 final_status=Stopped
+metrics=host_stopped cpu_ms=15.625 times_ok=true working_set_bytes=6758400 peak_working_set_bytes=6959104 memory_ok=true
+metrics=worker_stopped cpu_ms=62.500 times_ok=true working_set_bytes=32768 peak_working_set_bytes=12771328 memory_ok=true
+
+case=direct-variable-blocks timeout=False exit=0
+load_ms=22.912 worker_pid=30660 status=Running
+latency_frames=640 latency_ms=13.333 geometry=Geometry { sample_format: F32, lanes: 1, slots: 8, input_channels: 2, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=0.000 times_ok=true working_set_bytes=6856704 peak_working_set_bytes=6897664 memory_ok=true
+metrics=worker_loaded cpu_ms=15.625 times_ok=true working_set_bytes=10612736 peak_working_set_bytes=10612736 memory_ok=true
+first_signal_frame=Some(640) first_signal_wall_ms=36.879 peak=0.250000 non_processed_callbacks=5
+warm_measured_signal_delay_frames=Some(640) reported_frames=640
+automated_peak=0.062500 expected=0.062500
+state_bytes=21 restored_parameter=0.250000
+variable_blocks latency=640 checked=182364 mismatches=0 invalid=0
+metrics=host_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=8060928 peak_working_set_bytes=9609216 memory_ok=true
+metrics=worker_before_stop cpu_ms=31.250 times_ok=true working_set_bytes=10731520 peak_working_set_bytes=10731520 memory_ok=true
+drop_return_ms=0.230 stopped_ms=10.822 final_status=Stopped
+metrics=host_stopped cpu_ms=15.625 times_ok=true working_set_bytes=6742016 peak_working_set_bytes=9609216 memory_ok=true
+metrics=worker_stopped cpu_ms=31.250 times_ok=true working_set_bytes=32768 peak_working_set_bytes=10739712 memory_ok=true
+
+case=wrapped-variable-blocks timeout=False exit=0
+load_ms=24.440 worker_pid=6768 status=Running
+latency_frames=1280 latency_ms=26.667 geometry=Geometry { sample_format: F32, lanes: 1, slots: 8, input_channels: 2, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=15.625 times_ok=true working_set_bytes=6897664 peak_working_set_bytes=6950912 memory_ok=true
+metrics=worker_loaded cpu_ms=0.000 times_ok=true working_set_bytes=11378688 peak_working_set_bytes=11378688 memory_ok=true
+first_signal_frame=Some(3200) first_signal_wall_ms=91.366 peak=0.250000 non_processed_callbacks=5
+warm_measured_signal_delay_frames=Some(1280) reported_frames=1280
+automated_peak=0.062500 expected=0.062500
+state_bytes=148 restored_parameter=0.250000
+variable_blocks latency=1280 checked=181724 mismatches=0 invalid=0
+metrics=host_before_stop cpu_ms=46.875 times_ok=true working_set_bytes=7536640 peak_working_set_bytes=9125888 memory_ok=true
+metrics=worker_before_stop cpu_ms=62.500 times_ok=true working_set_bytes=12722176 peak_working_set_bytes=12820480 memory_ok=true
+drop_return_ms=0.115 stopped_ms=25.562 final_status=Stopped
+metrics=host_stopped cpu_ms=46.875 times_ok=true working_set_bytes=6754304 peak_working_set_bytes=9125888 memory_ok=true
+metrics=worker_stopped cpu_ms=62.500 times_ok=true working_set_bytes=32768 peak_working_set_bytes=12820480 memory_ok=true
+
+case=direct-plugin-latency timeout=False exit=0
+load_ms=23.234 worker_pid=29876 status=Running
+latency_frames=320 latency_ms=6.667 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 2, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=0.000 times_ok=true working_set_bytes=6864896 peak_working_set_bytes=6893568 memory_ok=true
+metrics=worker_loaded cpu_ms=31.250 times_ok=true working_set_bytes=10612736 peak_working_set_bytes=10612736 memory_ok=true
+first_signal_frame=Some(320) first_signal_wall_ms=28.974 peak=0.250000 non_processed_callbacks=2
+warm_measured_signal_delay_frames=Some(320) reported_frames=320
+automated_peak=0.062500 expected=0.062500
+state_bytes=21 restored_parameter=0.250000
+metrics=host_before_stop cpu_ms=0.000 times_ok=true working_set_bytes=6934528 peak_working_set_bytes=6934528 memory_ok=true
+metrics=worker_before_stop cpu_ms=31.250 times_ok=true working_set_bytes=10674176 peak_working_set_bytes=10674176 memory_ok=true
+drop_return_ms=0.031 stopped_ms=10.851 final_status=Stopped
+metrics=host_stopped cpu_ms=0.000 times_ok=true working_set_bytes=6729728 peak_working_set_bytes=6934528 memory_ok=true
+metrics=worker_stopped cpu_ms=46.875 times_ok=true working_set_bytes=32768 peak_working_set_bytes=10682368 memory_ok=true
+
+case=wrapped-plugin-latency timeout=False exit=0
+load_ms=24.561 worker_pid=23992 status=Running
+latency_frames=896 latency_ms=18.667 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 2, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=15.625 times_ok=true working_set_bytes=6901760 peak_working_set_bytes=6955008 memory_ok=true
+metrics=worker_loaded cpu_ms=15.625 times_ok=true working_set_bytes=11309056 peak_working_set_bytes=11309056 memory_ok=true
+first_signal_frame=Some(2752) first_signal_wall_ms=80.855 peak=0.250000 non_processed_callbacks=2
+warm_measured_signal_delay_frames=Some(960) reported_frames=896
+nested_host_latency_notification_pending=true
+automated_peak=0.062500 expected=0.062500
+state_bytes=148 restored_parameter=0.250000
+metrics=host_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=6975488 peak_working_set_bytes=6975488 memory_ok=true
+metrics=worker_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=12603392 peak_working_set_bytes=12689408 memory_ok=true
+drop_return_ms=0.035 stopped_ms=20.721 final_status=Stopped
+metrics=host_stopped cpu_ms=15.625 times_ok=true working_set_bytes=6778880 peak_working_set_bytes=6975488 memory_ok=true
+metrics=worker_stopped cpu_ms=15.625 times_ok=true working_set_bytes=32768 peak_working_set_bytes=12689408 memory_ok=true
+
+case=wrapped-reopen timeout=False exit=0
+load_ms=24.774 worker_pid=39308 status=Running
+latency_frames=896 latency_ms=18.667 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 2, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=31.250 times_ok=true working_set_bytes=6877184 peak_working_set_bytes=6930432 memory_ok=true
+metrics=worker_loaded cpu_ms=0.000 times_ok=true working_set_bytes=11296768 peak_working_set_bytes=11296768 memory_ok=true
+first_signal_frame=Some(2816) first_signal_wall_ms=83.900 peak=0.250000 non_processed_callbacks=2
+warm_measured_signal_delay_frames=Some(896) reported_frames=896
+automated_peak=0.062500 expected=0.062500
+state_bytes=148 restored_parameter=0.250000
+metrics=host_before_stop cpu_ms=46.875 times_ok=true working_set_bytes=6959104 peak_working_set_bytes=6959104 memory_ok=true
+metrics=worker_before_stop cpu_ms=31.250 times_ok=true working_set_bytes=12623872 peak_working_set_bytes=12713984 memory_ok=true
+drop_return_ms=0.049 stopped_ms=27.235 final_status=Stopped
+metrics=host_stopped cpu_ms=46.875 times_ok=true working_set_bytes=6762496 peak_working_set_bytes=6959104 memory_ok=true
+metrics=worker_stopped cpu_ms=31.250 times_ok=true working_set_bytes=32768 peak_working_set_bytes=12713984 memory_ok=true
+fresh_wrapper_restored_peak=0.062500 expected=0.062500
+
+case=staged-parameter timeout=False exit=0
+engine_load_ms=26.831 worker_pid=31908 latency_frames=640
+metrics=engine_host_loaded cpu_ms=0.000 times_ok=true working_set_bytes=6946816 peak_working_set_bytes=6955008 memory_ok=true
+metrics=inner_loaded cpu_ms=15.625 times_ok=true working_set_bytes=10670080 peak_working_set_bytes=10670080 memory_ok=true
+first_signal_wall_ms=Some(125.6613) peak=0.019685 status=Running
+staged_steady_peak=0.019685
+metrics=inner_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=10784768 peak_working_set_bytes=10784768 memory_ok=true
+drop_return_ms=0.030 background_stop_ms=15.552 stopped=true
+metrics=inner_stopped cpu_ms=15.625 times_ok=true working_set_bytes=32768 peak_working_set_bytes=10792960 memory_ok=true
+metrics=engine_host_stopped cpu_ms=0.000 times_ok=true working_set_bytes=6774784 peak_working_set_bytes=7057408 memory_ok=true
+
+case=wrapped-crash timeout=False exit=0
+load_ms=24.334 worker_pid=7292 status=Running
+latency_frames=896 latency_ms=18.667 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 0, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=0.000 times_ok=true working_set_bytes=6725632 peak_working_set_bytes=6750208 memory_ok=true
+metrics=worker_loaded cpu_ms=15.625 times_ok=true working_set_bytes=11317248 peak_working_set_bytes=11317248 memory_ok=true
+wrapped_fault_outer_status=Running tail_peak=0.000000
+first_signal_frame=None first_signal_wall_ms=-1.000 peak=0.000000 non_processed_callbacks=701
+metrics=host_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=6766592 peak_working_set_bytes=6766592 memory_ok=true
+metrics=worker_before_stop cpu_ms=31.250 times_ok=true working_set_bytes=12308480 peak_working_set_bytes=12349440 memory_ok=true
+drop_return_ms=0.034 stopped_ms=10.409 final_status=Stopped
+metrics=host_stopped cpu_ms=15.625 times_ok=true working_set_bytes=6692864 peak_working_set_bytes=6807552 memory_ok=true
+metrics=worker_stopped cpu_ms=31.250 times_ok=true working_set_bytes=32768 peak_working_set_bytes=12349440 memory_ok=true
+
+case=wrapped-hang timeout=False exit=0
+load_ms=24.664 worker_pid=8388 status=Running
+latency_frames=896 latency_ms=18.667 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 0, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=0.000 times_ok=true working_set_bytes=6725632 peak_working_set_bytes=6754304 memory_ok=true
+metrics=worker_loaded cpu_ms=0.000 times_ok=true working_set_bytes=11284480 peak_working_set_bytes=11284480 memory_ok=true
+wrapped_fault_outer_status=Running tail_peak=0.000000
+first_signal_frame=None first_signal_wall_ms=-1.000 peak=0.000000 non_processed_callbacks=322
+metrics=host_before_stop cpu_ms=0.000 times_ok=true working_set_bytes=6770688 peak_working_set_bytes=6770688 memory_ok=true
+metrics=worker_before_stop cpu_ms=0.000 times_ok=true working_set_bytes=12304384 peak_working_set_bytes=12423168 memory_ok=true
+drop_return_ms=0.027 stopped_ms=10.311 final_status=Stopped
+metrics=host_stopped cpu_ms=0.000 times_ok=true working_set_bytes=6692864 peak_working_set_bytes=6811648 memory_ok=true
+metrics=worker_stopped cpu_ms=15.625 times_ok=true working_set_bytes=32768 peak_working_set_bytes=12423168 memory_ok=true
+
+case=shutdown-hang timeout=False exit=0
+engine_load_ms=32.525 worker_pid=21296 latency_frames=640
+metrics=engine_host_loaded cpu_ms=15.625 times_ok=true working_set_bytes=6963200 peak_working_set_bytes=7008256 memory_ok=true
+metrics=inner_loaded cpu_ms=15.625 times_ok=true working_set_bytes=10629120 peak_working_set_bytes=10629120 memory_ok=true
+first_signal_wall_ms=Some(131.4003) peak=0.078740 status=Running
+metrics=inner_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=10801152 peak_working_set_bytes=10801152 memory_ok=true
+drop_return_ms=0.029 background_stop_ms=2017.941 stopped=true
+metrics=inner_stopped cpu_ms=15.625 times_ok=true working_set_bytes=32768 peak_working_set_bytes=10809344 memory_ok=true
+metrics=engine_host_stopped cpu_ms=31.250 times_ok=true working_set_bytes=6778880 peak_working_set_bytes=7065600 memory_ok=true
+
+case=packaged-editor timeout=False exit=0
+simultaneous_modules=ok
+class=0 cycle=0 controls=7 attached_removed=ok
+class=0 cycle=1 controls=7 attached_removed=ok
+packaged_editor_probe=ok
+
+case=packaged-editor-latency timeout=False exit=0
+latency_initial=640 latency_loaded=704 restart_flags=28
+class=0 cycle=0 controls=7 attached_removed=ok
+class=0 cycle=1 controls=7 attached_removed=ok
+packaged_editor_probe=ok
+
+case=embedded-worker-editor timeout=False exit=0
+embedded_worker_editor=ok value=0.9 gesture=begin,perform,end shutdown=ok
+

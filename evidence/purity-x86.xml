@@ -1,0 +1,17 @@
+<wrapper_batch version="1" timeout="35" rate="48000" block="128">
+  <plugin name="Odin III" entry="Generators/Odin III.fst" kind="instrument" format="VST3" cid="01efcdab8291ebfa536c6d744f646e33" target="C:\Program Files\Common Files\VST3\Odin III.vst3" outcome="signal">
+    <rust load_ms="44.695" latency_frames="896" inner_ready_ms="312.332" first_signal_wall_ms="373.973" peak="0.706593" non_processed_callbacks="2" stopped_ms="20.896" status="signal" exit="0" seconds="0.515" />
+  </plugin>
+  <plugin name="D-50" entry="Generators/Instrument/D-50.fst" kind="instrument" format="VST3" cid="88994f4ba536774dbb76b380ca2aa909" target="C:\Program Files\Common Files\VST3\Roland Cloud\D-50.vst3" outcome="signal">
+    <rust load_ms="42.113" latency_frames="896" inner_ready_ms="350.743" first_signal_wall_ms="417.603" peak="0.291252" non_processed_callbacks="2" stopped_ms="21.126" status="signal" exit="0" seconds="0.562" />
+  </plugin>
+  <plugin name="kHs Gain" entry="Effects/Fx-Tools/kHs Gain.fst" kind="effect" format="VST3" cid="5116aba77200cc4400e35a8d00748379" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Gain.vst3" outcome="signal">
+    <rust load_ms="27.615" latency_frames="896" inner_ready_ms="248.647" first_signal_wall_ms="270.481" peak="0.250000" non_processed_callbacks="2" stopped_ms="25.587" status="signal" exit="0" seconds="0.438" />
+  </plugin>
+  <plugin name="Purity_x64" entry="Installed/Generators/VST/Purity_x64.fst" kind="instrument" format="VST2" cid="" target="C:\Program Files (x86)\Steinberg\VstPlugins\LUXONIX\Purity.dll" outcome="signal">
+    <rust load_ms="27.564" latency_frames="896" inner_ready_ms="194.528" first_signal_wall_ms="255.960" peak="0.351315" non_processed_callbacks="2" stopped_ms="21.337" status="signal" exit="0" seconds="0.375" />
+  </plugin>
+  <plugin name="SNESVerb" entry="Effects/effect/SNESVerb.fst" kind="effect" format="VST2" cid="" target="[local]/SNESVerb.dll" outcome="signal">
+    <rust load_ms="29.709" latency_frames="896" inner_ready_ms="5095.110" first_signal_wall_ms="5119.141" peak="0.250000" non_processed_callbacks="2" stopped_ms="25.635" status="signal" exit="0" seconds="5.297" />
+  </plugin>
+</wrapper_batch>

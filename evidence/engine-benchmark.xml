@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8'?>
+<engine date="2026-12-30T00:31:55.536769+03:00" os_cache="uncontrolled" rate="48000" block="128" process="fresh per run" editor="closed" kontakt="empty">
+  <plugin name="Kontakt 8">
+    <run engine_load_ms="2460.187" latency_frames="640.0" drop_return_ms="0.028" background_stop_ms="2054.757" worker_mib="333.441" index="0" />
+    <run engine_load_ms="2387.913" latency_frames="640.0" drop_return_ms="0.037" background_stop_ms="2041.911" worker_mib="333.133" index="1" />
+    <run engine_load_ms="2388.846" latency_frames="640.0" drop_return_ms="0.027" background_stop_ms="2042.21" worker_mib="333.355" index="2" />
+    <run engine_load_ms="2422.646" latency_frames="640.0" drop_return_ms="0.025" background_stop_ms="2038.873" worker_mib="333.41" index="3" />
+    <run engine_load_ms="2401.876" latency_frames="640.0" drop_return_ms="0.03" background_stop_ms="2048.831" worker_mib="333.324" index="4" />
+    <repeat_median background_stop_ms="2042.061" drop_return_ms="0.028" engine_load_ms="2395.361" latency_frames="640.0" worker_mib="333.34" />
+  </plugin>
+  <plugin name="Odin III">
+    <run engine_load_ms="189.384" latency_frames="640.0" drop_return_ms="0.038" background_stop_ms="103.159" first_signal_ms="288.519" worker_mib="195.141" index="0" />
+    <run engine_load_ms="186.102" latency_frames="640.0" drop_return_ms="0.032" background_stop_ms="112.151" first_signal_ms="285.024" worker_mib="195.137" index="1" />
+    <run engine_load_ms="186.475" latency_frames="640.0" drop_return_ms="0.03" background_stop_ms="98.037" first_signal_ms="285.224" worker_mib="195.051" index="2" />
+    <run engine_load_ms="189.2" latency_frames="640.0" drop_return_ms="0.034" background_stop_ms="100.139" first_signal_ms="288.424" worker_mib="195.117" index="3" />
+    <run engine_load_ms="187.408" latency_frames="640.0" drop_return_ms="0.031" background_stop_ms="107.94" first_signal_ms="286.491" worker_mib="195.074" index="4" />
+    <repeat_median background_stop_ms="104.04" drop_return_ms="0.032" engine_load_ms="186.941" first_signal_ms="285.857" latency_frames="640.0" worker_mib="195.096" />
+  </plugin>
+  <plugin name="kHs Gain">
+    <run engine_load_ms="305.595" latency_frames="640.0" drop_return_ms="0.031" background_stop_ms="35.838" first_signal_ms="327.125" worker_mib="42.426" index="0" />
+    <run engine_load_ms="82.505" latency_frames="640.0" drop_return_ms="0.045" background_stop_ms="20.793" first_signal_ms="101.475" worker_mib="42.543" index="1" />
+    <run engine_load_ms="83.448" latency_frames="640.0" drop_return_ms="0.04" background_stop_ms="20.919" first_signal_ms="105.069" worker_mib="42.523" index="2" />
+    <run engine_load_ms="85.595" latency_frames="640.0" drop_return_ms="0.024" background_stop_ms="21.037" first_signal_ms="107.206" worker_mib="42.512" index="3" />
+    <run engine_load_ms="85.241" latency_frames="640.0" drop_return_ms="0.046" background_stop_ms="21.265" first_signal_ms="104.392" worker_mib="42.746" index="4" />
+    <repeat_median background_stop_ms="20.978" drop_return_ms="0.042" engine_load_ms="84.344" first_signal_ms="104.731" latency_frames="640.0" worker_mib="42.533" />
+  </plugin>
+</engine>

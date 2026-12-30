@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='utf-8'?>
+<fl-lifecycle version="1" unit="microseconds">
+  <scope>Instrumented callback intervals only. File I/O affects timing. These values do not measure FL UI responsiveness or total host load time.</scope>
+  <shell unparsed="0">
+    <instance pid="20972" module="FL Wrapper Test" id="1">
+      <event phase="new_enter" unix_us="1798548919184537" />
+      <event phase="new_ready" unix_us="1798548919184674" />
+      <duration name="construction" ms="0.137" />
+      <event phase="initialize_enter" unix_us="1798548919184755" />
+      <event phase="initialize_return" unix_us="1798548919184776" />
+      <duration name="initialize" ms="0.021" />
+      <event phase="terminate_enter" unix_us="1798548966782785" />
+      <event phase="terminate_return" unix_us="1798548966782820" />
+      <duration name="terminate" ms="0.035" />
+      <event phase="drop_enter" unix_us="1798548966782826" />
+      <event phase="trace_released" unix_us="1798548966782839" />
+      <duration name="field_drop" ms="0.013" />
+      <event phase="new_enter" unix_us="1798549000490599" />
+      <event phase="new_ready" unix_us="1798549000496872" />
+      <duration name="construction" ms="6.273" />
+      <event phase="initialize_enter" unix_us="1798549000496907" />
+      <event phase="initialize_return" unix_us="1798549000496913" />
+      <duration name="initialize" ms="0.006" />
+      <event phase="terminate_enter" unix_us="1798549047529536" />
+      <event phase="terminate_return" unix_us="1798549047529565" />
+      <duration name="terminate" ms="0.029" />
+      <event phase="drop_enter" unix_us="1798549047529612" />
+      <event phase="trace_released" unix_us="1798549047529704" />
+      <duration name="field_drop" ms="0.092" />
+    </instance>
+    <instance pid="20972" module="FL Rust Wrapper" id="1">
+      <event phase="new_enter" unix_us="1798548930730198" />
+      <event phase="new_ready" unix_us="1798548930730716" />
+      <duration name="construction" ms="0.518" />
+      <event phase="initialize_enter" unix_us="1798548930730789" />
+      <event phase="initialize_return" unix_us="1798548930732506" />
+      <duration name="initialize" ms="1.717" />
+      <event phase="terminate_enter" unix_us="1798548980820067" />
+      <event phase="terminate_return" unix_us="1798548980822032" />
+      <duration name="terminate" ms="1.965" />
+      <event phase="drop_enter" unix_us="1798548980822051" />
+      <event phase="trace_released" unix_us="1798548980826666" />
+      <duration name="field_drop" ms="4.615" />
+    </instance>
+    <instance pid="36016" module="FL Wrapper Test" id="1">
+      <event phase="new_enter" unix_us="1798548954838622" />
+      <event phase="new_ready" unix_us="1798548954838858" />
+      <duration name="construction" ms="0.236" />
+      <event phase="initialize_enter" unix_us="1798548954838919" />
+      <event phase="initialize_return" unix_us="1798548954838923" />
+      <duration name="initialize" ms="0.004" />
+      <event phase="terminate_enter" unix_us="1798548980827325" />
+      <event phase="terminate_return" unix_us="1798548980840444" />
+      <duration name="terminate" ms="13.119" />
+      <event phase="drop_enter" unix_us="1798548980840824" />
+      <event phase="trace_released" unix_us="1798548980840872" />
+      <duration name="field_drop" ms="0.048" />
+    </instance>
+    <instance pid="20972" module="FL Rust Wrapper" id="2">
+      <event phase="new_enter" unix_us="1798549013441439" />
+      <event phase="new_ready" unix_us="1798549013441571" />
+      <duration name="construction" ms="0.132" />
+      <event phase="initialize_enter" unix_us="1798549013441579" />
+      <event phase="initialize_return" unix_us="1798549013457617" />
+      <duration name="initialize" ms="16.038" />
+      <event phase="terminate_enter" unix_us="1798549040298242" />
+      <event phase="terminate_return" unix_us="1798549040299228" />
+      <duration name="terminate" ms="0.986" />
+      <event phase="drop_enter" unix_us="1798549040299244" />
+      <event phase="trace_released" unix_us="1798549040299270" />
+      <duration name="field_drop" ms="0.026" />
+    </instance>
+    <instance pid="34956" module="FL Wrapper Test" id="1">
+      <event phase="new_enter" unix_us="1798549028656250" />
+      <event phase="new_ready" unix_us="1798549028656887" />
+      <duration name="construction" ms="0.637" />
+      <event phase="initialize_enter" unix_us="1798549028656937" />
+      <event phase="initialize_return" unix_us="1798549028656942" />
+      <duration name="initialize" ms="0.005" />
+      <event phase="terminate_enter" unix_us="1798549040311905" />
+      <event phase="terminate_return" unix_us="1798549040311926" />
+      <duration name="terminate" ms="0.021" />
+      <event phase="drop_enter" unix_us="1798549040311944" />
+      <event phase="trace_released" unix_us="1798549040311970" />
+      <duration name="field_drop" ms="0.026" />
+    </instance>
+  </shell>
+  <engine unparsed="0">
+    <trace pid="20972" id="1" unfinished_load="false" unfinished_stops="0">
+      <duration name="load_ready" ms="1454.375" />
+      <duration name="worker_stop" ms="58.159" />
+    </trace>
+    <trace pid="20972" id="2" unfinished_load="false" unfinished_stops="0">
+      <duration name="load_ready" ms="1877.411" />
+      <duration name="worker_stop" ms="15.781" />
+    </trace>
+  </engine>
+</fl-lifecycle>

@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<batch pid="19016" os_cache="uncontrolled" matches_reference="True">
+  <run mode="tone" index="0" gap_s="3.2556" write_s="0.1973" frames="151791" pcm_sha256="a5f4aba991dbb25a40c0989553577d6a4a4c25af5738e6e06d1f639bd64d9159" />
+  <run mode="native" index="1" gap_s="2.7723" write_s="0.7251" frames="75797" pcm_sha256="1b637bae9cf55a6e6923f4d9dce699bc341cbe1e3bed6fc76bcf04f0c468216e" to_tone_s="19.0281" cycle_s="22.5255" />
+  <run mode="tone" index="2" gap_s="19.0281" write_s="0.1826" frames="151791" pcm_sha256="a5f4aba991dbb25a40c0989553577d6a4a4c25af5738e6e06d1f639bd64d9159" />
+  <run mode="rust" index="3" gap_s="1.0458" write_s="4.6023" frames="75797" pcm_sha256="d49d0ddfdd32208c69e56982e983fdeca48ad387cb070beb0db8ffe95bec56c3" offline_wait_ms="2474" to_tone_s="1.1489" cycle_s="6.7970" stop_duration_s="2.0422" stop_after_next_start_s="0.8983" />
+  <run mode="tone" index="4" gap_s="1.1489" write_s="0.1851" frames="151791" pcm_sha256="a5f4aba991dbb25a40c0989553577d6a4a4c25af5738e6e06d1f639bd64d9159" />
+  <run mode="rust" index="5" gap_s="1.0300" write_s="4.5569" frames="75797" pcm_sha256="d49d0ddfdd32208c69e56982e983fdeca48ad387cb070beb0db8ffe95bec56c3" offline_wait_ms="2421" to_tone_s="1.1573" cycle_s="6.7442" stop_duration_s="2.0316" stop_after_next_start_s="0.8760" />
+  <run mode="tone" index="6" gap_s="1.1573" write_s="0.1864" frames="151791" pcm_sha256="a5f4aba991dbb25a40c0989553577d6a4a4c25af5738e6e06d1f639bd64d9159" />
+  <run mode="native" index="7" gap_s="2.4389" write_s="0.7722" frames="75797" pcm_sha256="1b637bae9cf55a6e6923f4d9dce699bc341cbe1e3bed6fc76bcf04f0c468216e" to_tone_s="17.9378" cycle_s="21.1489" />
+  <run mode="tone" index="8" gap_s="17.9378" write_s="0.1843" frames="151791" pcm_sha256="a5f4aba991dbb25a40c0989553577d6a4a4c25af5738e6e06d1f639bd64d9159" />
+  <run mode="native" index="9" gap_s="2.4728" write_s="0.7577" frames="75797" pcm_sha256="1b637bae9cf55a6e6923f4d9dce699bc341cbe1e3bed6fc76bcf04f0c468216e" to_tone_s="18.1614" cycle_s="21.3919" />
+  <run mode="tone" index="10" gap_s="18.1614" write_s="0.1864" frames="151791" pcm_sha256="a5f4aba991dbb25a40c0989553577d6a4a4c25af5738e6e06d1f639bd64d9159" />
+  <run mode="rust" index="11" gap_s="1.0138" write_s="4.5749" frames="75797" pcm_sha256="d49d0ddfdd32208c69e56982e983fdeca48ad387cb070beb0db8ffe95bec56c3" offline_wait_ms="2450" to_tone_s="1.1357" cycle_s="6.7244" stop_duration_s="2.0309" stop_after_next_start_s="0.9007" />
+  <run mode="tone" index="12" gap_s="1.1357" write_s="0.1827" frames="151791" pcm_sha256="a5f4aba991dbb25a40c0989553577d6a4a4c25af5738e6e06d1f639bd64d9159" />
+</batch>

@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<timings pid="19016" unit="seconds" os_cache="uncontrolled" host="FL64" plugin="Kontakt 8" start="previous control WAV last write" end="next control WAV creation" native_ready="unobserved">
+  <mode name="native">
+    <run index="1" to_export_end="3.4974" transition="19.0281" cycle="22.5255" />
+    <run index="7" to_export_end="3.2111" transition="17.9378" cycle="21.1489" />
+    <run index="9" to_export_end="3.2305" transition="18.1614" cycle="21.3919" />
+    <median scope="all" count="3" to_export_end="3.2305" transition="18.1614" cycle="21.3919" />
+    <median scope="repeat" count="2" to_export_end="3.2208" transition="18.0496" cycle="21.2704" />
+  </mode>
+  <mode name="rust">
+    <run index="3" to_export_end="5.6480" transition="1.1489" cycle="6.7969" to_offline_ready="3.6961" after_ready="1.9520" />
+    <run index="5" to_export_end="5.5869" transition="1.1573" cycle="6.7442" to_offline_ready="3.6277" after_ready="1.9592" />
+    <run index="11" to_export_end="5.5887" transition="1.1357" cycle="6.7244" to_offline_ready="3.6348" after_ready="1.9539" />
+    <median scope="all" count="3" to_export_end="5.5887" transition="1.1489" cycle="6.7442" to_offline_ready="3.6348" after_ready="1.9539" />
+    <median scope="repeat" count="2" to_export_end="5.5878" transition="1.1465" cycle="6.7343" to_offline_ready="3.6313" after_ready="1.9566" />
+  </mode>
+</timings>

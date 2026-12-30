@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<capture-analysis file="fl-pdc-separated.wav" sample_rate="44100" frames="527704" channels="2">
+  <peak left="0.08677332103252411" right="0.08677332103252411" />
+  <channel-difference maximum_absolute="0.0" />
+  <limitation>Channels are identical; direct and wrapped sources cannot be separated. Relative latency and host compensation are undetermined.</limitation>
+</capture-analysis>

@@ -1,0 +1,9 @@
+{
+  "timestamp": "2026-12-29T05:52:48.3226638+03:00",
+  "plugin": "C:\\Program Files\\Common Files\\VST3\\Odin III.vst3",
+  "mode": "wrapped",
+  "run": 1,
+  "timeout": false,
+  "exit_code": 0,
+  "note": "Separate process launches; OS cache state is uncontrolled. FL Studio is not involved."
+}

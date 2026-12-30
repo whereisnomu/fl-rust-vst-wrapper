@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf8'?>
+<render host="FL64" os_cache="uncontrolled" plugins="Odin III, kHs Gain" native_flp_sha256="d451a882da7c8b391afbf4ee938266e7288d668fc138c681fcf99c00679c3b79" rust_modules_present="False">
+  <run mode="native" index="0" seconds="5.781" first_file_s="3.844" pcm_sha256="f2614b52157be71f8dccdaa7b932bdc2a01264590d406fa30c3286dd7bc9ef6c" rate="44100" frames="75797" width="2" rms="0.014634" />
+</render>

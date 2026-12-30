@@ -1,0 +1,5 @@
+<render host="FL64" os_cache="uncontrolled">
+  <run mode="rust" index="0" seconds="15.973" first_file_s="3.339" pcm_sha256="f6cefd4eacd78c02c7e6defead07968a7bc994ed226728931ff513b6d1d83df5" rate="44100" frames="75797" width="2" rms="0.022619" fast="1" wav_write_s="10.099" post_write_approx_s="2.535" max_lsb="3753" wait_ms="9898" failed="False" />
+  <run mode="rust" index="1" seconds="8.913" first_file_s="2.563" pcm_sha256="d49d0ddfdd32208c69e56982e983fdeca48ad387cb070beb0db8ffe95bec56c3" rate="44100" frames="75797" width="2" rms="0.02407" fast="0" wav_write_s="4.660" post_write_approx_s="1.690" max_lsb="1" wait_ms="2524" failed="False" />
+  <run mode="rust" index="2" seconds="6.735" first_file_s="2.422" pcm_sha256="f6cefd4eacd78c02c7e6defead07968a7bc994ed226728931ff513b6d1d83df5" rate="44100" frames="75797" width="2" rms="0.022619" fast="1" wav_write_s="2.759" post_write_approx_s="1.554" max_lsb="3753" wait_ms="2565" failed="False" />
+</render>

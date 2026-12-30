@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<research version="1" lang="ru" date="2026-12-29" status="prototype-tested-locally">
+  <title>Управление FL Studio и анализ аудио</title>
+  <scope>Изучены официальные материалы Image-Line и Steinberg, исходники двух MCP и локальные проекты обёртки и менеджера. FL и существующие проекты не запускались и не изменялись.</scope>
+  <sources>
+    <source id="midi" url="https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/midi_scripting.htm" locator="Callbacks, Transport module, Plugins module">Официальная справка. OnIdle вызывается периодически. transport.start, stop, isPlaying управляют транспортом. plugins.getPluginName, getParamValue и setParamValue работают с существующими позициями.</source>
+    <source id="render" url="https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/fformats_save_export.htm" locator="Command line export options">Официальная справка. FL.exe /Emp3 /R project.flp и /E с wav описаны для экспорта. /F выбирает папку, /O задаёт папку результата.</source>
+    <source id="rtur" url="https://github.com/Rtur2003/FL-MCP" locator="src/fl_mcp/bridge.py; src/fl_mcp/fl/device_FLMCP.py; src/fl_mcp/render.py">MIT по метаданным и LICENSE. JSON передаётся по MIDI CC с контрольной суммой, длинные сообщения через файлы. Render запускает FL с CLI, при уже работающем FL возможна передача существующему процессу. Возможности проекта шире проверенного здесь.</source>
+    <source id="karl" url="https://github.com/karl-andres/fl-studio-mcp" locator="src/fl_studio_mcp/tools/plugins.py; fl_controller/device_FLStudioMCP.py; src/fl_studio_mcp/utils/fl_trigger.py">MIT по метаданным и LICENSE. MIDI запускает обмен JSON, Piano Roll использует горячие клавиши и окно FL. Код прямо ограничивает управление уже загруженными плагинами.</source>
+    <source id="vst" url="https://steinbergmedia.github.io/vst3_dev_portal/pages/VST%2B3%2BLicensing/VST3%2BLicense" locator="VST 3 License">SDK VST 3 начиная с 3.8 доступен под MIT с сохранением уведомлений. VST2 в эту лицензию не входит. Проверять лицензии конкретных зависимостей и плагинов отдельно.</source>
+    <source id="native" url="https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/plugins_supported.htm" locator="FL Studio Native Plugins">Нативный формат Image-Line проприетарный. Документация перечисляет дополнительные возможности интеграции с FL.</source>
+    <source id="sdk" url="https://www.image-line.com/developers" locator="Get the FL Studio SDK">Страница ссылается на SDK. Связанный форум https://forum.image-line.com/viewtopic.php?p=74234 сообщает, что SDK больше недоступен, и рекомендует VST3, AU или CLAP. Актуального доступного SDK для хостинга нативных плагинов не обнаружено.</source>
+    <source id="eula" url="https://www.image-line.com/image-line-software-eula" locator="Restrictions on use">Условия ограничивают обратную разработку, декомпиляцию и модификацию. Перед распространением или интеграцией закрытого формата нужна отдельная проверка разрешений.</source>
+  </sources>
+  <findings>
+    <item sources="midi render">CLI экспортирует существующий проект средствами FL. Это не доказательство полностью автономного режима без GUI, отдельного процесса или доступности всех команд. Экспорт на этой машине не запускался. Для будущего теста нужен новый проект и отдельная папка вывода.</item>
+    <item sources="midi rtur karl">В опубликованном MIDI API не найдено команды загрузки произвольного VST или нативного плагина. API параметров не заменяет фабрику плагинов. Штатный браузер не перехватывался.</item>
+    <item sources="native sdk eula">VST3 worker принимает VST3, использующий интерфейсы Steinberg. Нативный FL формат нельзя передать этому хосту. Даже старое описание FL SDK не подтверждает возможность создавать хосты. Реализация нативного моста без разрешённого интерфейса не предлагается.</item>
+    <item>В соседнем fl-plugin-manager-rust/src/bridge.rs используется SetWinEventHook, а bridge_rules.rs проверяет заголовки окон. Это наблюдение за окном менеджера и запуск своего каталога. Такой подход не заменяет внутренний браузер и зависит от версии интерфейса.</item>
+  </findings>
+  <architecture>
+    <item>Внешний MCP управляет только разрешёнными командами. Прототип tools/fl-control использует stdio, локальный каталог WAV и необязательный файловый мост OnIdle. Изменение транспорта выключено на стороне MCP по умолчанию.</item>
+    <item>Для VST3 существующая engine/src/host.rs обслуживает worker, а engine/src/catalog.rs находит пакеты без исполнения кода. Выбор в собственной оболочке и сохранение class ID позволяют восстановить экземпляр. Загрузка через штатный браузер FL остаётся отдельной задачей.</item>
+    <item>Для анализа внутри обёртки будущий вариант снимает ограниченный поток копий аудиоблоков после обработки worker в очередь. Фоновый поток считает метрики и отдаёт их MCP. Аудиопоток не должен ждать диска, IPC или анализа. Требуются счётчик пропусков, идентификатор экземпляра и согласие на запись. Сейчас доступен только анализ файла PCM WAV, без Edison и без захвата живого сигнала FL.</item>
+    <item>Для замены VST3 использовать явный выбор в редакторе обёртки. Мост Windows можно применять как необязательный способ открыть собственный каталог при обнаружении окна FL. Проверять процесс и версию, не менять базу FL. Нативные плагины остаются внутри FL, управление доступными параметрами возможно через MIDI API.</item>
+  </architecture>
+  <verification>
+    <item>python -B -m unittest -v test_control — 5 тестов прошли на временных данных. Проверены метрики PCM, тишина, ошибочный файл, ограничение пути, имитация транспорта, запрет действий и тайм-аут.</item>
+    <item>Проверен обмен JSON-RPC initialize, tools/list и отказ fl_transport без настройки моста. Реальный FL, MCP-клиент, CLI render и нативные плагины не проверялись.</item>
+    <item>Vanguard formalize выполнен. Prepare не смог создать план из-за отсутствия git HEAD. Коммит для обхода не создавался. Исследование и проверки выполнены локально.</item>
+  </verification>
+  <existing-implementations date="2026-12-29" verification="source-review-only">
+    <project url="https://github.com/origami-research/fl-studio-agent" license="MIT">
+      <finding>Готовые MCP, Python SDK и нативный FL Bridge. SDK управляет каналами, микшером, рендером и прослушиванием. Bridge реализован как FL-эффект, установленный в специальном проекте. В исходниках есть захват аудиоблоков через Eff_Render.</finding>
+      <limit>Документация fl.channels.add исключает VST-пресеты. Нативный Bridge не является универсальным хостом FL-плагинов. Сборка требует отдельного проприетарного SDK Image-Line; готовые библиотеки не подписаны. Установка меняет настройки и ставит компоненты, включая виртуальный MIDI. Перед установкой проверить лицензии и действия установщика.</limit>
+      <evidence url="https://github.com/origami-research/fl-studio-agent/blob/main/docs/sdk-reference.md"/>
+      <evidence url="https://github.com/origami-research/fl-studio-agent/blob/main/native/bridge/src/bridge.cpp"/>
+      <evidence url="https://github.com/origami-research/fl-studio-agent/blob/main/native/bridge/NOTICE.txt"/>
+    </project>
+    <project url="https://github.com/geezoria/FLStudioMCP" license="MIT">
+      <finding>Готовый MCP и MIDI-скрипт. В коде загрузка FX-пресета .fst использует ui.launchAudioEditor и проверяет изменение слотов. Есть анализ файлов и WASAPI process loopback для FL на Windows.</finding>
+      <limit>Загрузка требует .fst и доступной функции FL, не гарантирует произвольную загрузку по имени VST. Loopback захватывает выход процесса, не внутренний буфер микшера. Работу с конкретным аудиодрайвером и версией FL здесь не проверяли.</limit>
+      <evidence url="https://github.com/geezoria/FLStudioMCP/blob/main/fl_bridge/device_FLStudioMCP.py"/>
+      <evidence url="https://github.com/geezoria/FLStudioMCP/blob/main/src/fl_studio_mcp/win_process_loopback.py"/>
+    </project>
+    <project url="https://github.com/Rtur2003/FL-MCP" license="MIT">
+      <finding>Готовый MCP с CLI-рендером, анализом WAV и отдельным уровнем управления интерфейсом для загрузки через браузер FL. Возможности интерфейса зависят от платформы и версии.</finding>
+      <evidence url="https://github.com/Rtur2003/FL-MCP/blob/main/docs/CAPABILITIES.md"/>
+    </project>
+    <decision>Первоначальная рекомендация. Обновлённое решение и результаты запуска сервера приведены в evaluation ниже.</decision>
+  </existing-implementations>
+  <evaluation date="2026-12-29" status="offline-integration-tested">
+    <selection>
+      <primary url="https://github.com/geezoria/FLStudioMCP" package="flmcp-studio[audio]==2.0.0" license="MIT">
+        Выбран для локального MCP-клиента, анализа WAV и потенциального управления FL. Проверены опубликованный пакет и исходники. Есть загрузка FX-пресетов через интерфейс FL и захват выхода процесса через WASAPI. Для захвата внутреннего буфера микшера этот механизм не подходит.
+      </primary>
+      <candidate url="https://github.com/Noirmiles/FL-Studio-MCP-Tool" revision="6ca9fd093872336316558fa448f3d31a6b454dea" license="MIT">
+        Наиболее интересный кандидат для добавления инструментов и эффектов. plugin_adder.py временно копирует .fst в пользовательскую базу, открывает штатный picker, активирует окно FL и проверяет результат. Это меняет файлы базы и проект. При старте сервер может установить или обновить MIDI-скрипт. Захват WASAPI берёт системный выход, включая другие приложения. Сервер не запускался из-за возможной записи в файлы FL.
+      </candidate>
+      <candidate url="https://github.com/origami-research/fl-studio-agent" revision="193bf65f69c83d8f20dd20a285b7347cf4d72be3" license="MIT">
+        Готовый Python SDK, MCP и нативный Bridge с доступом к аудиоблокам. Требует специального проекта с Bridge и отдельного SDK Image-Line для сборки. Не является продуктом Image-Line. Документация исключает загрузку VST-пресетов через fl.channels.add. Установщик меняет окружение FL и MIDI. Живой Bridge не запускался.
+      </candidate>
+      <candidate url="https://github.com/Realynx/FL-Automation" revision="c0a76bc5779728084a4165b08314a8575d5e781e" license="MIT-sdk">
+        FruityLink предоставляет C# и Python SDK, включая код загрузки плагинов. Нативный мост обращается к внутренним структурам FL и зависит от версий движка 25/26. Документация живого захвата отмечает отсутствие живой проверки для предложенных маршрутов на момент её написания. Высокий риск падения FL и необходимость отдельной проверки условий Image-Line. Мост не устанавливался.
+      </candidate>
+      <candidate url="https://github.com/whatanaiceguy/kuruitsugizaki" revision="4db32dec3ff08cfabbe761cfefcb971183478669" license="MIT">
+        Windows, редактирование .flp и управление через локальный мост. Требует проверки совместимости версии FL, файлового формата и действий установщика. Не выбран для текущего проекта.
+      </candidate>
+      <candidate url="https://github.com/SomewhatPaid/Fruitcase" revision="89f4aacf3e7ea108b6175beee508a17817468ed9" license="AGPL-3.0">
+        Экспериментальная оболочка VST3/CLAP для нативных FL-плагинов. Автор сообщает о несовместимых плагинах и сбоях. Используются недокументированные интерфейсы. Лицензия и условия Image-Line требуют отдельной оценки. Код не переносился.
+      </candidate>
+      <candidate url="https://github.com/Rtur2003/FL-MCP" revision="fc76f5b6bb1c9c0f4cc1833585c585b909c1489" license="MIT">
+        MIDI, управление интерфейсом, CLI render и анализ WAV. Вариант для проверки UI при другой версии FL.
+      </candidate>
+      <candidate url="https://github.com/karl-andres/fl-studio-mcp" license="MIT">
+        MIDI и управление параметрами уже загруженных плагинов. Загрузка новых VST/AU явно не поддерживается.
+      </candidate>
+      <candidate url="https://github.com/dawhubapp/flstudio-mcp" revision="1e26e231d6a733df71635e1403d2d9a3fdc34922" license="MIT">
+        Ранний предварительный выпуск для macOS, с отдельным flpdiff для автономного режима. Windows не заявлена.
+      </candidate>
+      <candidate url="https://github.com/szichedelic/fl-studio-mcp" revision="eb1a441b0eee7289b86347050fec85a5493f0830">
+        Node.js, виртуальный MIDI, инструменты параметров и чтения сохранённых проектов. Требует дополнительных компонентов для части функций. Живой FL не проверялся.
+      </candidate>
+    </selection>
+    <official url="https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/gopher/gopher_control.htm">
+      Gopher относится к Image-Line. FL Studio Agent от origami-research является сторонним проектом. Публичный универсальный MCP Image-Line не обнаружен.
+    </official>
+    <official url="https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/flstudio_vst_plugin.htm">
+      FL Studio как плагин представляет целый экземпляр FL. Этот интерфейс не предоставляет универсальный хостинг отдельных нативных FL-плагинов.
+    </official>
+    <sdk url="https://github.com/modelcontextprotocol/rust-sdk" version="rmcp 3.17.1">
+      В tools/fl-agent-client создан отдельный клиент MCP на официальном Rust SDK. Сервер FLStudioMCP запускается дочерним процессом. Действия транспорта и живой захват требуют отдельных явных флагов. Захват запрашивает wasapi_process с strict_fl_only=true и без аудиовложений. Клиент не вызывается из аудиопотока.
+    </sdk>
+    <verification>
+      <item>cargo fmt, cargo test --locked и cargo build --locked прошли. Два модульных теста проверяют разбор действий и отказ для относительного WAV-пути.</item>
+      <item>Через собранный Rust-клиент запущен flmcp-studio 2.0.0 из кеша uv. При FLMCP_TOOLSETS=compact,audio,transport получены 56 инструментов. По умолчанию сервер выдаёт 15 компактных инструментов.</item>
+      <item>На временном синтетическом WAV 4 секунды, 22050 Гц audio_analyze вернул ok=true, длительность и RMS. Показатели тонального и темпового анализа синусоиды не являются проверкой музыкальной точности. Временный файл удалён.</item>
+      <item>Живой FL, MIDI, загрузка плагинов, WASAPI и CLI render не проверялись. Настройки FL и существующие проекты не менялись. Установщики не запускались.</item>
+    </verification>
+    <decision>
+      Использовать готовый MCP FLStudioMCP через SDK для клиентской интеграции. Для загрузки произвольного плагина отдельно оценивать FLTune Support на копии проекта после разрешения на изменения базы и MIDI-настроек. Для VST3 сохранить существующий worker. Для нативных FL-плагинов не заявлять поддержку универсального хоста. Клиент пока отдельная утилита, к основному аудиодвижку не подключён.
+    </decision>
+  </evaluation>
+</research>

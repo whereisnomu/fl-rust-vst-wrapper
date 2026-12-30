@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = ["wrapper", "fixture", "shell", "engine", "probe"]
+exclude = ["vendor/vst-audio", "vendor/vst-audio-worker-sys"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+vst3 = "=0.3.0"
+vst-audio = { git = "https://github.com/115dkk/vst-audio", rev = "126cee594d2ace9378408e67b0813e32a42237b3" }
+vst-audio-worker-runtime = { git = "https://github.com/115dkk/vst-audio", rev = "126cee594d2ace9378408e67b0813e32a42237b3" }
+rtrb = "0.4"
+vst-audio-ring = { git = "https://github.com/115dkk/vst-audio", rev = "126cee594d2ace9378408e67b0813e32a42237b3" }
+
+[patch."https://github.com/115dkk/vst-audio"]
+vst-audio-worker-sys = { path = "vendor/vst-audio-worker-sys" }
+
+vst-audio = { path = "vendor/vst-audio" }

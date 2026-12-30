@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<integration date="2026-12-29" status="installed-and-live-tested" language="ru">
+  <decision>
+    <item>Использовать два готовых сторонних MCP через конфигурацию Codex и отдельный клиент на Rust SDK MCP. Собственный MCP-сервер не создавался.</item>
+    <item>FLStudioMCP обслуживает транспорт и анализ. FLTune дополняет его загрузкой инструментов через интерфейс FL.</item>
+    <item>Основной VST3 worker остаётся отдельным от управляющих процессов. Прямого подключения к его аудиобуферам нет.</item>
+  </decision>
+  <installation>
+    <server name="FLStudioMCP" package="flmcp-studio[audio]" version="2.0.0" url="https://github.com/geezoria/FLStudioMCP" environment="target/fl-agent-runtime/venv" />
+    <server name="FL Studio MCP Tool" package="fl-studio-mcp-tool" version="0.2.0" url="https://github.com/Noirmiles/FL-Studio-MCP-Tool" environment="target/fl-agent-runtime/fltune-venv" />
+    <config path=".codex/config.toml">Локальные абсолютные пути. Конфигурация применяется в доверенном проекте после перезапуска MCP.</config>
+    <client path="tools/fl-agent-client" sdk="rmcp 3.17.1">Клиент запускает серверы отдельными процессами и работает вне аудиоколбэка.</client>
+    <midi>Добавлены новые папки fLMCP Bridge и FLTune Support в пользовательскую базу Hardware, а также новый скрипт ComposeWithLLM.pyscript. Созданы назначения портов fLMCP и FLTune-Midi в FL Studio 26. Для связи должен работать loopMIDI.</midi>
+    <test-profile path="target/fl-agent-runtime/live-check/test-profile">Исходный путь Shared data восстановлен после закрытия тестового FL. Существующие музыкальные проекты не изменялись. Тестовый проект сохранён как test-tone-project.flp.</test-profile>
+  </installation>
+  <verification>
+    <item>Сборка Rust и два модульных теста прошли. Через SDK получены списки инструментов обоих серверов.</item>
+    <item>FLStudioMCP вернул состояние транспорта, запуск и остановка воспроизведения подтверждены повторным запросом.</item>
+    <item>FLTune подтвердил связь с MIDI API версии 45, нашёл 3x Osc, добавил его в новый тестовый проект и записал одну тестовую ноту.</item>
+    <item>Захват WASAPI только процесса FL прошёл на этой машине. isolated_to_fl=true, fallback_used=false. Две секунды, 48 кГц, стерео, пик −19,26 dBFS, RMS −26,49 dBFS.</item>
+    <item>Анализ синтетического WAV вернул ok=true, длительность и RMS. Точность определения тональности и темпа этим тестом не проверена.</item>
+    <item>Официальный CLI-экспорт FL с /R /Ewav /O успешно создал test-tone-project.wav в target/fl-agent-runtime/render-output. Rust-клиент передал результат в audio_analyze, получены ok=true и длительность 3,44 секунды. Исходный путь данных восстановлен после экспорта.</item>
+    <item>Независимая проверка WAV подтвердила 151791 кадр, 44,1 кГц, стерео PCM16, пик 0,1003 и RMS 0,07076. Клиент также читает MCP анализатора обёртки по PID. Сквозной тест собственного VST3 получил 47616 кадров и peak_l 0,07874.</item>
+    <item>В работающем FL 26 Rust-клиент прочитал метрики обёртки через MCP анализатора. Во время воспроизведения получены 1192448 кадров, peak_l 0,039370079 и ноль потерянных блоков. Последняя запись находится в <link href="../../evidence/fl-live-mcp-analysis.xml">XML</link>. После восстановления сверены 8145 файлов без отличий.</item>
+  </verification>
+  <limits>
+    <item>FLTune использует интерфейс FL и временную запись пресетов в пользовательскую базу. Добавление меняет открытый проект. Сервер может обновлять свой MIDI-скрипт при запуске.</item>
+    <item>Захват зависит от аудиодрайвера и доступности WASAPI. Эксклюзивный ASIO не проверялся.</item>
+    <item>VST3 и закрытый нативный формат FL используют разные интерфейсы. Универсальный хост нативных FL-плагинов не реализован. Перехват штатного браузера не выполнялся.</item>
+    <item>CLI-экспорт проверен на одном тестовом проекте. Полностью автономный режим без GUI и параллельный запуск с уже открытым FL не подтверждены.</item>
+    <item>FL Studio Agent от origami-research является сторонним проектом. Его нативный мост требует отдельного SDK Image-Line. Он не устанавливался.</item>
+    <item>Команды транспорта и захвата требуют явных флагов в Rust-клиенте. Настройки MCP в Codex могут предоставлять более широкие возможности, включая изменение проекта.</item>
+    <item>Коммиты и публикация не выполнялись.</item>
+  </limits>
+  <sources>
+    <source url="https://github.com/Rtur2003/FL-MCP" />
+    <source url="https://github.com/karl-andres/fl-studio-mcp" />
+    <source url="https://github.com/geezoria/FLStudioMCP" />
+    <source url="https://github.com/Noirmiles/FL-Studio-MCP-Tool" />
+    <source url="https://github.com/origami-research/fl-studio-agent" />
+    <source url="https://github.com/modelcontextprotocol/rust-sdk" />
+    <source url="https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/midi_scripting.htm" />
+    <source url="https://www.image-line.com/fl-studio-learning-content/fl-studio-online-manual/html/fformats_save_export.htm" />
+    <source url="https://www.image-line.com/image-line-software-eula" />
+    <source url="https://steinbergmedia.github.io/vst3_dev_portal/pages/VST+3+Licensing/VST3+License" />
+  </sources>
+</integration>

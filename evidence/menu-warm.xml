@@ -1,0 +1,20 @@
+<fl_batch source_sha256="37bcc9b9e23cfd2a7fa9da61518a238c35d35df77b904e97750af4029a2a32a1" plugins="Odin III + kHs Gain" os_cache="uncontrolled" metric="earlier and later load_ready relative to each supervisor start, not GUI">
+  <group mode="base" hits="0" project_hits="0" fast="False" first_ms="95.453" second_ms="201.654" write_s="4.4565" rms="0.028569">
+    <project index="0" first_ms="97.132" second_ms="213.918" first_pid="18928" primed="False" rms="0.0282060" frames="75797" pcm_sha256="f1ad511107b0bce70e8a2e7cd048d15c268aaca48530bd284ea4dab07f307215" write_s="4.4724" />
+    <project index="1" first_ms="94.874" second_ms="198.514" first_pid="37612" primed="False" rms="0.0297593" frames="75797" pcm_sha256="655c9ad262872bbf17c260435c43a6fcf39a4b7dbee71b85d0a1f03ccf982a15" write_s="4.4916" />
+    <project index="2" first_ms="95.453" second_ms="208.365" first_pid="34504" primed="False" rms="0.0281707" frames="75797" pcm_sha256="993699d57f2662a431e29e2b4df85c1f466985773387edc6c187bf7381ebf836" write_s="4.4565" />
+    <project index="3" first_ms="97.005" second_ms="201.654" first_pid="16892" primed="False" rms="0.0285690" frames="75797" pcm_sha256="a9b5b579272224ee372141c25430690c75b622832aae6aa43c5e0fae5ba7c031" write_s="4.4465" />
+  </group>
+  <group mode="series" hits="7" project_hits="3" fast="False" first_ms="11.537" second_ms="195.249" write_s="4.4568" rms="0.0281779">
+    <project index="0" first_ms="98.434" second_ms="210.432" first_pid="28876" primed="False" rms="0.0291246" frames="75797" pcm_sha256="ab4204878ea11460c016ae65bc9fb2d844151b5b0e4dd9f7922f3f00fe87d41d" write_s="4.4358" />
+    <project index="1" first_ms="11.43" second_ms="197.826" first_pid="17036" primed="True" rms="0.0284181" frames="75797" pcm_sha256="8dfa238350ec53515f8268423ed9ae78e14d9feef824f027301a93ec7733cae4" write_s="4.4568" />
+    <project index="2" first_ms="11.544" second_ms="194.829" first_pid="17448" primed="True" rms="0.0280304" frames="75797" pcm_sha256="d77c9a387d2cee4488faa008d67ecc68499a9ec227c2a0a551888f834bdc4713" write_s="4.4842" />
+    <project index="3" first_ms="11.537" second_ms="195.249" first_pid="33716" primed="True" rms="0.0281779" frames="75797" pcm_sha256="368940e55d99c59cd4865276e9e65f7aac6509ec602057b47f8a42b1c87afb7b" write_s="4.4329" />
+  </group>
+  <group mode="fast" hits="7" project_hits="3" fast="True" first_ms="11.36" second_ms="202.179" write_s="0.4305" rms="0.0287276">
+    <project index="0" first_ms="101.072" second_ms="210.635" first_pid="34592" primed="False" rms="0.0286869" frames="75797" pcm_sha256="6b55a58a3340a90c0725c7ca719e0c3bc2c9f7ccbb28e7d8b1db2860ffdeea71" write_s="0.4465" />
+    <project index="1" first_ms="11.517" second_ms="196.307" first_pid="23376" primed="True" rms="0.0290113" frames="75797" pcm_sha256="b4d033728cfc41404cd17468179788e719b3e51bb9af2481b4b5c714b8344263" write_s="0.4305" />
+    <project index="2" first_ms="11.36" second_ms="202.179" first_pid="32532" primed="True" rms="0.0273803" frames="75797" pcm_sha256="434d6f7fc62bccf87ffc6e87c71e3da458ca168cda70c8d5d748b6493e4ca3a4" write_s="0.4312" />
+    <project index="3" first_ms="11.305" second_ms="205.109" first_pid="29348" primed="True" rms="0.0287276" frames="75797" pcm_sha256="233b92194039f77896e21c130bbb0eb99fac0cab4235fa009a924933d103588c" write_s="0.4212" />
+  </group>
+</fl_batch>

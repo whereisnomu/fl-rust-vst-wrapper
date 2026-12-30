@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf8'?>
+<render host="FL64" os_cache="uncontrolled" plugins="Odin III, kHs Gain" native_flp_sha256="e3a59b1de1ff1b9d3e279521008981eb0a202ac9102ad2da54adc95b6c3a5d9a" rust_modules_present="True">
+  <run mode="rust" index="0" seconds="9.682" first_file_s="3.336" pcm_sha256="d78c843bf5f90ae525ac43ba1b6aed3d3f9a4036dc02ae09224377ce8f09c440" rate="44100" frames="75797" width="2" rms="0.028899" />
+  <run mode="native" index="1" seconds="5.055" first_file_s="3.038" pcm_sha256="3b861ff95df2da06df0a3a4ee738a8011b2e9ebec0b646bb74145ec8b32bef78" rate="44100" frames="75797" width="2" rms="0.028792" />
+</render>

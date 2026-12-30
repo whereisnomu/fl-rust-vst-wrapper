@@ -1,0 +1,9 @@
+[package]
+name = "fl-shell"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+[dependencies]
+vst3.workspace = true
+vst-audio.workspace = true
+

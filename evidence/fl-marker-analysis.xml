@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<marker-analysis version="1" edge_threshold="0.0001" amplitude_tolerance="1e-05">
+  <capture role="direct" file="pdc-direct.wav" sample_rate="44100" frames="322560" edges="10">
+    <channel-difference maximum_absolute="0.0" />
+    <edge sample="128" delta="0.06135800853" />
+    <edge sample="9578" delta="-0.06135800853" />
+    <edge sample="75728" delta="0.06135800853" />
+    <edge sample="85178" delta="-0.06135800853" />
+    <edge sample="151328" delta="0.06135800853" />
+    <edge sample="160778" delta="-0.06135800853" />
+    <edge sample="226928" delta="0.06135800853" />
+    <edge sample="236378" delta="-0.06135800853" />
+    <edge sample="302528" delta="0.06135800853" />
+    <edge sample="311978" delta="-0.06135800853" />
+  </capture>
+  <capture role="wrapped" file="pdc-wrapped.wav" sample_rate="44100" frames="288768" edges="8">
+    <channel-difference maximum_absolute="0.0" />
+    <edge sample="128" delta="-0.03067900427" />
+    <edge sample="9578" delta="0.03067900427" />
+    <edge sample="75728" delta="-0.03067900427" />
+    <edge sample="85178" delta="0.03067900427" />
+    <edge sample="151328" delta="-0.03067900427" />
+    <edge sample="160778" delta="0.03067900427" />
+    <edge sample="226928" delta="-0.03067900427" />
+    <edge sample="236378" delta="0.03067900427" />
+  </capture>
+  <capture role="mixed" file="pdc-markers.wav" sample_rate="44100" frames="484864" edges="14">
+    <channel-difference maximum_absolute="0.0" />
+    <edge sample="128" delta="0.03067900427" />
+    <edge sample="9578" delta="-0.03067900427" />
+    <edge sample="75728" delta="0.03067900427" />
+    <edge sample="85178" delta="-0.03067900427" />
+    <edge sample="151328" delta="0.03067900427" />
+    <edge sample="160778" delta="-0.03067900427" />
+    <edge sample="226928" delta="0.03067900427" />
+    <edge sample="236378" delta="-0.03067900427" />
+    <edge sample="302528" delta="0.03067900427" />
+    <edge sample="311978" delta="-0.03067900427" />
+    <edge sample="378128" delta="0.03067900427" />
+    <edge sample="387578" delta="-0.03067900427" />
+    <edge sample="453728" delta="0.03067900427" />
+    <edge sample="463178" delta="-0.03067900427" />
+  </capture>
+  <amplitude-comparison direct_positive="0.06135800853" wrapped_negative="-0.03067900427" mixed_positive="0.03067900427" sum_matches="true" />
+  <limitation>Separate recordings have independent time origins. Amplitude agreement is consistent with mixing the markers. This zero-injected-latency experiment does not establish host compensation for nonzero reported latency.</limitation>
+</marker-analysis>

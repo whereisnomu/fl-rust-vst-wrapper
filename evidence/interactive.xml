@@ -1,0 +1,6 @@
+<interactive host="FL64" pid="18988" plugins="Odin III, kHs Gain" os_cache="uncontrolled" unit="ms" metric="Open to accessibility response including automation overhead">
+  <native run="1" open="2639" back="1028" action="click" />
+  <rust run="1" open="unavailable" back="908" action="Enter" open_epoch_ms="1798581727405" back_epoch_ms="1798581745698" load_ready="536.695,579.994" editor_opened="879.475" worker_stopped="223.565,318.533" />
+  <native run="2" open="2570" back="1022" action="Enter" />
+  <rust run="2" open="5185" back="914" action="Enter" open_epoch_ms="1798581765763" back_epoch_ms="1798581788110" load_ready="516.471,559.389" editor_opened="857.049" worker_stopped="219.161,329.421" />
+</interactive>

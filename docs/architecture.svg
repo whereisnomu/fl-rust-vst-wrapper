@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="330" viewBox="0 0 760 330" role="img" aria-labelledby="title desc">
+  <title id="title">FL Rust VST Wrapper architecture</title>
+  <desc id="desc">FL Studio hosts the Rust VST3 shell. The engine exchanges audio, MIDI, parameters and state with a separate x64 or x86 worker, which hosts the original plugin.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#9bb0c7"/>
+    </marker>
+  </defs>
+  <rect width="760" height="330" rx="14" fill="#162233"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="26" y="34" fill="#fff" font-size="21" font-weight="600">Архитектура моста</text>
+    <text x="26" y="57" fill="#a9bbcf" font-size="13">Windows · отдельный процесс для стороннего плагина</text>
+    <rect x="22" y="85" width="145" height="190" rx="10" fill="#25364b" stroke="#546980"/>
+    <text x="94" y="160" fill="#fff" font-size="18" text-anchor="middle" font-weight="600">FL Studio</text>
+    <text x="94" y="183" fill="#b9c9da" font-size="13" text-anchor="middle">DAW</text>
+    <rect x="194" y="85" width="184" height="190" rx="10" fill="#1c493f" stroke="#35c6a0"/>
+    <text x="286" y="145" fill="#fff" font-size="17" text-anchor="middle" font-weight="600">Rust Wrapper</text>
+    <text x="286" y="169" fill="#b8f1df" font-size="13" text-anchor="middle">VST3 shell</text>
+    <text x="286" y="194" fill="#b8f1df" font-size="13" text-anchor="middle">Engine · cache</text>
+    <rect x="408" y="85" width="156" height="190" rx="10" fill="#25364b" stroke="#546980"/>
+    <text x="486" y="145" fill="#fff" font-size="17" text-anchor="middle" font-weight="600">Worker</text>
+    <text x="486" y="169" fill="#b9c9da" font-size="13" text-anchor="middle">x64 / x86</text>
+    <text x="486" y="194" fill="#b9c9da" font-size="13" text-anchor="middle">VST host</text>
+    <rect x="594" y="85" width="144" height="190" rx="10" fill="#25364b" stroke="#546980"/>
+    <text x="666" y="160" fill="#fff" font-size="17" text-anchor="middle" font-weight="600">VST2 / VST3</text>
+    <text x="666" y="183" fill="#b9c9da" font-size="13" text-anchor="middle">Original plugin</text>
+    <g stroke="#9bb0c7" stroke-width="2" marker-start="url(#arrow)" marker-end="url(#arrow)">
+      <path d="M170 180 H191"/>
+      <path d="M381 180 H405"/>
+      <path d="M567 180 H591"/>
+    </g>
+    <text x="395" y="301" fill="#a9bbcf" font-size="13" text-anchor="middle">Аудио · MIDI · параметры · состояние</text>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<local-vst-validation date="2026-12-29" host="FL Studio 2026" scope="isolated-test-profile">
+  <test plugin="Odin III">
+    <result>Через обёртку получен звук при воспроизведении тестовых нот. Анализатор показал пик −10,9/−10,6 дБFS, ноль потерянных и некорректных блоков.</result>
+    <timing load-ms="417.677" previous-worker-stop-ms="10.869"/>
+  </test>
+  <native-baseline plugin="Kontakt 8" preset="Piano Uno - Bright">
+    <result>Штатный VST3 загружен через список FL. Пресет выбран в Kontakt, отдельный тестовый проект сохранён и повторно открыт. После обновления интерфейса пресет отображался в редакторе.</result>
+    <project>target/fl-agent-runtime/live-check/test-profile/pdc-live-test/fl-kontakt-native-baseline.flp</project>
+    <limitation>При открытии снимок интерфейса некоторое время показывал Loading plugin. Момент готовности не зафиксирован надёжно. Полное время загрузки и выгрузки со штатным FL не измерено. В проекте остались другие тестовые экземпляры обёртки.</limitation>
+  </native-baseline>
+  <test plugin="Kontakt 8">
+    <result>До исправления плагин загрузился без инструмента. Открытие редактора завершилось ошибкой getSize E_UNEXPECTED.</result>
+    <timing initial-load-ms="10310.696"/>
+    <fix>В локальной копии vst-audio-worker-sys для Windows добавлено получение размера после подключения редактора при E_UNEXPECTED.</fix>
+    <result>После исправления редактор открылся. Загружен Piano Uno - Bright. При воспроизведении анализатор показал пик −17,5/−18,3 дБFS, ноль потерянных и некорректных блоков.</result>
+    <timing patched-load-ms="8981.271"/>
+    <result>Новый проект сохранён и повторно открыт в том же процессе FL. В редакторе отображался Piano Uno - Bright. Повторное воспроизведение дало пик −17,5/−18,3 дБFS, ноль потерянных и некорректных блоков.</result>
+    <limitation>Окно редактора было заметно больше отображаемого содержимого. Масштабирование требует дальнейшей проверки. Время первой и повторной загрузки не сравнивалось со штатным FL, кеш ОС не контролировался.</limitation>
+  </test>
+  <safety>После закрытия тестового FL восстановлен Shared data. Сверка 8145 файлов показала 0 изменений, пропусков и добавлений.</safety>
+  <evidence path="fl-local-vst-live-events.txt"/>
+  <evidence path="fl-editor-patch-events.txt"/>
+  <evidence path="fl-editor-patch-backup-post.txt"/>
+</local-vst-validation>

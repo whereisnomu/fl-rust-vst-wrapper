@@ -1,0 +1,16 @@
+[package]
+name = "fl-fixture"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+[lib]
+crate-type = ["cdylib"]
+[features]
+effect = []
+delayed = []
+live-capture = ["effect"]
+[dependencies]
+fl-shell = { path = "../shell" }
+vst-audio.workspace = true
+rtrb.workspace = true
+

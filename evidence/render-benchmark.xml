@@ -1,0 +1,8 @@
+<render host="FL64" os_cache="uncontrolled" comparable="False">
+  <run mode="native" index="0" seconds="28.571" first_file_s="4.751" pcm_sha256="1b637bae9cf55a6e6923f4d9dce699bc341cbe1e3bed6fc76bcf04f0c468216e" rate="44100" frames="75797" width="2" rms="0.02407" />
+  <run mode="rust" index="1" seconds="5.573" first_file_s="3.605" pcm_sha256="080d81b599e2d81c262fa67bae932cfb6454fe57f5bfa26a875d7c27d976a0ca" rate="44100" frames="75797" width="2" rms="0.02167" processed="0" ready="False" matches_native="False" />
+  <run mode="rust" index="2" seconds="4.784" first_file_s="2.752" pcm_sha256="080d81b599e2d81c262fa67bae932cfb6454fe57f5bfa26a875d7c27d976a0ca" rate="44100" frames="75797" width="2" rms="0.02167" processed="0" ready="False" matches_native="False" />
+  <run mode="native" index="3" seconds="27.881" first_file_s="4.571" pcm_sha256="1b637bae9cf55a6e6923f4d9dce699bc341cbe1e3bed6fc76bcf04f0c468216e" rate="44100" frames="75797" width="2" rms="0.02407" />
+  <run mode="native" index="4" seconds="24.827" first_file_s="5.449" pcm_sha256="1b637bae9cf55a6e6923f4d9dce699bc341cbe1e3bed6fc76bcf04f0c468216e" rate="44100" frames="75797" width="2" rms="0.02407" />
+  <run mode="rust" index="5" seconds="5.534" first_file_s="3.521" pcm_sha256="080d81b599e2d81c262fa67bae932cfb6454fe57f5bfa26a875d7c27d976a0ca" rate="44100" frames="75797" width="2" rms="0.02167" processed="0" ready="False" matches_native="False" />
+</render>

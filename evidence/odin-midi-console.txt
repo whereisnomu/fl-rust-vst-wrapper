@@ -1,0 +1,86 @@
+odin-midi run=1 mode=direct timeout=False exit=0
+load_ms=906.502 worker_pid=25308 status=Running
+latency_frames=256 latency_ms=5.333 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 0, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=31.250 times_ok=true working_set_bytes=6725632 peak_working_set_bytes=6750208 memory_ok=true
+metrics=worker_loaded cpu_ms=281.250 times_ok=true working_set_bytes=180781056 peak_working_set_bytes=183439360 memory_ok=true
+first_signal_frame=Some(256) first_signal_wall_ms=912.079 peak=0.281410 non_processed_callbacks=2
+metrics=host_before_stop cpu_ms=31.250 times_ok=true working_set_bytes=6766592 peak_working_set_bytes=6766592 memory_ok=true
+metrics=worker_before_stop cpu_ms=281.250 times_ok=true working_set_bytes=183234560 peak_working_set_bytes=183439360 memory_ok=true
+drop_return_ms=0.032 stopped_ms=99.460 final_status=Stopped
+metrics=host_stopped cpu_ms=31.250 times_ok=true working_set_bytes=6692864 peak_working_set_bytes=6811648 memory_ok=true
+metrics=worker_stopped cpu_ms=281.250 times_ok=true working_set_bytes=28672 peak_working_set_bytes=183439360 memory_ok=true
+odin-midi run=1 mode=wrapped timeout=False exit=0
+load_ms=27.936 worker_pid=29844 status=Running
+latency_frames=896 latency_ms=18.667 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 0, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=15.625 times_ok=true working_set_bytes=6729728 peak_working_set_bytes=6754304 memory_ok=true
+metrics=worker_loaded cpu_ms=0.000 times_ok=true working_set_bytes=11374592 peak_working_set_bytes=11374592 memory_ok=true
+first_signal_frame=Some(15232) first_signal_wall_ms=345.634 peak=0.464044 non_processed_callbacks=2
+metrics=host_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=6774784 peak_working_set_bytes=6774784 memory_ok=true
+metrics=worker_before_stop cpu_ms=15.625 times_ok=true working_set_bytes=12341248 peak_working_set_bytes=12341248 memory_ok=true
+drop_return_ms=0.030 stopped_ms=36.629 final_status=Stopped
+metrics=host_stopped cpu_ms=15.625 times_ok=true working_set_bytes=6701056 peak_working_set_bytes=6819840 memory_ok=true
+metrics=worker_stopped cpu_ms=15.625 times_ok=true working_set_bytes=32768 peak_working_set_bytes=12361728 memory_ok=true
+elapsed_ms=0.000 control_started
+elapsed_ms=5.988 load_started
+elapsed_ms=257.380 load_ready pid=36056
+odin-midi run=1 mode=engine timeout=False exit=0
+engine_load_ms=248.499 worker_pid=35492 latency_frames=640
+metrics=engine_host_loaded cpu_ms=31.250 times_ok=true working_set_bytes=6955008 peak_working_set_bytes=6975488 memory_ok=true
+metrics=inner_loaded cpu_ms=203.125 times_ok=true working_set_bytes=182632448 peak_working_set_bytes=182632448 memory_ok=true
+first_signal_wall_ms=Some(347.6257) peak=0.789076 status=Running
+metrics=inner_before_stop cpu_ms=250.000 times_ok=true working_set_bytes=206520320 peak_working_set_bytes=206520320 memory_ok=true
+drop_return_ms=0.030 background_stop_ms=106.185 stopped=true
+metrics=inner_stopped cpu_ms=296.875 times_ok=true working_set_bytes=32768 peak_working_set_bytes=206528512 memory_ok=true
+metrics=engine_host_stopped cpu_ms=31.250 times_ok=true working_set_bytes=6787072 peak_working_set_bytes=7057408 memory_ok=true
+elapsed_ms=0.000 control_started
+elapsed_ms=0.285 load_started
+elapsed_ms=244.573 load_ready pid=35492
+elapsed_ms=501.008 audio_blocks processed=87 fallback=5 invalid=0
+elapsed_ms=1004.609 audio_blocks processed=276 fallback=5 invalid=0
+elapsed_ms=1249.061 stop_requested pid=35492
+elapsed_ms=1351.566 worker_stopped pid=35492
+elapsed_ms=1351.645 audio_blocks processed=367 fallback=5 invalid=0
+elapsed_ms=1351.704 control_stopped
+odin-midi run=2 mode=direct timeout=False exit=0
+load_ms=240.686 worker_pid=32184 status=Running
+latency_frames=256 latency_ms=5.333 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 0, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=0.000 times_ok=true working_set_bytes=6717440 peak_working_set_bytes=6754304 memory_ok=true
+metrics=worker_loaded cpu_ms=218.750 times_ok=true working_set_bytes=180695040 peak_working_set_bytes=183255040 memory_ok=true
+first_signal_frame=Some(256) first_signal_wall_ms=246.215 peak=0.277918 non_processed_callbacks=2
+metrics=host_before_stop cpu_ms=0.000 times_ok=true working_set_bytes=6770688 peak_working_set_bytes=6770688 memory_ok=true
+metrics=worker_before_stop cpu_ms=218.750 times_ok=true working_set_bytes=183275520 peak_working_set_bytes=183275520 memory_ok=true
+drop_return_ms=0.043 stopped_ms=108.278 final_status=Stopped
+metrics=host_stopped cpu_ms=0.000 times_ok=true working_set_bytes=6701056 peak_working_set_bytes=6811648 memory_ok=true
+metrics=worker_stopped cpu_ms=265.625 times_ok=true working_set_bytes=32768 peak_working_set_bytes=183283712 memory_ok=true
+odin-midi run=2 mode=wrapped timeout=False exit=0
+load_ms=28.810 worker_pid=21360 status=Running
+latency_frames=896 latency_ms=18.667 geometry=Geometry { sample_format: F32, lanes: 1, slots: 2, input_channels: 0, output_channels: 2, max_frames: 128, sample_rate: 48000, latency_bound_frames: 96000 }
+metrics=host_loaded cpu_ms=31.250 times_ok=true working_set_bytes=6725632 peak_working_set_bytes=6750208 memory_ok=true
+metrics=worker_loaded cpu_ms=0.000 times_ok=true working_set_bytes=11296768 peak_working_set_bytes=11296768 memory_ok=true
+first_signal_frame=Some(13184) first_signal_wall_ms=304.074 peak=0.490502 non_processed_callbacks=2
+metrics=host_before_stop cpu_ms=31.250 times_ok=true working_set_bytes=6766592 peak_working_set_bytes=6766592 memory_ok=true
+metrics=worker_before_stop cpu_ms=0.000 times_ok=true working_set_bytes=12263424 peak_working_set_bytes=12263424 memory_ok=true
+drop_return_ms=0.031 stopped_ms=43.391 final_status=Stopped
+metrics=host_stopped cpu_ms=31.250 times_ok=true working_set_bytes=6696960 peak_working_set_bytes=6811648 memory_ok=true
+metrics=worker_stopped cpu_ms=0.000 times_ok=true working_set_bytes=32768 peak_working_set_bytes=12279808 memory_ok=true
+elapsed_ms=0.000 control_started
+elapsed_ms=5.847 load_started
+elapsed_ms=237.275 load_ready pid=37432
+odin-midi run=2 mode=engine timeout=False exit=0
+engine_load_ms=187.613 worker_pid=36868 latency_frames=640
+metrics=engine_host_loaded cpu_ms=15.625 times_ok=true working_set_bytes=6955008 peak_working_set_bytes=6975488 memory_ok=true
+metrics=inner_loaded cpu_ms=171.875 times_ok=true working_set_bytes=180686848 peak_working_set_bytes=183193600 memory_ok=true
+first_signal_wall_ms=Some(286.8574) peak=0.871099 status=Running
+metrics=inner_before_stop cpu_ms=328.125 times_ok=true working_set_bytes=204722176 peak_working_set_bytes=204722176 memory_ok=true
+drop_return_ms=0.029 background_stop_ms=109.850 stopped=true
+metrics=inner_stopped cpu_ms=359.375 times_ok=true working_set_bytes=32768 peak_working_set_bytes=204730368 memory_ok=true
+metrics=engine_host_stopped cpu_ms=15.625 times_ok=true working_set_bytes=6782976 peak_working_set_bytes=7057408 memory_ok=true
+elapsed_ms=0.000 control_started
+elapsed_ms=0.297 load_started
+elapsed_ms=183.669 load_ready pid=36868
+elapsed_ms=503.206 audio_blocks processed=111 fallback=5 invalid=0
+elapsed_ms=1005.875 audio_blocks processed=299 fallback=5 invalid=0
+elapsed_ms=1190.132 stop_requested pid=36868
+elapsed_ms=1295.910 worker_stopped pid=36868
+elapsed_ms=1295.986 audio_blocks processed=367 fallback=5 invalid=0
+elapsed_ms=1296.046 control_stopped

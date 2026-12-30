@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<marker-onsets sample_rate="44100" max_gap="4096" direct_amplitude="0.06135800853" wrapped_amplitude="-0.03067900427" observation="coincident">
+  <capture role="direct" file="pdc-direct.wav" />
+  <capture role="wrapped" file="pdc-wrapped.wav" />
+  <capture role="mixed" file="pdc-markers.wav" />
+  <onset kind="coincident" direct_sample="128" />
+  <onset kind="coincident" direct_sample="75728" />
+  <onset kind="coincident" direct_sample="151328" />
+  <onset kind="coincident" direct_sample="226928" />
+  <onset kind="coincident" direct_sample="302528" />
+  <onset kind="coincident" direct_sample="378128" />
+  <onset kind="coincident" direct_sample="453728" />
+  <limitation>Onset alignment alone does not prove PDC. Confirm nonzero reported latency, identical MIDI timing and routing, and compare with PDC disabled.</limitation>
+</marker-onsets>

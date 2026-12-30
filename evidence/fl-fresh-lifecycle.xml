@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='utf-8'?>
+<fl-lifecycle version="1" unit="microseconds">
+  <scope>First project load in fresh FL process 20056, then reopening the same test project in the same process. Direct fixture runs in FL; wrapped fixture runs in worker 32488 then 23812. Filesystem caches were uncontrolled. Callback and worker intervals include instrumentation overhead; no UI timing or speedup claim.</scope>
+  <shell unparsed="0">
+    <instance pid="20056" module="FL Wrapper Test" id="1">
+      <event phase="new_enter" unix_us="1798556827560288" />
+      <event phase="new_ready" unix_us="1798556827560424" />
+      <duration name="construction" ms="0.136" />
+      <event phase="initialize_enter" unix_us="1798556827560431" />
+      <event phase="initialize_return" unix_us="1798556827560433" />
+      <duration name="initialize" ms="0.002" />
+      <event phase="terminate_enter" unix_us="1798556850693185" />
+      <event phase="terminate_return" unix_us="1798556850693206" />
+      <duration name="terminate" ms="0.021" />
+      <event phase="drop_enter" unix_us="1798556850693209" />
+      <event phase="trace_released" unix_us="1798556850693218" />
+      <duration name="field_drop" ms="0.009" />
+      <event phase="new_enter" unix_us="1798556850921867" />
+      <event phase="new_ready" unix_us="1798556850921983" />
+      <duration name="construction" ms="0.116" />
+      <event phase="initialize_enter" unix_us="1798556850921990" />
+      <event phase="initialize_return" unix_us="1798556850921992" />
+      <duration name="initialize" ms="0.002" />
+      <event phase="terminate_enter" unix_us="1798556864377744" />
+      <event phase="terminate_return" unix_us="1798556864377760" />
+      <duration name="terminate" ms="0.016" />
+      <event phase="drop_enter" unix_us="1798556864377763" />
+      <event phase="trace_released" unix_us="1798556864377918" />
+      <duration name="field_drop" ms="0.155" />
+    </instance>
+    <instance pid="32488" module="FL Wrapper Test" id="1">
+      <event phase="new_enter" unix_us="1798556827634406" />
+      <event phase="new_ready" unix_us="1798556827634482" />
+      <duration name="construction" ms="0.076" />
+      <event phase="initialize_enter" unix_us="1798556827634506" />
+      <event phase="initialize_return" unix_us="1798556827634508" />
+      <duration name="initialize" ms="0.002" />
+      <event phase="terminate_enter" unix_us="1798556850735507" />
+      <event phase="terminate_return" unix_us="1798556850735523" />
+      <duration name="terminate" ms="0.016" />
+      <event phase="drop_enter" unix_us="1798556850735537" />
+      <event phase="trace_released" unix_us="1798556850735557" />
+      <duration name="field_drop" ms="0.020" />
+    </instance>
+    <instance pid="23812" module="FL Wrapper Test" id="1">
+      <event phase="new_enter" unix_us="1798556850985915" />
+      <event phase="new_ready" unix_us="1798556850985992" />
+      <duration name="construction" ms="0.077" />
+      <event phase="initialize_enter" unix_us="1798556850986013" />
+      <event phase="initialize_return" unix_us="1798556850986015" />
+      <duration name="initialize" ms="0.002" />
+      <event phase="terminate_enter" unix_us="1798556864399222" />
+      <event phase="terminate_return" unix_us="1798556864399235" />
+      <duration name="terminate" ms="0.013" />
+      <event phase="drop_enter" unix_us="1798556864399248" />
+      <event phase="trace_released" unix_us="1798556864399266" />
+      <duration name="field_drop" ms="0.018" />
+    </instance>
+  </shell>
+  <engine unparsed="0">
+    <trace pid="20056" id="1" unfinished_load="false" unfinished_stops="0">
+      <duration name="load_ready" ms="36.223" />
+      <duration name="worker_stop" ms="10.542" />
+    </trace>
+    <trace pid="20056" id="2" unfinished_load="false" unfinished_stops="0">
+      <duration name="load_ready" ms="32.959" />
+      <duration name="worker_stop" ms="10.837" />
+    </trace>
+  </engine>
+</fl-lifecycle>
