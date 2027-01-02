@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vendor_views date="2026-12-31" probe_sha256="7c5404453dcdac029becca9262f06969bfc0d835f363014ad6a75598c41c3906">
+  <case name="Dr Phase" dpi="default" status="worker-exit" worker_sha256="be8d995979e70afa4a9fc5c9a4a4b73554337704dacf2e37f11d0df40b7a328d" stage="createView" worker_status="0xC0000005" />
+  <case name="Dr Phase" dpi="per-monitor" status="worker-exit" worker_sha256="be8d995979e70afa4a9fc5c9a4a4b73554337704dacf2e37f11d0df40b7a328d" stage="createView" worker_status="0xC0000005" />
+  <case name="Flanger 117" dpi="default" status="worker-exit" worker_sha256="be8d995979e70afa4a9fc5c9a4a4b73554337704dacf2e37f11d0df40b7a328d" stage="createView" worker_status="0xC0000005" />
+  <case name="Flanger 117" dpi="per-monitor" status="worker-exit" worker_sha256="be8d995979e70afa4a9fc5c9a4a4b73554337704dacf2e37f11d0df40b7a328d" stage="createView" worker_status="0xC0000005" />
+  <case name="Electric Matter" dpi="default" status="pass" worker_sha256="be8d995979e70afa4a9fc5c9a4a4b73554337704dacf2e37f11d0df40b7a328d" stage="editor" idle_responses="6,6" />
+  <case name="Electric Matter" dpi="per-monitor" status="pass" worker_sha256="be8d995979e70afa4a9fc5c9a4a4b73554337704dacf2e37f11d0df40b7a328d" stage="editor" idle_responses="6,6" />
+</vendor_views>

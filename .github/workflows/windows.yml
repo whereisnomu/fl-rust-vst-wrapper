@@ -23,12 +23,22 @@ jobs:
       - run: python -m unittest discover -s scripts -p "test_*.py"
       - run: ./scripts/build.ps1
       - run: cargo test --locked -p vst-audio --lib
+      - run: cargo test --locked -p vst-audio-worker-sys --lib
       - run: ./scripts/build-installer.ps1
       - run: python scripts/release_check.py
-      - run: ./scripts/beta-check.ps1 -Rounds 2
+      - run: python scripts/validate_project_xml.py
+      - run: ./scripts/beta-check.ps1 -Editor -Rounds 2
+      - run: python scripts/release_check.py --beta-report target/beta-check.xml
+      - run: python scripts/audio_regression.py --rounds 3
+      - run: python scripts/vendor_view.py --rounds 3 --report target/vendor-fixture.xml
+      - run: python scripts/editor_soak.py --cycles 16 --native-fixture --report target/editor-soak.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: fixture-results
-          path: target/beta-check.xml
+          path: |
+            target/beta-check.xml
+            target/audio-regression.xml
+            target/vendor-fixture.xml
+            target/editor-soak.xml
           if-no-files-found: warn

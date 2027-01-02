@@ -11,14 +11,4 @@ if ($Disable) {
     if (Test-Path -LiteralPath $link) {Remove-Item -LiteralPath $link}
     return
 }
-$python = (Get-Command pythonw.exe).Source
-$shortcut.TargetPath = $python
-$shortcut.Arguments = $arguments
-$shortcut.WorkingDirectory = $root
-$shortcut.Description = 'FL Rust Menu - update new favourites only while FL is closed'
-$shortcut.Save()
-$info = [Diagnostics.ProcessStartInfo]::new($python,$arguments)
-$info.WorkingDirectory=$root
-$info.UseShellExecute=$false
-$info.CreateNoWindow=$true
-[Diagnostics.Process]::Start($info) | Out-Null
+throw 'Login synchronization was retired. Use releases/FL-Rust-Wrapper-Setup.exe for session-based updates.'

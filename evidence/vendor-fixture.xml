@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vendor_views date="2026-12-31" probe_sha256="291ead2ca4a7b96e456fab0f756d36b5af9823bfb3dd4a2fd50479018f1b55cb">
+  <case name="fixture" dpi="default" status="pass" worker_sha256="0efb8d5140b82c5f4f4848fb5d9434bca3fbfa070119f069d6fc1f0481c372d7" stage="editor" idle_responses="1,1" />
+  <case name="fixture" dpi="per-monitor" status="pass" worker_sha256="0efb8d5140b82c5f4f4848fb5d9434bca3fbfa070119f069d6fc1f0481c372d7" stage="editor" idle_responses="1,1" />
+  <case name="fixture-recovery" status="pass" wrapper_sha256="69f8e7f8704903ca6987dde0d6bd37151ecb9febca7cc9ff85ea9003aec2fe46" workers="2" native_attempts="1" gains="0.25,0.75" stereo_frames_per_gain="1024" />
+  <case name="fixture-recovery" status="pass" wrapper_sha256="69f8e7f8704903ca6987dde0d6bd37151ecb9febca7cc9ff85ea9003aec2fe46" workers="2" native_attempts="1" gains="0.25,0.75" stereo_frames_per_gain="1024" />
+  <case name="fixture-recovery" status="pass" wrapper_sha256="69f8e7f8704903ca6987dde0d6bd37151ecb9febca7cc9ff85ea9003aec2fe46" workers="2" native_attempts="1" gains="0.25,0.75" stereo_frames_per_gain="1024" />
+  <case name="fixture-recovery" status="pass" wrapper_sha256="69f8e7f8704903ca6987dde0d6bd37151ecb9febca7cc9ff85ea9003aec2fe46" workers="2" native_attempts="1" gains="0.25,0.75" stereo_frames_per_gain="1024" />
+  <case name="fixture-recovery" status="pass" wrapper_sha256="69f8e7f8704903ca6987dde0d6bd37151ecb9febca7cc9ff85ea9003aec2fe46" workers="2" native_attempts="1" gains="0.25,0.75" stereo_frames_per_gain="1024" />
+  <case name="fixture-recovery" status="pass" wrapper_sha256="69f8e7f8704903ca6987dde0d6bd37151ecb9febca7cc9ff85ea9003aec2fe46" workers="2" native_attempts="1" gains="0.25,0.75" stereo_frames_per_gain="1024" />
+  <case name="fixture-recovery" status="pass" wrapper_sha256="69f8e7f8704903ca6987dde0d6bd37151ecb9febca7cc9ff85ea9003aec2fe46" workers="2" native_attempts="1" gains="0.25,0.75" stereo_frames_per_gain="1024" />
+  <case name="fixture-recovery" status="pass" wrapper_sha256="69f8e7f8704903ca6987dde0d6bd37151ecb9febca7cc9ff85ea9003aec2fe46" workers="2" native_attempts="1" gains="0.25,0.75" stereo_frames_per_gain="1024" />
+  <case name="fixture-recovery" status="pass" wrapper_sha256="69f8e7f8704903ca6987dde0d6bd37151ecb9febca7cc9ff85ea9003aec2fe46" workers="2" native_attempts="1" gains="0.25,0.75" stereo_frames_per_gain="1024" />
+  <case name="fixture-recovery" status="pass" wrapper_sha256="69f8e7f8704903ca6987dde0d6bd37151ecb9febca7cc9ff85ea9003aec2fe46" workers="2" native_attempts="1" gains="0.25,0.75" stereo_frames_per_gain="1024" />
+</vendor_views>

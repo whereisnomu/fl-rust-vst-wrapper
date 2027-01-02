@@ -100,12 +100,14 @@ fn install_recovered_worker(
         .checked_add(1)
         .ok_or_else(|| "recovery generation exhausted".to_string())?;
     let latency_frames = started.latency_frames;
+    let tail = started.control.tail_samples();
     let (prepared, control) = PreparedAudio::from_started(started, generation)
         .map_err(|error| format!("recovery ring lane is invalid: {error:?}"))?;
     updates
         .push(prepared)
         .map_err(|_| "recovery audio boundary became unavailable".to_string())?;
     shared.publish_runtime_latency(generation, latency_frames);
+    shared.tail.store(tail, Ordering::Release);
     shared.generation.store(generation, Ordering::Release);
     shared.set_lifecycle(Lifecycle::Replacing);
     shared.worker_pid.store(control.pid(), Ordering::Release);
@@ -272,6 +274,7 @@ pub(crate) fn supervise(
                 Command::CloseEditor => control.request_close_editor(),
                 Command::ListParameters { start, count } => control.parameters(start, count),
                 Command::SetParameter { id, value } => control.set_parameter(id, value),
+                Command::SetControllerParameter { id, value } => control.set_controller_parameter(id, value),
                 Command::SaveState => control.get_state(),
                 Command::RestoreState(bytes) => {
                     // A later explicit edit is independent of startup restoration.
@@ -530,6 +533,9 @@ pub(crate) fn supervise(
                                     shared.publish_runtime_latency(generation, frames);
                                     emit(&events, &shared, HostEvent::LatencyChanged(frames));
                                 }
+                            }
+                            Message::TailChanged { frames } => {
+                                shared.tail.store(frames, Ordering::Release);
                             }
                             Message::Fault { text, .. } => {
                                 if let Some(request) = request {

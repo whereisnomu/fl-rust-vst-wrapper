@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<staged_fl_check directory="target\staged-fl-r03-01" scope="FL CLI offline fixture regression, not a forced loading race" limitations="One fixture; FL CLI offline; no forced publication interleaving, realtime, or GUI check; route confirmed by FL module enumeration; worker reports via logs.">
+  <binary kind="instrument" path="target/staged-instrument-r03-build/release/fl_wrapper.dll" sha256="29a73c1ec0cff984fcc03db5f424f9fa9ef4fff574328d65ac1d314361b07f66" />
+  <binary kind="effect" path="target/staged-effect-r03-build/release/fl_wrapper.dll" sha256="de9dc39dbd3b24c5658c296c4d360257167ac1e6dee61b10320e2ccff4ea7c8e" />
+  <binary kind="worker" path="target/staged-instrument-r03-build/release/fl-wrapper-worker.exe" sha256="d1e4da726f962da957bc3b4f02bb67967a4e7d7524a41c2af71e6d1a84c2d04f" />
+  <binary kind="fixture" path="target/tail-effect-build/release/fl_fixture.dll" sha256="62da29f9adbdaa76d07050efbe95174fae705a0470bf7331617b8bbe06bfff2f" />
+  <pair tag="control" native_pcm_sha256="cf50720a2ae702c795850180ee5fe3d6fea0a763cef7c4176bb0b42d5a16c79c" wrapped_pcm_sha256="cf50720a2ae702c795850180ee5fe3d6fea0a763cef7c4176bb0b42d5a16c79c" samples="151594" different_samples="0" max_difference="0" missed_frames="0,0,0" />
+  <pair tag="-auto" native_pcm_sha256="5682c93780c2a8c930bdb155c285eec2ec48c77ed40696aedfa4022da56cd950" wrapped_pcm_sha256="c34be2ac12e5c047f38fee863926168fb2b248d5ebeda892dae96de5c286c88d" samples="151594" different_samples="4176" max_difference="32" missed_frames="0,0,0" />
+  <pair tag="-auto-repeat" native_pcm_sha256="5682c93780c2a8c930bdb155c285eec2ec48c77ed40696aedfa4022da56cd950" wrapped_pcm_sha256="d3c2ed1bf37f10ea60265414cee22ff9713519a7c9101a2d7ab9b8130ecb5534" samples="151594" different_samples="4176" max_difference="32" missed_frames="0,0,0" />
+  <wrapped_repeat different_samples="2318" max_difference="11" />
+</staged_fl_check>

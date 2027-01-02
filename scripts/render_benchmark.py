@@ -13,7 +13,19 @@ report = Path("evidence/render-final.xml")
 projects = Path("target/fl-agent-runtime/live-check/test-profile/pdc-live-test").resolve()
 exe = Path("C:/Program Files/Image-Line/FL Studio 2026/FL64.exe")
 xml = ET.Element("render", host="FL64", os_cache="uncontrolled")
-flags = sp.CREATE_NO_WINDOW
+flags = getattr(sp, "CREATE_NO_WINDOW", 0)
+
+
+def check_inputs(vst_root):
+    required = [exe, projects/"fl-kontakt-native-baseline.flp", projects/"fl-kontakt-state-test.flp"]
+    for name in ("FL Wrapper Test.vst3", "FL Wrapper Test Effect.vst3", "FL Rust Wrapper.vst3"):
+        folder = vst_root/name/"Contents/x86_64-win"
+        required.append(folder/name)
+        if name == "FL Rust Wrapper.vst3":
+            required.append(folder/"fl-wrapper-worker.exe")
+    missing = [str(path) for path in required if not path.is_file()]
+    if missing:
+        raise FileNotFoundError("Missing FL benchmark inputs:\n" + "\n".join(missing))
 
 
 def check_idle():
@@ -84,6 +96,9 @@ def pcm(folder, row):
 def validate(report, folder):
     import re
     tree = ET.parse(report)
+    rows = tree.findall("run")
+    if len(rows) != 6 or {r.get("index") for r in rows} != set("012345"):
+        raise ValueError("Expected six independent FL exports")
     native = {r.get("pcm_sha256") for r in tree.findall("run[@mode='native']")}
     wrapped = tree.findall("run[@mode='rust']")
     references = [pcm(folder, r) for r in tree.findall("run[@mode='native']")]
@@ -115,6 +130,9 @@ def validate(report, folder):
 def main():
     check_idle()
     import winreg
+    check_inputs(Path(os.environ["LOCALAPPDATA"])/"Programs/Common/VST3")
+    if report.exists():
+        raise FileExistsError(report)
     profile = Path(os.environ["LOCALAPPDATA"])/"FLWrapperTest/sessions/d43ce8cc23334b4491ba55d80ad45332/userdata"
     if not (profile/"FL Studio/Presets/Plugin database/Installed/.Plugins.ini").is_file():
         raise RuntimeError(profile)

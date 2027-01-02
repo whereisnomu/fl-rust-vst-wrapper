@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<d50_preparation component_sha256="315ea91afd19697214808eee356a9e6c790424e5e43becab9f73cdc81571b30f" worker_sha256="8847eabcc18d63d3fc0ae3696a87c047b3b2244578315fca247fd498e7fc6c38" wrapper_sha256="dfe30f1f41bf3e3d4595dece328c2197a8791912f4a9f593008f1089a7218930" lead_frames="4725" note_ticks="24" scope="diagnostic offline bridge MIDI before VST3 conversion" limitations="Native D-50 MIDI not captured; events after VST3 conversion not observed; diagnostic offline audio callback writes to file; no realtime conclusion.">
+  <run name="stock" project_sha256="f1f52b118b942d9ab3c2c2bc4d8de46d5ffffdb434c682181a84808634f7eecb" pcm_sha256="0f2011539655921f0c52320fc9e63539b2034a953ef059068b41ed6c4343b265" last_above_512="74941" frames="161241" note_peak="6331" attack_frame="1618" attack_valid="true" worker_path_observed="false" />
+  <run name="enabled" project_sha256="002ee11a27713f0b5cce294e5da12b982e5cca8087194af9ece39d54ca6b1ec8" pcm_sha256="c3f41cbc1273b19fbc398f90a21e27e4eb969f81a34b210b59a55cd3b999f53c" last_above_512="73505" frames="170100" note_peak="6893" attack_frame="1597" attack_valid="true" worker_path_observed="true" preparation_frames_observed="4410">
+    <midi position="4725" offset="0" status="144" note="36" velocity="100" present="true" playing="true" />
+    <midi position="9450" offset="0" status="128" note="36" velocity="64" present="true" playing="true" />
+  </run>
+  <run name="disabled" project_sha256="002ee11a27713f0b5cce294e5da12b982e5cca8087194af9ece39d54ca6b1ec8" pcm_sha256="ec979d804f53e5fd5e3f0b6cbd6e43f52c5b07c24b7c4f3e8183d9c08a02f12b" last_above_512="62908" frames="171084" note_peak="6506" attack_frame="1639" attack_valid="true" worker_path_observed="true" preparation_frames_observed="0">
+    <midi position="4725" offset="0" status="144" note="36" velocity="100" present="true" playing="true" />
+    <midi position="9450" offset="0" status="128" note="36" velocity="64" present="true" playing="true" />
+  </run>
+  <run name="enabled-repeat" project_sha256="002ee11a27713f0b5cce294e5da12b982e5cca8087194af9ece39d54ca6b1ec8" pcm_sha256="3e3befa8b751893baed943a2300009391a4eb70cdc6c5065acf06eb124358817" last_above_512="73753" frames="169903" note_peak="6856" attack_frame="1772" attack_valid="true" worker_path_observed="true" preparation_frames_observed="4410">
+    <midi position="4725" offset="0" status="144" note="36" velocity="100" present="true" playing="true" />
+    <midi position="9450" offset="0" status="128" note="36" velocity="64" present="true" playing="true" />
+  </run>
+  <run name="disabled-repeat" project_sha256="002ee11a27713f0b5cce294e5da12b982e5cca8087194af9ece39d54ca6b1ec8" pcm_sha256="1b82843b47336b2552c1e9e3756648454ddd896160672ad46e35b9e209dc9ca2" last_above_512="64241" frames="169706" note_peak="6504" attack_frame="1595" attack_valid="true" worker_path_observed="true" preparation_frames_observed="0">
+    <midi position="4725" offset="0" status="144" note="36" velocity="100" present="true" playing="true" />
+    <midi position="9450" offset="0" status="128" note="36" velocity="64" present="true" playing="true" />
+  </run>
+</d50_preparation>

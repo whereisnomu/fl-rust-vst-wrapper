@@ -14,10 +14,15 @@ pub fn plugin_host(worker: impl Into<PathBuf>) -> vst_audio::Host {
     host
 }
 mod analysis;
+pub use analysis::SignalStats;
 mod catalog;
 mod class_cache;
+mod export;
 pub use class_cache::scan_classes_cached;
+pub use export::{ExportError, ExportFailure};
 mod host;
+#[cfg(windows)]
+pub mod menu_session;
 pub use host::{MAX_PARAMS, ShutdownObserver, WrapperEngine};
 
 const MAGIC: &[u8; 5] = b"FLRW\x02";

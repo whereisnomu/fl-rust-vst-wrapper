@@ -525,7 +525,6 @@ dependencies = [
 [[package]]
 name = "vst-audio-protocol"
 version = "0.14.0"
-source = "git+https://github.com/115dkk/vst-audio?rev=126cee594d2ace9378408e67b0813e32a42237b3#126cee594d2ace9378408e67b0813e32a42237b3"
 dependencies = [
  "thiserror",
  "vst-audio-ring",
@@ -535,7 +534,6 @@ dependencies = [
 [[package]]
 name = "vst-audio-ring"
 version = "0.14.0"
-source = "git+https://github.com/115dkk/vst-audio?rev=126cee594d2ace9378408e67b0813e32a42237b3#126cee594d2ace9378408e67b0813e32a42237b3"
 
 [[package]]
 name = "vst-audio-transport-sys"
@@ -552,7 +550,6 @@ dependencies = [
 [[package]]
 name = "vst-audio-worker-runtime"
 version = "0.14.0"
-source = "git+https://github.com/115dkk/vst-audio?rev=126cee594d2ace9378408e67b0813e32a42237b3#126cee594d2ace9378408e67b0813e32a42237b3"
 dependencies = [
  "clap",
  "thiserror",

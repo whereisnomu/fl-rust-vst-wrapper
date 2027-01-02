@@ -126,6 +126,25 @@ unsafe extern "system" fn procedure(
     wparam: WPARAM,
     lparam: LPARAM,
 ) -> LRESULT {
+    if message == WM_DESTROY || (message == WM_SHOWWINDOW && wparam.0 == 0) {
+        use windows::Win32::UI::Input::KeyboardAndMouse::{
+            GetCapture, GetFocus, ReleaseCapture, SetFocus,
+        };
+        // SAFETY: this callback runs on the editor thread. Release only input
+        // owned by this window or its descendants, never another editor's input.
+        unsafe {
+            let inside = |target: HWND| {
+                !target.0.is_null()
+                    && (target == window || IsChild(window, target).as_bool())
+            };
+            if inside(GetCapture()) {
+                let _ = ReleaseCapture();
+            }
+            if inside(GetFocus()) {
+                let _ = SetFocus(None);
+            }
+        }
+    }
     if message == WM_DESTROY || message == WM_DPICHANGED {
         // SAFETY: stable main-thread allocation retained through DestroyWindow.
         let state = unsafe { GetWindowLongPtrW(window, GWLP_USERDATA) } as *const WindowState;
@@ -362,7 +381,10 @@ impl EditorWindow {
     pub fn handle_value(&self) -> usize {
         self.window.0 as usize
     }
-    pub fn pump(&self) -> bool {
+    // IME and OLE windows can outlive the embedded editor and still share
+    // the DAW's input queue. Dispatch on the worker UI thread even after
+    // teardown, without retaining the plugin view or calling EDIT_IDLE.
+    pub(crate) fn pump_messages() {
         let mut message = MSG::default();
         // SAFETY: writable message, only this thread's messages, removing each consumed message.
         while unsafe { PeekMessageW(&mut message, None, 0, 0, PM_REMOVE) }.as_bool() {
@@ -371,6 +393,9 @@ impl EditorWindow {
             // SAFETY: message was obtained from PeekMessageW and handlers remain live.
             unsafe { DispatchMessageW(&message) };
         }
+    }
+    pub fn pump(&self) -> bool {
+        Self::pump_messages();
         if self.state.destroyed.get() {
             return true;
         }

@@ -1,4 +1,6 @@
 /target/
+/vendor/vst-audio-ring/target/
+/vendor/vst-audio-ring/Cargo.lock
 /dist/
 /.tools/
 /scratch/

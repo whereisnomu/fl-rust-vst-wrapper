@@ -3,6 +3,8 @@ name = "fl-shell"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+[features]
+latency-trace = []
 [dependencies]
 vst3.workspace = true
 vst-audio.workspace = true

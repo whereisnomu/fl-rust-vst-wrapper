@@ -1,0 +1,16 @@
+[package]
+name = "vst-audio-protocol"
+description = "Bounded control protocol and supervision state machines for vst-audio"
+keywords = ["vst", "audio", "ipc", "protocol", "plugin-host"]
+categories = ["multimedia::audio", "encoding"]
+version = "0.14.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/115dkk/vst-audio"
+publish = false
+
+[dependencies]
+vst-audio-ring = { git = "https://github.com/115dkk/vst-audio", rev = "126cee594d2ace9378408e67b0813e32a42237b3" }
+thiserror = "2.0.21"
+vst3 = "=0.3.0"

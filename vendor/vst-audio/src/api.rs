@@ -423,6 +423,11 @@ pub enum Command {
         id: u32,
         value: f64,
     },
+    /// Synchronize a controller only; processor events travel through audio.
+    SetControllerParameter {
+        id: u32,
+        value: f64,
+    },
     SaveState,
     RestoreState(Vec<u8>),
     /// Start a new worker from the newest saved state, or the one before it with
@@ -544,6 +549,7 @@ pub(crate) struct Shared {
     // The runtime latency and the low 32 bits of its generation in one word, so
     // the audio thread never reads a torn pair (audit #11 TD-05).
     runtime_latency: AtomicU64,
+    pub(crate) tail: AtomicU32,
     pub(crate) applied_generation: AtomicU64,
     pub(crate) processed_generation: AtomicU64,
     pub(crate) history: Mutex<vst_audio_protocol::StateHistory>,
@@ -616,6 +622,9 @@ impl Controller {
     /// Current worker identity; may change after recovery.
     pub fn worker_pid(&self) -> u32 {
         self.shared.worker_pid.load(Ordering::Acquire)
+    }
+    pub fn tail_samples(&self) -> u32 {
+        self.shared.tail.load(Ordering::Acquire)
     }
     pub fn status(&self) -> Status {
         status(&self.shared)
@@ -756,6 +765,7 @@ impl Shared {
             next_request: AtomicU64::new(1),
             generation: AtomicU64::new(1),
             runtime_latency: AtomicU64::new(runtime_latency_word(1, latency_frames)),
+            tail: AtomicU32::new(0),
             applied_generation: AtomicU64::new(1),
             processed_generation: AtomicU64::new(0),
             history: Mutex::new(vst_audio_protocol::StateHistory::new()),
@@ -832,6 +842,7 @@ impl Instance {
         cancel: Arc<AtomicBool>,
     ) -> Result<Self, StartError> {
         let initial_latency = started.latency_frames;
+        let initial_tail = started.control.tail_samples();
         let shared = Arc::new(Shared {
             stop: cancel,
             lifecycle: AtomicU8::new(Lifecycle::Running as u8),
@@ -840,6 +851,7 @@ impl Instance {
             next_request: AtomicU64::new(1),
             generation: AtomicU64::new(1),
             runtime_latency: AtomicU64::new(runtime_latency_word(1, initial_latency)),
+            tail: AtomicU32::new(initial_tail),
             applied_generation: AtomicU64::new(1),
             processed_generation: AtomicU64::new(0),
             history: Mutex::new(started.control.state_history()),

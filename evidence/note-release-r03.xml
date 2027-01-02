@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<note_release_control status="observed" mode="offline" runs="one_pair">
+  <setup>FL Studio CLI export, disposable profile, local test VST3 instrument with immediate note on/off and FL_FIXTURE_ECHO_FRAMES=0. One 24-tick note with 24-tick lead. Existing user projects and installed plugins were not modified; Shared data restored.</setup>
+  <render mode="native" project_sha256="9ff54dbc4038951c434cadcbea9b4149e359cdd8282d23a659c8b918bbb427fc" wav_sha256="2f77795ac9c9a748a49c02d202c1605a32453fd84ed166b0efb6596adaebd76e" sample_rate="44100" channels="2" bits="16" frames="75797" first_active_frame="4725" last_active_frame="9449" threshold_abs_pcm="16" fl_module="fixture" worker_module="none" />
+  <render mode="wrapped" project_sha256="dbecfe6bbc58d3d4cddb98407cb795b22a4971ef28ca8e3a5d5a7ab298e6fc1d" wav_sha256="2f77795ac9c9a748a49c02d202c1605a32453fd84ed166b0efb6596adaebd76e" sample_rate="44100" channels="2" bits="16" frames="75797" first_active_frame="4725" last_active_frame="9449" threshold_abs_pcm="16" fl_module="wrapper" worker_module="fixture" />
+  <trace>Wrapped worker loaded; missed_blocks=0, missed_frames=0, fallback=28 reported at shutdown. Module paths were observed during export. WAV hashes cover full files; active runs were measured in left channel.</trace>
+  <limitations>One offline pair with a synthetic immediate-release instrument, no direct MIDI event capture. Does not determine the D-50 decay difference, prove all plugin event handling, establish live behavior or establish PDC setting.</limitations>
+</note_release_control>

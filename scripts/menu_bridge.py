@@ -2,6 +2,7 @@
 from pathlib import Path
 import struct
 import os
+from bundle_install import atomic_write
 
 NAME = "FL Rust Wrapper"
 MODULE = Path(os.environ["LOCALAPPDATA"])/"Programs/Common/VST3"/(NAME+".vst3")
@@ -10,6 +11,11 @@ CID = bytes.fromhex("57524c4610540101a174824101000001")
 FX_NAME = NAME+" Effect"
 FX_MODULE = MODULE.with_name(FX_NAME+".vst3")
 FX_CID = bytes.fromhex("57524c4610540201a174824101000002")
+
+# Classes requiring the stock route. Keep the upgrade/recovery path tested
+# even when the current build has no quarantined classes.
+NATIVE_EDITOR_IDS = frozenset()
+
 
 def title_event(name):
     raw = (name+"\0").encode("utf-16-le")
@@ -132,18 +138,7 @@ def bridge(data, module=None, require_target=True, label=None, legacy=False, vst
     return out[:18]+u32(len(out)-22)+out[22:]
 
 def replace(path, before, after):
-    temp = path.with_name("menu.tmp")
-    stream = temp.open("xb")
-    try:
-        with stream:
-            stream.write(after)
-            stream.flush()
-            os.fsync(stream.fileno())
-        if path.read_bytes() != before:
-            raise ValueError(f"changed during update: {path}")
-        os.replace(temp, path)
-    finally:
-        temp.unlink(missing_ok=True)
+    atomic_write(path, after, before=before)
 
 
 def plan(root, backups, name, restore=False):
@@ -180,10 +175,7 @@ def apply(plans):
                 continue
             if not backup.exists():
                 backup.parent.mkdir(parents=True, exist_ok=True)
-                with backup.open("xb") as stream:
-                    stream.write(original)
-                    stream.flush()
-                    os.fsync(stream.fileno())
+                atomic_write(backup, original, create=True)
             if backup.read_bytes() != original:
                 raise ValueError(f"backup mismatch: {backup}")
             replace(path, current, desired)
@@ -231,12 +223,10 @@ def register(root):
     data = data[:18]+u32(len(data)-22)+data[22:]
     if not path.exists():
         path.parent.mkdir(parents=True,exist_ok=True)
-        with path.open("xb") as stream:
-            stream.write(data)
+        atomic_write(path, data, create=True)
     if path.read_bytes() != data:
         raise ValueError(f"existing FL index differs: {path}")
 
-    import ctypes
     from datetime import datetime
     stamp = datetime.fromtimestamp(binary.stat().st_mtime)
     days = (stamp-datetime(1899,12,30)).total_seconds()/86400
@@ -254,10 +244,7 @@ def register(root):
     text = old.decode("utf-8-sig")
     nfo = path.with_suffix(".nfo")
     if not nfo.exists():
-        with nfo.open("xb") as stream:
-            stream.write(meta.encode("utf-8-sig"))
-        if not ctypes.windll.kernel32.SetFileAttributesW(str(nfo),34):
-            raise OSError("cannot set FL metadata attributes")
+        atomic_write(nfo, meta.encode("utf-8-sig"), create=True, hidden=True)
     if "ps_file_filename_0="+str(binary) not in nfo.read_text("utf-8-sig").splitlines():
         raise ValueError("foreign metadata")
     if section.lower() in text.lower().splitlines():
@@ -267,23 +254,13 @@ def register(root):
     saved = Path(os.environ["LOCALAPPDATA"])/"FLWrapperTest/menu-originals"/("Plugins-before-effect.ini" if effect else "Plugins-original.ini")
     saved.parent.mkdir(parents=True,exist_ok=True)
     if not saved.exists():
-        with saved.open("xb") as stream:
-            stream.write(old)
+        atomic_write(saved, old, create=True)
     if saved.read_bytes() != old:
         raise ValueError("FL database backup differs")
     extra = ("\r\n"+section+"\r\n"+meta).encode()
-    with index.open("r+b") as stream:
-        if stream.read() != old:
-            raise ValueError("database changed")
-        try:
-            stream.write(extra)
-            stream.flush()
-            os.fsync(stream.fileno())
-            if index.read_bytes() != old+extra:
-                raise ValueError("FL database verification failed")
-        except Exception:
-            stream.truncate(len(old))
-            raise
+    replace(index, old, old + extra)
+    if index.read_bytes() != old + extra:
+        raise ValueError("FL database verification failed")
 
 
 def intact(module):
@@ -292,7 +269,7 @@ def intact(module):
                for file in (module.name, "fl-wrapper-worker.exe", "fl-wrapper-worker-x86.exe"))
 
 
-def recovery(db, backups, native=False, modules=(MODULE,FX_MODULE)):
+def recovery(db, backups, native=False, modules=(MODULE,FX_MODULE), conflicts=None):
     plans = []
     for kind, module in zip(("Generators","Effects"), modules):
         if not native and intact(module):
@@ -305,9 +282,15 @@ def recovery(db, backups, native=False, modules=(MODULE,FX_MODULE)):
             path = root/backup.relative_to(folder)
             if not path.is_file() or path.read_bytes() == backup.read_bytes():
                 continue
-            entry = plan_path(root, folder, path, True)
-            if entry[1] != backup:
-                raise ValueError(f"moved favourite: {path}")
+            try:
+                entry = plan_path(root, folder, path, True)
+                if entry[1] != backup:
+                    raise ValueError(f"moved favourite: {path}")
+            except ValueError:
+                if conflicts is None:
+                    raise
+                conflicts.append(path)
+                continue
             plans.append(entry)
     return plans
 
@@ -323,12 +306,23 @@ def bulk(db, backups, new_only=False):
             try:
                 if kind == "Generators" and path.relative_to(root).parts[0].lower()=="effects":
                     raise ValueError("reserved backup path")
-                if new_only and (folder/path.relative_to(root)).exists():
+                backup = folder/path.relative_to(root)
+                if new_only and backup.exists():
+                    continue
+                # An upgrade must undo only our own exact generated preset.
+                # Validate it against its backup even if the target was removed.
+                if backup.is_file() and parse(backup.read_bytes())[1].get(52) in NATIVE_EDITOR_IDS:
+                    restore = plan_path(root, folder, path, restore=True)
+                    if restore[3] != restore[4]:
+                        entries.append(restore)
+                    skipped[path] = "Use FL's original route for this class"
                     continue
                 entry = plan_path(root, folder, path)
                 _, fields, v2 = normalized(entry[2], root, path, entry[3])
                 if (not v2 and not any(fields[52])) or fields[52] in (CID, FX_CID):
                     raise ValueError("invalid class")
+                if not v2 and fields[52] in NATIVE_EDITOR_IDS:
+                    raise ValueError("Use FL's original route for this class")
                 target = Path(fields[55].decode())
                 if target.is_dir():
                     target = target/"Contents/x86_64-win"/target.name

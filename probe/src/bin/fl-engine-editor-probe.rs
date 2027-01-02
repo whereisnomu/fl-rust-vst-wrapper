@@ -107,6 +107,29 @@ mod windows {
         if !engine.configure(48000, 128) {
             return Err("Configuration failed".into());
         }
+        // A missing module must fail without preventing a later valid load.
+        let missing = std::path::Path::new(&plugin).join("missing.vst3");
+        engine.select_plugin(&missing.to_string_lossy());
+        let failure_deadline = Instant::now() + Duration::from_secs(12);
+        while !engine.status().starts_with("Load failed:") && Instant::now() < failure_deadline {
+            pump();
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        if !engine.status().starts_with("Load failed:") {
+            return Err(format!("Missing module did not fail: {}", engine.status()));
+        }
+        if !engine.retry_load() {
+            return Err("Missing plugin retry rejected".into());
+        }
+        let deadline = Instant::now() + Duration::from_secs(12);
+        while !engine.status().starts_with("Load failed:") && Instant::now() < deadline {
+            pump();
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        if !engine.status().starts_with("Load failed:") {
+            return Err("Retry did not finish".into());
+        }
+        println!("missing_module_retry=ok");
         engine.select_plugin(&plugin);
         let deadline = Instant::now() + Duration::from_secs(12);
         while (engine.status() != "Running" || engine.names().first().is_none_or(|n| n.is_empty()))
@@ -116,6 +139,23 @@ mod windows {
         }
         if engine.status() != "Running" {
             return Err(format!("Load failed: {}", engine.status()));
+        }
+        if engine.retry_load() {
+            return Err("Retry interrupted running instance".into());
+        }
+        // A rejected editor parent must not poison an otherwise running audio instance.
+        if !engine.open_editor_in(ParentWindow::Win32 { hwnd: 0 }) {
+            return Err("Invalid-parent request queue full".into());
+        }
+        while engine.editor_error().is_none() && Instant::now() < deadline {
+            pump();
+            std::thread::sleep(Duration::from_millis(10));
+        }
+        if engine.editor_error().is_none() || engine.status() != "Running" {
+            return Err(format!(
+                "Editor rejection not isolated: {}",
+                engine.status()
+            ));
         }
         if !engine.open_editor_in(ParentWindow::Win32 {
             hwnd: parent as usize as u64,

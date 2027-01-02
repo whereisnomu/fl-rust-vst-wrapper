@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<editor_soak date="2026-12-31" cycles="64" setup_sha256="ecdb2280cc65857e010e7cdd7737774b02f837724c8596fae5e933656936876f" probe_sha256="ad027f1a8f10c7c0a29168964ece8bd2cfc09600fcc735337922c6f64cb3e669">
+  <case mode="native" status="pass" name="Purity_x64">
+    <process role="host">
+      <gdi start="6" end="6" peak="6" />
+      <user start="5" end="5" peak="5" />
+      <handles start="113" end="113" peak="113" />
+      <private start="2756608" end="2691072" peak="2756608" />
+    </process>
+    <process role="worker">
+      <gdi start="164" end="164" peak="164" />
+      <user start="2" end="2" peak="2" />
+      <handles start="212" end="213" peak="213" />
+      <private start="89772032" end="89767936" peak="89829376" />
+    </process>
+  </case>
+</editor_soak>

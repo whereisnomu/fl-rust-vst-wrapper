@@ -49,6 +49,15 @@ fn run() -> Result<(), String> {
         return Err("usage: fl-probe <plugin> [--wrapped <wrapper>] [--fixture] [--effect]".into());
     }
     let matrix = args.iter().any(|a| a == "--matrix");
+    let all_outputs = args.iter().any(|a| a == "--all-outputs");
+    if all_outputs
+        && (!matrix
+            || args
+                .iter()
+                .any(|a| a == "--wrapped" || a == "--fixture" || a == "--fault-test"))
+    {
+        return Err("--all-outputs requires a direct matrix run".into());
+    }
     let requested = if matrix {
         // Wait until the parent has assigned the probe to a kill-on-close job.
         let mut line = String::new();
@@ -102,6 +111,17 @@ fn run() -> Result<(), String> {
     } else {
         "fl-wrapper-worker"
     });
+    if args.iter().any(|a| a == "--scan-list") {
+        let host = fl_engine::plugin_host(&worker);
+        let classes = host
+            .scan(&PluginDescriptor::new(&target, PluginFormat::Vst3))
+            .map_err(|e| e.to_string())?;
+        for class in classes {
+            let id: String = class.id.iter().map(|b| format!("{b:02x}")).collect();
+            println!("class={} name={}", id, class.name);
+        }
+        return Ok(());
+    }
     if args.iter().any(|a| a == "--scan-bench") {
         for expected in [false, true] {
             let t = Instant::now();
@@ -167,7 +187,17 @@ fn run() -> Result<(), String> {
         sample_rate: 48000,
         quantum: 128,
         max_callback_frames: Some(if variable_blocks { 512 } else { n as u32 }),
-        buses: Some(BusSelector::main_only()),
+        buses: Some(if all_outputs {
+            BusSelector::new(|inputs, outputs| {
+                println!("outputs={outputs:?}");
+                Ok(vst_audio::BusChoice {
+                    inputs: inputs.iter().map(|b| b.configuration(false)).collect(),
+                    outputs: outputs.iter().map(|b| b.configuration(true)).collect(),
+                })
+            })
+        } else {
+            BusSelector::main_only()
+        }),
         ..Configuration::default()
     };
     let start = Instant::now();
@@ -199,9 +229,10 @@ fn run() -> Result<(), String> {
     let mut audio = instance.take_audio().ok_or("no audio endpoint")?;
     let geometry = audio.geometry();
     let outputs = geometry.output_channels as usize;
-    if geometry.input_channels > 2 || !(outputs == 2 || matrix && (1..=4).contains(&outputs)) {
+    let limit = if all_outputs { 64 } else { 4 };
+    if geometry.input_channels > 2 || !(outputs == 2 || matrix && (1..=limit).contains(&outputs)) {
         return Err(format!(
-            "probe requires stereo output (matrix accepts 1-4 outputs, measures first pair) and at most two inputs, got {geometry:?}"
+            "probe requires stereo output (matrix accepts 1-{limit} outputs) and at most two inputs, got {geometry:?}"
         ));
     }
     println!(
@@ -210,6 +241,44 @@ fn run() -> Result<(), String> {
         audio.latency_frames() as f64 / 48.0,
         audio.geometry()
     );
+    if args.iter().any(|a| a == "--context-chain") {
+        if wrapped.is_none() || !effect || geometry.input_channels != 2 || outputs != 2 {
+            return Err("context chain requires a wrapped stereo effect".into());
+        }
+        let empty = Transport { validity: 0, playing: false, ..Transport::default() };
+        let partial = Transport { validity: 512 | 8192, playing: true, cycling: true, ..empty };
+        let full = Transport { tempo: 137.0, recording: true, ..Transport::default() };
+        let absent = Transport { present: false, validity: 0, ..empty };
+        let cases = [absent, empty, partial, full, absent];
+        let input = vec![0.0f32; n];
+        let mut left = input.clone();
+        let mut right = input.clone();
+        for (case, context) in cases.into_iter().enumerate() {
+            let expected = if context.present {
+                let bits = context.validity | 1 | (u32::from(context.playing) << 1)
+                    | (u32::from(context.cycling) << 2) | (u32::from(context.recording) << 3);
+                (bits as f32 / 262144.0, if context.validity & 1024 != 0 { context.tempo as f32 / 1000.0 } else { -0.25 })
+            } else { (0.0, -0.5) };
+            let deadline = Instant::now() + Duration::from_secs(12);
+            let mut consecutive = 0;
+            while consecutive < 8 {
+                let report = audio.process_events(n, &[&input, &input], &mut [&mut left, &mut right], context, &[], &mut []);
+                let last = (left[0], right[0]);
+                if report.status == AudioStatus::Processed && left.iter().all(|v| *v == expected.0)
+                    && right.iter().all(|v| *v == expected.1) {
+                    consecutive += 1;
+                } else {
+                    consecutive = 0;
+                }
+                if Instant::now() >= deadline {
+                    return Err(format!("context chain case {case}: got {last:?}, expected {expected:?}; status {:?}", ctl.status()));
+                }
+                thread::sleep(Duration::from_millis(6));
+            }
+        }
+        println!("context_chain=pass cases=5 null=2 empty=1 partial=1 full=1");
+        return Ok(());
+    }
     #[cfg(windows)]
     {
         host_metrics.sample("host_loaded");
@@ -250,8 +319,8 @@ fn run() -> Result<(), String> {
     };
     let mut left = vec![0.0f32; n];
     let mut right = vec![0.0f32; n];
-    let mut third = vec![0.0f32; n];
-    let mut fourth = vec![0.0f32; n];
+    let mut extra = vec![vec![0.0f32; n]; outputs.saturating_sub(2)];
+    let mut peaks = vec![0f32; outputs];
     let mut first = None;
     let mut first_wall_ms = None;
     let mut peak = 0.0f32;
@@ -309,6 +378,8 @@ fn run() -> Result<(), String> {
         }
     }
     let mut first_block = None;
+    let mut buffers = vec![left.as_mut_slice(), right.as_mut_slice()];
+    buffers.extend(extra.iter_mut().map(Vec::as_mut_slice));
     for block in 0..(48000 / n * 3) {
         // Include common drum notes when the initial middle C is silent.
         let key = if matrix && !effect && first.is_none() {
@@ -321,31 +392,63 @@ fn run() -> Result<(), String> {
         } else {
             60
         };
-        let event = AudioEvent::midi(0, 0, [0x90, key, 100]);
-        let events = if block == 0
+        // Some drum machines only listen on MIDI channel 10. Keep the
+        // original signal test first and never remap the user's live MIDI.
+        let drums = matrix && !effect && first.is_none() && matches!(block, 96 | 112 | 128);
+        let event = if drums {
+            AudioEvent::midi(0, 0, [0x99, [36, 38, 42][(block - 96) / 16], 100])
+        } else {
+            AudioEvent::midi(0, 0, [0x90, key, 100])
+        };
+        let events = if drums
+            || block == 0
             || ((!matrix || block <= 48) && (matrix || wrapped.is_some()) && block % 16 == 0)
         {
             std::slice::from_ref(&event)
         } else {
             &[]
         };
+        // Distinguish idle note tests from instruments that only run while
+        // the host transport is moving. Start at the beginning of a bar.
+        let mut transport = Transport::default();
+        if matrix && !effect {
+            transport.playing = block >= 256;
+            transport = transport.advanced(block.saturating_sub(256) * n, 48000);
+        }
+        let sweep;
+        let events = if matrix && !effect && first.is_none() && (320..832).contains(&block) {
+            let i = (block - 320) / 2;
+            let channel = if i < 128 { 0 } else { 9 };
+            let status = if block % 2 == 0 { 0x90 } else { 0x80 };
+            sweep = AudioEvent::midi(0, 0, [status | channel, (i % 128) as u8, 90]);
+            std::slice::from_ref(&sweep)
+        } else {
+            events
+        };
         let report = audio.process_events(
             n,
             &inputs[..channels.min(2)],
-            &mut [
-                &mut left[..],
-                &mut right[..],
-                &mut third[..],
-                &mut fourth[..],
-            ][..outputs],
-            Transport::default(),
+            &mut buffers[..outputs],
+            transport,
             events,
             &mut [],
         );
         if report.status != AudioStatus::Processed {
             misses += 1;
         }
-        if matrix && left.iter().chain(&right).any(|x| !x.is_finite()) {
+        if all_outputs {
+            for (peak, buf) in peaks.iter_mut().zip(&buffers) {
+                for sample in buf.iter() {
+                    if !sample.is_finite() {
+                        return Err("nonfinite audio".into());
+                    }
+                    *peak = peak.max(sample.abs());
+                }
+            }
+        }
+        let left = &*buffers[0];
+        let right = &*buffers[1];
+        if matrix && left.iter().chain(right).any(|x| !x.is_finite()) {
             return Err("nonfinite audio".into());
         }
         let p = left
@@ -354,7 +457,12 @@ fn run() -> Result<(), String> {
             .fold(0.0f32, |a, x| a.max(x.abs()));
         peak = peak.max(p);
         if p > 0.001 && first.is_none() {
-            first = Some(block * n + left.iter().position(|x| x.abs() > 0.001).unwrap_or(0));
+            let offset = left
+                .iter()
+                .zip(right)
+                .position(|(l, r)| l.abs().max(r.abs()) > 0.001)
+                .unwrap_or(0);
+            first = Some(block * n + offset);
             first_wall_ms = Some(start.elapsed().as_secs_f64() * 1000.0);
             first_block = Some(block);
         }
@@ -370,6 +478,9 @@ fn run() -> Result<(), String> {
         "first_signal_frame={first:?} first_signal_wall_ms={:.3} peak={peak:.6} non_processed_callbacks={misses}",
         first_wall_ms.unwrap_or(-1.0)
     );
+    if all_outputs {
+        println!("output_peaks={peaks:?}");
+    }
     if fixture && first.is_none() {
         return Err("fixture produced no signal".into());
     }

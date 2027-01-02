@@ -1,4 +1,4 @@
-//! Optional output metering. The audio thread only copies into a bounded SPSC queue.
+//! Lifetime signal counters and optional output metering via a bounded SPSC queue.
 use std::sync::{
     Arc, Mutex,
     atomic::{AtomicBool, AtomicU64, Ordering},
@@ -6,6 +6,50 @@ use std::sync::{
 
 const CHUNK: usize = 256;
 const CAPACITY: usize = 64;
+
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct SignalStats {
+    pub nonfinite: [u64; 2],
+    pub above_unity: [u64; 2],
+    pub missed_blocks: u64,
+    pub missed_frames: u64,
+}
+
+#[derive(Default)]
+pub(crate) struct SignalCounters {
+    nonfinite: [AtomicU64; 2],
+    above_unity: [AtomicU64; 2],
+    missed_blocks: AtomicU64,
+    missed_frames: AtomicU64,
+}
+
+impl SignalCounters {
+    pub(crate) fn add(&self, invalid: [u32; 2], over: [u32; 2], missed: u32) {
+        for ch in 0..2 {
+            if invalid[ch] != 0 {
+                self.nonfinite[ch].fetch_add(invalid[ch] as u64, Ordering::Relaxed);
+            }
+            if over[ch] != 0 {
+                self.above_unity[ch].fetch_add(over[ch] as u64, Ordering::Relaxed);
+            }
+        }
+        if missed != 0 {
+            self.missed_blocks.fetch_add(1, Ordering::Relaxed);
+            self.missed_frames
+                .fetch_add(missed as u64, Ordering::Relaxed);
+        }
+    }
+
+    pub(crate) fn read(&self) -> SignalStats {
+        let load = |n: &AtomicU64| n.load(Ordering::Relaxed);
+        SignalStats {
+            nonfinite: self.nonfinite.each_ref().map(load),
+            above_unity: self.above_unity.each_ref().map(load),
+            missed_blocks: load(&self.missed_blocks),
+            missed_frames: load(&self.missed_frames),
+        }
+    }
+}
 
 pub(crate) struct Block {
     epoch: u64,
@@ -19,6 +63,7 @@ struct Summary {
     frames: u64,
     peak: [f64; 2],
     squares: [f64; 2],
+    sum: [f64; 2],
     nonfinite: u64,
 }
 
@@ -97,6 +142,7 @@ impl Analyzer {
                         let x = sample as f64;
                         summary.peak[ch] = summary.peak[ch].max(x.abs());
                         summary.squares[ch] += x * x;
+                        summary.sum[ch] += x;
                     } else {
                         summary.nonfinite = summary.nonfinite.saturating_add(1);
                     }
@@ -113,11 +159,13 @@ impl Analyzer {
         let rms = |ch: usize| (s.squares[ch] / s.frames.max(1) as f64).sqrt();
         let db = |x: f64| if x > 0.0 { 20.0 * x.log10() } else { -120.0 };
         format!(
-            "Peak L/R {:.1}/{:.1} dBFS  RMS {:.1}/{:.1}  Drop {}  Invalid {}",
+            "Peak L/R {:.1}/{:.1} dBFS  RMS {:.1}/{:.1}  DC {:+.3}/{:+.3}  Drop {}  Invalid {}",
             db(s.peak[0]),
             db(s.peak[1]),
             db(rms(0)),
             db(rms(1)),
+            s.sum[0] / s.frames.max(1) as f64,
+            s.sum[1] / s.frames.max(1) as f64,
             self.dropped.load(Ordering::Relaxed),
             s.nonfinite
         )
@@ -146,6 +194,23 @@ mod tests {
     use super::*;
 
     #[test]
+    fn signal_counts_separate_frames_from_callbacks() {
+        let c = SignalCounters::default();
+        c.add([1, 0], [0, 7], 128);
+        c.add([0, 3], [4, 0], 0);
+        c.add([0, 0], [0, 0], 1);
+        assert_eq!(
+            c.read(),
+            SignalStats {
+                nonfinite: [1, 3],
+                above_unity: [4, 7],
+                missed_blocks: 2,
+                missed_frames: 129
+            }
+        );
+    }
+
+    #[test]
     fn meters_stereo_and_resets_without_reusing_old_blocks() {
         let (meter, mut tx, mut rx) = Analyzer::new();
         let mut left = [0.5; 300];
@@ -161,7 +226,9 @@ mod tests {
             assert_eq!(s.frames, 300);
             assert_eq!(s.peak, [0.5, 0.25]);
             assert_eq!(s.squares, [75.0, 18.75]);
+            assert_eq!(s.sum, [150.0, -75.0]);
         }
+        assert!(meter.status().contains("DC +0.500/-0.250"));
         meter.capture(&mut tx, &mut [&mut left, &mut right]);
         meter.set_enabled(false);
         meter.set_enabled(true);

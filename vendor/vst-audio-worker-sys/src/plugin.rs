@@ -352,8 +352,8 @@ impl Vst2Plugin {
     /// Many plugins derive the length from the sample rate and their current
     /// parameters, so query after [`Self::configure`] and any state restore. A
     /// call during processing waits for the block to finish, like every other
-    /// control call. This is a worker-side query; the protocol and the
-    /// application API do not carry it yet.
+    /// control call. The worker forwards the result to the application, mapping
+    /// an unknown VST2 value to zero at the VST3 wrapper boundary.
     pub fn tail_samples(&self) -> Option<u32> {
         let control = self.shared.control();
         tail_from_reply(control.call(GET_TAIL_SAMPLES, 0, 0, std::ptr::null_mut(), 0.0))
@@ -840,6 +840,10 @@ impl Vst2Plugin {
         Ok(())
     }
     pub fn idle(&mut self) {
+        #[cfg(windows)]
+        if self.editor.is_none() {
+            EditorWindow::pump_messages();
+        }
         if let Some(editor) = &self.editor {
             let _dpi = editor_scaling::scope(editor);
             let control = self.shared.calls();

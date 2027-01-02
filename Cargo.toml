@@ -1,7 +1,7 @@
 [workspace]
 resolver = "2"
 members = ["wrapper", "fixture", "shell", "engine", "probe"]
-exclude = ["vendor/vst-audio", "vendor/vst-audio-worker-sys"]
+exclude = ["vendor/vst-audio", "vendor/vst-audio-worker-sys", "vendor/vst-audio-protocol", "vendor/vst-audio-worker-runtime", "vendor/vst-audio-ring"]
 
 [workspace.package]
 version = "0.1.0"
@@ -19,3 +19,6 @@ vst-audio-ring = { git = "https://github.com/115dkk/vst-audio", rev = "126cee594
 vst-audio-worker-sys = { path = "vendor/vst-audio-worker-sys" }
 
 vst-audio = { path = "vendor/vst-audio" }
+vst-audio-protocol = { path = "vendor/vst-audio-protocol" }
+vst-audio-worker-runtime = { path = "vendor/vst-audio-worker-runtime" }
+vst-audio-ring = { path = "vendor/vst-audio-ring" }

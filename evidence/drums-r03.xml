@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<drums setup_sha256="dc417096dd46d95461fb77a0585ceb941a32f6b3c8ad67c275433c308dff5b7d" template_sha256="93fab5b47d00c763389c3d2f18723ce42b988c10a43eedb6435a2860562102d5" score_sha256="74d9fb71bdef6e7cb78d515f5f5b443e612f6724af1b5ae793ec3f13a81f116e">
+  <case name="TR-808" cid="7519db54e0c17745806ad183dd44c1bc">
+    <run mode="stock" frames="107100" width="2" channels="2" rate="44100" pcm_sha256="f5b0ed60e5098371c63dbc74f7b5730b2221508be9ff04f2bc8caa49d23314ae" helper="False" sync_after_exit="False" loaded="False" remaining="0" peak="11738" first_frame="10" window_peaks="5053,10036,7730,6454,8680,11738,6239,2599" />
+    <run mode="wrapped" frames="112809" width="2" channels="2" rate="44100" pcm_sha256="57161f4ac3de455715fc8e379fa6c0e408f1fcc50f3a8d6761eb66070a5d80fa" helper="True" sync_after_exit="True" loaded="True" remaining="0" peak="11657" first_frame="9" window_peaks="5258,10654,7432,6617,8689,11657,6374,2756" />
+  </case>
+  <case name="TR-606" cid="14ff5ca72dd4714d92e5f0bc285d2efb">
+    <run mode="stock" frames="96272" width="2" channels="2" rate="44100" pcm_sha256="31c5966407ab37d05952ee9aec3e07629481363d95f3a5444cdb94d19eab6496" helper="False" sync_after_exit="False" loaded="False" remaining="0" peak="22830" first_frame="11" window_peaks="11460,20820,12588,22408,11898,19543,12232,22830" />
+    <run mode="wrapped" frames="98241" width="2" channels="2" rate="44100" pcm_sha256="23b04832ca40b56964ba572650228ff988eef3633af83cc99c83461d27e9277b" helper="True" sync_after_exit="True" loaded="True" remaining="0" peak="23294" first_frame="11" window_peaks="11272,19842,13228,21641,11560,19530,12116,23294" />
+  </case>
+  <case name="TR-707" cid="a5b9717cbcadee4694ef643a685c4041">
+    <run mode="stock" frames="75797" width="2" channels="2" rate="44100" pcm_sha256="55d2f89393d5efbeb1ffb303d73b8ab88a5b9daeb5d4514df75bcbb908ca80f6" helper="False" sync_after_exit="False" loaded="False" remaining="0" peak="12795" first_frame="20" window_peaks="11207,12232,12795,11442,11040,12053,12478,5503" />
+    <run mode="wrapped" frames="75994" width="2" channels="2" rate="44100" pcm_sha256="0a71c17787bcfa2a20dc9d82cc76426d1b8d40d2e8e628cf27eab96aaf36afc5" helper="True" sync_after_exit="True" loaded="True" remaining="0" peak="12795" first_frame="20" window_peaks="11207,12232,12795,11442,11040,12053,12478,5503" />
+  </case>
+  <case name="TR-727" cid="305042b0a813614896fe26016b698fd9">
+    <run mode="stock" frames="75797" width="2" channels="2" rate="44100" pcm_sha256="c75e0e1a23cf8c4af60c37b7ad51a458e500911560130570c14a0190b2de0cb8" helper="False" sync_after_exit="False" loaded="False" remaining="0" peak="11526" first_frame="58" window_peaks="6310,8556,3963,11526,4423,8521,2686,7796" />
+    <run mode="wrapped" frames="77766" width="2" channels="2" rate="44100" pcm_sha256="46dfe4344578b856d3e8ff458fb5b750f21d605354ec7426cd37783f5a06c31c" helper="True" sync_after_exit="True" loaded="True" remaining="0" peak="11526" first_frame="58" window_peaks="6310,8562,3795,11526,4422,8491,2722,7800" />
+  </case>
+  <case name="TR-909" cid="6bf6e591ec71f8498c4e32bf03b26562">
+    <run mode="stock" frames="109069" width="2" channels="2" rate="44100" pcm_sha256="a514f852318915f2c447da636eef7c7427cc867fdc5b8050f99d584297bda91f" helper="False" sync_after_exit="False" loaded="False" remaining="0" peak="12286" first_frame="16" window_peaks="6155,10929,12039,2221,12286,10929,10898,2122" />
+    <run mode="wrapped" frames="113794" width="2" channels="2" rate="44100" pcm_sha256="8c8bb8eb5ce0cd259817f5aea4bf4d2a6c430ac03a96a24eb6e624e050864b2f" helper="True" sync_after_exit="True" loaded="True" remaining="0" peak="12055" first_frame="16" window_peaks="6010,10843,11506,2305,12055,11123,11739,2308" />
+  </case>
+</drums>

@@ -38,6 +38,7 @@ if ($Editor) {
     $cases += @{ Name="packaged-editor-latency"; Exe=$uiProbe; Args=@($module,$fixture); Latency="64" }
     $cases += @{ Name="packaged-editor-delayed-fixture"; Exe=$uiProbe; Args=@($module,$fixtureDelayed); ExpectedLatency="512" }
     $cases += @{ Name="embedded-worker-editor"; Exe=$engineEditor; Args=@($fixture) }
+    $cases += @{ Name="compact-editor-capture"; Exe=$uiProbe; Args=@($moduleFx); Compact=$true }
 }
 if ($Record) {
     $outDir = Join-Path $root ("evidence/fixture-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
@@ -53,6 +54,15 @@ foreach ($case in $cases) {
     foreach ($arg in $case.Args) { $info.ArgumentList.Add($arg) }
     foreach ($key in @("FL_FIXTURE_FAULT","FL_FIXTURE_LATENCY","FL_FIXTURE_CAPTURE","FL_FIXTURE_CAPTURE_FRAMES","FL_FIXTURE_CAPTURE_TRIGGER","FL_WRAPPER_PLUGIN","FL_WRAPPER_CLASS_ID","FL_WRAPPER_TRACE","FL_WRAPPER_HEADLESS_ANALYSIS","FL_WRAPPER_WORKER","FL_WRAPPER_VST3_PATHS","FL_PROBE_CATALOG","FL_PROBE_EXPECT_LATENCY")) {
         $info.Environment.Remove($key) | Out-Null
+    }
+    foreach ($key in @("FL_PROBE_COMPACT", "FL_PROBE_NATIVE_GUI", "FL_PROBE_SLOW_GUI", "FL_PROBE_DPI", "FL_FIXTURE_QUEUE")) {
+        $info.Environment.Remove($key) | Out-Null
+    }
+    if ($case.Compact) {
+        $info.Environment["FL_FIXTURE_QUEUE"] = "1"
+        $info.Environment["FL_PROBE_COMPACT"] = "1"
+        $info.Environment["FL_WRAPPER_PLUGIN"] = Join-Path $fixtureFx "Contents/x86_64-win/FL Wrapper Test Effect.vst3"
+        $info.Environment["FL_WRAPPER_CLASS_ID"] = "53544c4610540201a174824101000002"
     }
     if ($case.Fault) { $info.Environment["FL_FIXTURE_FAULT"] = $case.Fault }
     if ($case.Latency) { $info.Environment["FL_FIXTURE_LATENCY"] = $case.Latency }

@@ -5,7 +5,7 @@ import argparse
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "evidence/render-final.xml"
+SOURCE = ROOT / "evidence/render-gui-final.xml"
 OUTPUT = ROOT / "docs/benchmark.svg"
 
 
@@ -48,7 +48,7 @@ def render() -> str:
 <text x="30" y="35" fill="#ffffff" font-size="21" font-weight="600">FL Studio · Kontakt 8</text>
 <text x="30" y="58" fill="#a9bbcf" font-size="13">Медиана трёх запусков на вариант</text>
 <text x="30" y="91" fill="#ffffff" font-weight="600">Полный цикл FL</text>
-{bars(0, 105, 30)}
+{bars(0, 105, 10)}
 <text x="30" y="218" fill="#ffffff" font-weight="600">Запись WAV</text>
 {bars(1, 232, 5)}
 <text x="30" y="326" fill="#a9bbcf" font-size="12">Шкалы панелей различаются. Кэш ОС не контролировался.</text>

@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<editor_soak date="2027-01-01" cycles="100" setup_sha256="dc417096dd46d95461fb77a0585ceb941a32f6b3c8ad67c275433c308dff5b7d" probe_sha256="632eb913f0ab139c298d48594bdef0a159befeff1e9b6ff81e3c6603a0b8f76f">
+  <case mode="fixture" status="pass" name="fixture">
+    <process role="host" ui_changes="0:3:oleacc,textinputframework,coremessaging,msctf,imm32">
+      <gdi start="9" end="9" peak="9" />
+      <user start="19" end="19" peak="19" />
+      <handles start="181" end="182" peak="182" />
+      <private start="3485696" end="3702784" peak="3723264" />
+    </process>
+  </case>
+  <case mode="native" status="pass" idle_checks="200" idle_responses="400" name="fixture-native">
+    <process role="host" ui_changes="0:2:msctf,imm32">
+      <gdi start="6" end="6" peak="6" />
+      <user start="5" end="5" peak="5" />
+      <handles start="114" end="114" peak="114" />
+      <private start="2449408" end="2367488" peak="2457600" />
+    </process>
+    <process role="worker">
+      <gdi start="0" end="0" peak="0" />
+      <user start="3" end="3" peak="3" />
+      <handles start="120" end="120" peak="120" />
+      <private start="5066752" end="4968448" peak="5066752" />
+    </process>
+  </case>
+</editor_soak>

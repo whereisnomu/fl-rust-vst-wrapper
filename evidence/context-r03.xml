@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<context_regression protocol="6" scope="isolated synthetic fixture; no FL Studio">
+  <artifact path="target\release\fl-audio-regression.exe" sha256="48fb4961c7a4ab9692d84dcb43247a73acdb9d459f7f4abc42e28e0b4d35fcd2" />
+  <artifact path="target\context-test\fl-probe.exe" sha256="1960040685e1707647a67aac613971b64022147c1b8cf69c006b88c05d233e4a" />
+  <artifact path="target\context-test\fl-wrapper-worker.exe" sha256="af8d524a8d9f89b8d906c42646c248971da9c4a253c7668ec3b01dc882284d94" />
+  <artifact path="target\context-test\fl-wrapper-worker-x86.exe" sha256="4389a2aad9ce815591005264579bca29b298f746589986d33542f48a4510257d" />
+  <artifact path="target\context-test\wrapper\FL Rust Wrapper Effect.vst3\Contents\x86_64-win\FL Rust Wrapper Effect.vst3" sha256="04fdb4d6b413817f5c46816bfc7fd83f5ff705918cf9f29ccbb4c0adfd493010" />
+  <artifact path="target\context-test\test64\Context Observer.vst3\Contents\x86_64-win\Context Observer.vst3" sha256="884be0258218602dbef47bc228800d5891efe0a28da286d2430c530023aa49d9" />
+  <artifact path="target\context-test\test32\Context Observer.vst3\Contents\x86-win\Context Observer.vst3" sha256="edb10e8dc8618f2047a9ff9a9c3826e0303b91217ee46abe58fa1fcac92b09f0" />
+  <artifact path="target\context-test\wrapper\FL Rust Wrapper Effect.vst3\Contents\x86_64-win\fl-wrapper-worker.exe" sha256="af8d524a8d9f89b8d906c42646c248971da9c4a253c7668ec3b01dc882284d94" />
+  <artifact path="target\context-test\wrapper\FL Rust Wrapper Effect.vst3\Contents\x86_64-win\fl-wrapper-worker-x86.exe" sha256="4389a2aad9ce815591005264579bca29b298f746589986d33542f48a4510257d" />
+  <run architecture="64" mode="worker" result="pass" expected="contexts=5 null=2 empty=1 partial=1 full=1 missed_frames=0" />
+  <run architecture="64" mode="nested" result="pass" expected="context_chain=pass cases=5 null=2 empty=1 partial=1 full=1" />
+  <run architecture="32" mode="worker" result="pass" expected="contexts=5 null=2 empty=1 partial=1 full=1 missed_frames=0" />
+  <run architecture="32" mode="nested" result="pass" expected="context_chain=pass cases=5 null=2 empty=1 partial=1 full=1" />
+  <vst2_followup source_revision="126cee594d2ace9378408e67b0813e32a42237b3" fixture_sha256="780d13d0b6cfbef9e4d37349e514bf7e44b2ba577a75e22b8312bce8548aa471" advanced_sha256="4bda630906dfb560b4da7a29898a3ced339a4ef0b372a5d2340a7e09b6f5fb7b" worker_sha256="597bd9f9d4a4b35b362a2571e4a8cf5ca80edc68f8513ba09e1e16e27d3e3ad7" probe_sha256="70a3585905ad8db44c88f306ac0a4355b0088f2c5765467b2ed8ef11d7f04c50" plugin="SNESVerb VST2 x64" plugin_sha256="0a096ae65bc24c4fe55e3c7b88ea411cbb7b521e9611f1dadd3a778b02123d26" lifecycle="4/4" no_alloc="4/4" worker_smoke="pass; finite signal; missed_frames=0" fixture_worker="unsupported layout 2 in / 6 out">Lifecycle и no_alloc выполнялись внутри тестового процесса, SNESVerb — через отдельный worker. Отсутствие контекста внутри реального VST2 и FL этим не подтверждено.</vst2_followup>
+</context_regression>

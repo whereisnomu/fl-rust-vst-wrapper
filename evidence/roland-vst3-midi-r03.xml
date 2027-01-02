@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<d50_preparation component_sha256="315ea91afd19697214808eee356a9e6c790424e5e43becab9f73cdc81571b30f" worker_sha256="28a942384eb961f8f67316cbc35ad9e069538e6d0d38f0f57acb6afdba2db6da" wrapper_sha256="dfe30f1f41bf3e3d4595dece328c2197a8791912f4a9f593008f1089a7218930" lead_frames="4725" note_ticks="24" scope="diagnostic offline VST3 input list immediately before processor call" limitations="Native D-50 MIDI not captured; list not observed inside plugin; diagnostic file I/O in offline callback may affect timing; no realtime conclusion.">
+  <run name="stock" project_sha256="f1f52b118b942d9ab3c2c2bc4d8de46d5ffffdb434c682181a84808634f7eecb" pcm_sha256="f54db10766ac2c61f7ddaa3ffc186131ba3360731fc0a0a3ebec233aead73d76" last_above_512="62913" frames="164588" note_peak="6658" attack_frame="1602" attack_valid="true" worker_path_observed="false" />
+  <run name="enabled" project_sha256="03034238890675d178d093b1d400b3b3491813f46d3e4fd13a4c4c7a80a34c7d" pcm_sha256="a747848f3614775d57749502ae72915cde722af30e5ed02e18226dbb38cccbeb" last_above_512="73637" frames="166359" note_peak="6866" attack_frame="1640" attack_valid="true" worker_path_observed="true" preparation_frames_observed="4410" missed_frames="0">
+    <midi position="4725" offset="0" status="144" note="36" velocity="100" present="true" playing="true" />
+    <midi position="9450" offset="0" status="128" note="36" velocity="64" present="true" playing="true" />
+    <vst3_midi position="4725" offset="0" type="0" bus="0" channel="0" pitch="36" velocity="0.787401557" />
+    <vst3_midi position="9450" offset="0" type="1" bus="0" channel="0" pitch="36" velocity="0.503937006" />
+  </run>
+  <run name="disabled" project_sha256="03034238890675d178d093b1d400b3b3491813f46d3e4fd13a4c4c7a80a34c7d" pcm_sha256="3ee888080f9487e3c10e8063a4d3f533a02d687024fe1dcc9a456eb1e71159da" last_above_512="62893" frames="164588" note_peak="6513" attack_frame="1595" attack_valid="true" worker_path_observed="true" preparation_frames_observed="0" missed_frames="0">
+    <midi position="4725" offset="0" status="144" note="36" velocity="100" present="true" playing="true" />
+    <midi position="9450" offset="0" status="128" note="36" velocity="64" present="true" playing="true" />
+    <vst3_midi position="4725" offset="0" type="0" bus="0" channel="0" pitch="36" velocity="0.787401557" />
+    <vst3_midi position="9450" offset="0" type="1" bus="0" channel="0" pitch="36" velocity="0.503937006" />
+  </run>
+  <run name="enabled-repeat" project_sha256="03034238890675d178d093b1d400b3b3491813f46d3e4fd13a4c4c7a80a34c7d" pcm_sha256="ef0b5424391ed0cf47a83c8b0ef6c8afb0c5ee609c49cad410c9a7cf9111499f" last_above_512="73953" frames="170100" note_peak="6694" attack_frame="1596" attack_valid="true" worker_path_observed="true" preparation_frames_observed="4410" missed_frames="0">
+    <midi position="4725" offset="0" status="144" note="36" velocity="100" present="true" playing="true" />
+    <midi position="9450" offset="0" status="128" note="36" velocity="64" present="true" playing="true" />
+    <vst3_midi position="4725" offset="0" type="0" bus="0" channel="0" pitch="36" velocity="0.787401557" />
+    <vst3_midi position="9450" offset="0" type="1" bus="0" channel="0" pitch="36" velocity="0.503937006" />
+  </run>
+  <run name="disabled-repeat" project_sha256="03034238890675d178d093b1d400b3b3491813f46d3e4fd13a4c4c7a80a34c7d" pcm_sha256="02f7a58fa50d5b7499b060917957373dd0d1ae2ffb2b0f77fbbef79158970e19" last_above_512="64241" frames="169706" note_peak="6502" attack_frame="1595" attack_valid="true" worker_path_observed="true" preparation_frames_observed="0" missed_frames="0">
+    <midi position="4725" offset="0" status="144" note="36" velocity="100" present="true" playing="true" />
+    <midi position="9450" offset="0" status="128" note="36" velocity="64" present="true" playing="true" />
+    <vst3_midi position="4725" offset="0" type="0" bus="0" channel="0" pitch="36" velocity="0.787401557" />
+    <vst3_midi position="9450" offset="0" type="1" bus="0" channel="0" pitch="36" velocity="0.503937006" />
+  </run>
+</d50_preparation>

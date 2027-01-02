@@ -1,0 +1,290 @@
+<history plugin="Purity_x64" cycles="16" probe_sha256="f82ea11b9a9b63887509b2e8a9ecf08a980b34969b97c53fe10422be9ac4746f" setup_sha256="72029292750519cb2f16ac4ccf88e10c48a2f1a4a0e77aa6f6ac4e6b65f8aab0">
+  <run number="1">
+    <sample index="0" role="host" gdi="6" user="5" handles="113" private="2772992" />
+    <sample index="0" role="worker" gdi="164" user="2" handles="212" private="89706496" />
+    <sample index="1" role="host" gdi="6" user="5" handles="114" private="2744320" />
+    <sample index="1" role="worker" gdi="164" user="2" handles="212" private="89706496" />
+    <sample index="2" role="host" gdi="6" user="5" handles="114" private="2744320" />
+    <sample index="2" role="worker" gdi="164" user="2" handles="212" private="89706496" />
+    <sample index="3" role="host" gdi="6" user="5" handles="114" private="2748416" />
+    <sample index="3" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="4" role="host" gdi="6" user="5" handles="114" private="2748416" />
+    <sample index="4" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="5" role="host" gdi="6" user="5" handles="114" private="2748416" />
+    <sample index="5" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="6" role="host" gdi="6" user="5" handles="114" private="2748416" />
+    <sample index="6" role="worker" gdi="164" user="2" handles="212" private="89788416" />
+    <sample index="7" role="host" gdi="6" user="5" handles="114" private="2756608" />
+    <sample index="7" role="worker" gdi="164" user="2" handles="212" private="89808896" />
+    <sample index="8" role="host" gdi="6" user="5" handles="114" private="2756608" />
+    <sample index="8" role="worker" gdi="164" user="2" handles="212" private="89808896" />
+    <sample index="9" role="host" gdi="6" user="5" handles="114" private="2756608" />
+    <sample index="9" role="worker" gdi="164" user="2" handles="212" private="89808896" />
+    <sample index="10" role="host" gdi="6" user="5" handles="114" private="2756608" />
+    <sample index="10" role="worker" gdi="164" user="2" handles="212" private="89808896" />
+    <sample index="11" role="host" gdi="6" user="5" handles="114" private="2756608" />
+    <sample index="11" role="worker" gdi="164" user="2" handles="212" private="89808896" />
+    <sample index="12" role="host" gdi="6" user="5" handles="114" private="2756608" />
+    <sample index="12" role="worker" gdi="164" user="2" handles="212" private="89808896" />
+    <sample index="13" role="host" gdi="6" user="5" handles="114" private="2756608" />
+    <sample index="13" role="worker" gdi="164" user="2" handles="212" private="89808896" />
+    <sample index="14" role="host" gdi="6" user="5" handles="114" private="2756608" />
+    <sample index="14" role="worker" gdi="164" user="2" handles="212" private="89808896" />
+    <sample index="15" role="host" gdi="6" user="5" handles="114" private="2756608" />
+    <sample index="15" role="worker" gdi="164" user="2" handles="212" private="89808896" />
+    <case mode="native" status="pass" idle_checks="32" idle_responses="32">
+      <process role="host" ui_changes="0:2:msctf,imm32">
+        <gdi start="6" end="6" peak="6" />
+        <user start="5" end="5" peak="5" />
+        <handles start="114" end="114" peak="114" />
+        <private start="2748416" end="2756608" peak="2772992" />
+      </process>
+      <process role="worker">
+        <gdi start="164" end="164" peak="164" />
+        <user start="2" end="2" peak="2" />
+        <handles start="212" end="212" peak="212" />
+        <private start="89714688" end="89808896" peak="89808896" />
+      </process>
+    </case>
+  </run>
+  <run number="2">
+    <sample index="0" role="host" gdi="6" user="5" handles="113" private="2805760" />
+    <sample index="0" role="worker" gdi="164" user="2" handles="212" private="89587712" />
+    <sample index="1" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="1" role="worker" gdi="164" user="2" handles="212" private="89595904" />
+    <sample index="2" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="2" role="worker" gdi="164" user="2" handles="212" private="89595904" />
+    <sample index="3" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="3" role="worker" gdi="164" user="2" handles="212" private="89600000" />
+    <sample index="4" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="4" role="worker" gdi="164" user="2" handles="212" private="89608192" />
+    <sample index="5" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="5" role="worker" gdi="164" user="2" handles="212" private="89608192" />
+    <sample index="6" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="6" role="worker" gdi="164" user="2" handles="212" private="89608192" />
+    <sample index="7" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="7" role="worker" gdi="164" user="2" handles="212" private="89628672" />
+    <sample index="8" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="8" role="worker" gdi="164" user="2" handles="212" private="89628672" />
+    <sample index="9" role="host" gdi="6" user="5" handles="113" private="2805760" />
+    <sample index="9" role="worker" gdi="164" user="2" handles="212" private="89636864" />
+    <sample index="10" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="10" role="worker" gdi="164" user="2" handles="212" private="89636864" />
+    <sample index="11" role="host" gdi="6" user="5" handles="113" private="2805760" />
+    <sample index="11" role="worker" gdi="164" user="2" handles="212" private="89636864" />
+    <sample index="12" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="12" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="13" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="13" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="14" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="14" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="15" role="host" gdi="6" user="5" handles="114" private="2805760" />
+    <sample index="15" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <case mode="native" status="pass" idle_checks="32" idle_responses="32">
+      <process role="host" ui_changes="0:2:msctf,imm32">
+        <gdi start="6" end="6" peak="6" />
+        <user start="5" end="5" peak="5" />
+        <handles start="114" end="114" peak="114" />
+        <private start="2805760" end="2805760" peak="2805760" />
+      </process>
+      <process role="worker">
+        <gdi start="164" end="164" peak="164" />
+        <user start="2" end="2" peak="2" />
+        <handles start="212" end="212" peak="212" />
+        <private start="89608192" end="89714688" peak="89714688" />
+      </process>
+    </case>
+  </run>
+  <run number="3">
+    <sample index="0" role="host" gdi="6" user="5" handles="113" private="2789376" />
+    <sample index="0" role="worker" gdi="164" user="2" handles="212" private="89583616" />
+    <sample index="1" role="host" gdi="6" user="5" handles="114" private="2760704" />
+    <sample index="1" role="worker" gdi="164" user="2" handles="212" private="89591808" />
+    <sample index="2" role="host" gdi="6" user="5" handles="114" private="2760704" />
+    <sample index="2" role="worker" gdi="164" user="2" handles="212" private="89591808" />
+    <sample index="3" role="host" gdi="6" user="5" handles="114" private="2760704" />
+    <sample index="3" role="worker" gdi="164" user="2" handles="212" private="89600000" />
+    <sample index="4" role="host" gdi="6" user="5" handles="114" private="2760704" />
+    <sample index="4" role="worker" gdi="164" user="2" handles="212" private="89604096" />
+    <sample index="5" role="host" gdi="6" user="5" handles="114" private="2760704" />
+    <sample index="5" role="worker" gdi="164" user="2" handles="212" private="89604096" />
+    <sample index="6" role="host" gdi="9" user="14" handles="161" private="3330048" />
+    <sample index="6" role="worker" gdi="164" user="2" handles="212" private="89612288" />
+    <sample index="7" role="host" gdi="9" user="14" handles="161" private="3448832" />
+    <sample index="7" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <sample index="8" role="host" gdi="9" user="14" handles="161" private="3448832" />
+    <sample index="8" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="9" role="host" gdi="9" user="14" handles="161" private="3448832" />
+    <sample index="9" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="10" role="host" gdi="9" user="14" handles="161" private="3448832" />
+    <sample index="10" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="11" role="host" gdi="9" user="14" handles="161" private="3125248" />
+    <sample index="11" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="12" role="host" gdi="9" user="16" handles="161" private="3125248" />
+    <sample index="12" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="13" role="host" gdi="9" user="14" handles="160" private="3125248" />
+    <sample index="13" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="14" role="host" gdi="9" user="14" handles="161" private="3125248" />
+    <sample index="14" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <sample index="15" role="host" gdi="9" user="16" handles="161" private="3125248" />
+    <sample index="15" role="worker" gdi="164" user="2" handles="212" private="89714688" />
+    <case mode="native" status="growth" idle_checks="32" idle_responses="32">
+      <process role="host" ui_changes="0:2:msctf,imm32|6:3:textinputframework,coremessaging,msctf,imm32">
+        <gdi start="6" end="9" peak="9" samples="6,6,6,6,6,6,9,9,9,9,9,9,9,9,9,9" />
+        <user start="5" end="14" peak="16" samples="5,5,5,5,5,5,14,14,14,14,14,14,16,14,14,16" />
+        <handles start="114" end="161" peak="161" samples="113,114,114,114,114,114,161,161,161,161,161,161,161,160,161,161" />
+        <private start="2760704" end="3125248" peak="3448832" />
+      </process>
+      <process role="worker">
+        <gdi start="164" end="164" peak="164" />
+        <user start="2" end="2" peak="2" />
+        <handles start="212" end="212" peak="212" />
+        <private start="89604096" end="89714688" peak="89714688" />
+      </process>
+    </case>
+  </run>
+  <run number="4">
+    <sample index="0" role="host" gdi="9" user="16" handles="160" private="3248128" />
+    <sample index="0" role="worker" gdi="164" user="2" handles="212" private="89604096" />
+    <sample index="1" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="1" role="worker" gdi="164" user="2" handles="212" private="89624576" />
+    <sample index="2" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="2" role="worker" gdi="164" user="2" handles="212" private="89624576" />
+    <sample index="3" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="3" role="worker" gdi="164" user="2" handles="212" private="89624576" />
+    <sample index="4" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="4" role="worker" gdi="164" user="2" handles="212" private="89624576" />
+    <sample index="5" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="5" role="worker" gdi="164" user="2" handles="212" private="89624576" />
+    <sample index="6" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="6" role="worker" gdi="164" user="2" handles="212" private="89624576" />
+    <sample index="7" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="7" role="worker" gdi="164" user="2" handles="212" private="89645056" />
+    <sample index="8" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="8" role="worker" gdi="164" user="2" handles="212" private="89726976" />
+    <sample index="9" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="9" role="worker" gdi="164" user="2" handles="212" private="89726976" />
+    <sample index="10" role="host" gdi="9" user="14" handles="161" private="3342336" />
+    <sample index="10" role="worker" gdi="164" user="2" handles="212" private="89726976" />
+    <sample index="11" role="host" gdi="9" user="14" handles="160" private="3112960" />
+    <sample index="11" role="worker" gdi="164" user="2" handles="212" private="89726976" />
+    <sample index="12" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="12" role="worker" gdi="164" user="2" handles="212" private="89726976" />
+    <sample index="13" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="13" role="worker" gdi="164" user="2" handles="212" private="89726976" />
+    <sample index="14" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="14" role="worker" gdi="164" user="2" handles="212" private="89726976" />
+    <sample index="15" role="host" gdi="9" user="14" handles="161" private="3112960" />
+    <sample index="15" role="worker" gdi="164" user="2" handles="212" private="89726976" />
+    <case mode="native" status="pass" idle_checks="32" idle_responses="32">
+      <process role="host" ui_changes="0:3:textinputframework,coremessaging,msctf,imm32">
+        <gdi start="9" end="9" peak="9" />
+        <user start="14" end="14" peak="16" />
+        <handles start="161" end="161" peak="161" />
+        <private start="3112960" end="3112960" peak="3342336" />
+      </process>
+      <process role="worker">
+        <gdi start="164" end="164" peak="164" />
+        <user start="2" end="2" peak="2" />
+        <handles start="212" end="212" peak="212" />
+        <private start="89624576" end="89726976" peak="89726976" />
+      </process>
+    </case>
+  </run>
+  <run number="5">
+    <sample index="0" role="host" gdi="6" user="5" handles="113" private="2781184" />
+    <sample index="0" role="worker" gdi="164" user="2" handles="212" private="89591808" />
+    <sample index="1" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="1" role="worker" gdi="164" user="2" handles="212" private="89600000" />
+    <sample index="2" role="host" gdi="6" user="5" handles="113" private="2752512" />
+    <sample index="2" role="worker" gdi="164" user="2" handles="212" private="89600000" />
+    <sample index="3" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="3" role="worker" gdi="164" user="2" handles="212" private="89604096" />
+    <sample index="4" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="4" role="worker" gdi="164" user="2" handles="212" private="89604096" />
+    <sample index="5" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="5" role="worker" gdi="164" user="2" handles="212" private="89612288" />
+    <sample index="6" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="6" role="worker" gdi="164" user="2" handles="212" private="89612288" />
+    <sample index="7" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="7" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <sample index="8" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="8" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <sample index="9" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="9" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <sample index="10" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="10" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <sample index="11" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="11" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <sample index="12" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="12" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <sample index="13" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="13" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <sample index="14" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="14" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <sample index="15" role="host" gdi="6" user="5" handles="114" private="2752512" />
+    <sample index="15" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <case mode="native" status="pass" idle_checks="32" idle_responses="32">
+      <process role="host" ui_changes="0:2:msctf,imm32">
+        <gdi start="6" end="6" peak="6" />
+        <user start="5" end="5" peak="5" />
+        <handles start="114" end="114" peak="114" />
+        <private start="2752512" end="2752512" peak="2781184" />
+      </process>
+      <process role="worker">
+        <gdi start="164" end="164" peak="164" />
+        <user start="2" end="2" peak="2" />
+        <handles start="212" end="212" peak="212" />
+        <private start="89612288" end="89632768" peak="89632768" />
+      </process>
+    </case>
+  </run>
+  <run number="6">
+    <sample index="0" role="host" gdi="6" user="5" handles="113" private="2732032" />
+    <sample index="0" role="worker" gdi="164" user="2" handles="212" private="89583616" />
+    <sample index="1" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="1" role="worker" gdi="164" user="2" handles="212" private="89583616" />
+    <sample index="2" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="2" role="worker" gdi="164" user="2" handles="212" private="89583616" />
+    <sample index="3" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="3" role="worker" gdi="164" user="2" handles="212" private="89591808" />
+    <sample index="4" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="4" role="worker" gdi="164" user="2" handles="212" private="89591808" />
+    <sample index="5" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="5" role="worker" gdi="164" user="2" handles="212" private="89591808" />
+    <sample index="6" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="6" role="worker" gdi="164" user="2" handles="212" private="89600000" />
+    <sample index="7" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="7" role="worker" gdi="164" user="2" handles="212" private="89628672" />
+    <sample index="8" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="8" role="worker" gdi="164" user="2" handles="212" private="89628672" />
+    <sample index="9" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="9" role="worker" gdi="164" user="2" handles="212" private="89628672" />
+    <sample index="10" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="10" role="worker" gdi="164" user="2" handles="212" private="89628672" />
+    <sample index="11" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="11" role="worker" gdi="164" user="2" handles="212" private="89628672" />
+    <sample index="12" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="12" role="worker" gdi="164" user="2" handles="212" private="89628672" />
+    <sample index="13" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="13" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <sample index="14" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="14" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <sample index="15" role="host" gdi="6" user="5" handles="114" private="2732032" />
+    <sample index="15" role="worker" gdi="164" user="2" handles="212" private="89632768" />
+    <case mode="native" status="pass" idle_checks="32" idle_responses="32">
+      <process role="host" ui_changes="0:2:msctf,imm32">
+        <gdi start="6" end="6" peak="6" />
+        <user start="5" end="5" peak="5" />
+        <handles start="114" end="114" peak="114" />
+        <private start="2732032" end="2732032" peak="2732032" />
+      </process>
+      <process role="worker">
+        <gdi start="164" end="164" peak="164" />
+        <user start="2" end="2" peak="2" />
+        <handles start="212" end="212" peak="212" />
+        <private start="89591808" end="89632768" peak="89632768" />
+      </process>
+    </case>
+  </run>
+</history>

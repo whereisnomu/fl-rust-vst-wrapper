@@ -1,7 +1,8 @@
 use crate::{
-    MAX_STATE, Preset,
-    analysis::{Analyzer, Block},
+    ExportError, ExportFailure, MAX_STATE, Preset,
+    analysis::{Analyzer, Block, SignalCounters, SignalStats},
     catalog,
+    export::Export,
 };
 use std::{
     cell::UnsafeCell,
@@ -21,8 +22,9 @@ use vst_audio::{
 use vst_audio_ring::Transport;
 
 pub const MAX_PARAMS: usize = 16;
-const MAX_WORKERS: usize = 4;
-static WORKERS: AtomicUsize = AtomicUsize::new(0);
+// Throttle expensive transitions, never the number of playable mixer slots.
+const MAX_TRANSITIONS: usize = 4;
+static TRANSITIONS: AtomicUsize = AtomicUsize::new(0);
 static NEXT_TRACE_ID: AtomicU64 = AtomicU64::new(1);
 const NONE: u32 = u32::MAX;
 // Seven 512-frame quanta plus one reblocking quantum. FL aligned the
@@ -33,13 +35,20 @@ const PARAMETER_PAGE: u16 = 32;
 
 struct Permit;
 impl Permit {
+    // Closing a project may retire many instances at once. Never delay cleanup
+    // behind a load permit. Count all retirements against *new* admissions.
+    fn retiring() -> Self {
+        TRANSITIONS.fetch_add(1, Ordering::AcqRel);
+        Self
+    }
+
     fn acquire() -> Option<Self> {
-        let mut count = WORKERS.load(Ordering::Acquire);
+        let mut count = TRANSITIONS.load(Ordering::Acquire);
         loop {
-            if count >= MAX_WORKERS {
+            if count >= MAX_TRANSITIONS {
                 return None;
             }
-            match WORKERS.compare_exchange_weak(
+            match TRANSITIONS.compare_exchange_weak(
                 count,
                 count + 1,
                 Ordering::AcqRel,
@@ -53,17 +62,21 @@ impl Permit {
 }
 impl Drop for Permit {
     fn drop(&mut self) {
-        WORKERS.fetch_sub(1, Ordering::AcqRel);
+        TRANSITIONS.fetch_sub(1, Ordering::AcqRel);
     }
 }
 
 #[derive(Clone)]
 struct Desired {
     preset: Preset,
+    // Revision of the last explicit selection/restore, even for the same path.
+    preset_revision: u64,
     rate: u32,
     frames: u32,
     offline: bool,
     configured: bool,
+    // Last report for this selection, retained across buffer-only changes.
+    plugin_latency: u32,
 }
 #[derive(PartialEq)]
 struct WarmKey(
@@ -116,7 +129,9 @@ fn checkout(key: Option<&WarmKey>) -> Option<(LoadTask, Permit)> {
 
 // Only pristine workers enter the slot. The pinned background thread owns eviction.
 fn prime(key: WarmKey, worker: PathBuf, d: Desired) {
-    if WORKERS.load(Ordering::Acquire) >= MAX_WORKERS - 1 || WARMING.swap(true, Ordering::AcqRel) {
+    if TRANSITIONS.load(Ordering::Acquire) >= MAX_TRANSITIONS - 1
+        || WARMING.swap(true, Ordering::AcqRel)
+    {
         return;
     }
     struct Guard;
@@ -153,7 +168,7 @@ fn prime(key: WarmKey, worker: PathBuf, d: Desired) {
                     return;
                 }
                 if start.elapsed() >= Duration::from_secs(8)
-                    || WORKERS.load(Ordering::Acquire) >= MAX_WORKERS
+                    || TRANSITIONS.load(Ordering::Acquire) >= MAX_TRANSITIONS
                     || ctl.status() != Status::Running
                 {
                     let (_, i, _permit) = slot.take().unwrap();
@@ -169,20 +184,35 @@ fn prime(key: WarmKey, worker: PathBuf, d: Desired) {
         });
 }
 struct Shared {
+    track_dry: bool,
+    signal: SignalCounters,
+    bypass: AtomicBool,
+    hard_clip: AtomicBool,
     analyzer: Arc<Analyzer>,
     desired: Mutex<Desired>,
     revision: AtomicU64,
+    // A terminal error belongs to one setup only. A retry gets a new revision.
+    failed_revision: AtomicU64,
     closing: AtomicBool,
     stopped: AtomicBool,
     ready: AtomicBool,
     parameters_ready: AtomicBool,
     worker_pid: AtomicU32,
     latency: AtomicU32,
+    tail: AtomicU32,
     ids: [AtomicU32; MAX_PARAMS],
     values: [AtomicU64; MAX_PARAMS],
     pending: [AtomicBool; MAX_PARAMS],
+    pending_values: [AtomicU64; MAX_PARAMS],
+    controller_values: [AtomicU64; MAX_PARAMS],
+    controller_pending: [AtomicBool; MAX_PARAMS],
     staged: [AtomicBool; MAX_PARAMS],
     status: Mutex<String>,
+    editor_error: Mutex<Option<String>>,
+    parameter_error: Mutex<Option<String>>,
+    // Per instance only. Do not retry a native view that lost its worker.
+    failed_view: AtomicBool,
+    close_editor_pending: AtomicBool,
     dirty: AtomicBool,
     classes: Mutex<Vec<([u8; 16], String)>>,
     catalog: Mutex<Vec<String>>,
@@ -214,6 +244,9 @@ struct AudioState {
     zero: Vec<f32>,
     aux: [Vec<f32>; 2],
     offline_revision: Option<u64>,
+    offline_attempt: u64,
+    offline_plugin: PathBuf,
+    offline_frames: u64,
     offline_failed: bool,
     position: i64,
 }
@@ -221,6 +254,7 @@ struct AudioState {
 /// Audio calls for one instance must be serialized by the host, as required by VST3.
 /// Control and worker ownership stay on the control thread.
 pub struct WrapperEngine {
+    export: Export,
     shared: Arc<Shared>,
     commands: mpsc::SyncSender<UiCommand>,
     audio: UnsafeCell<AudioState>,
@@ -255,9 +289,118 @@ fn callback_window(frames: u32) -> u32 {
 fn status(shared: &Shared, text: impl Into<String>) {
     *shared.status.lock().unwrap_or_else(|e| e.into_inner()) = text.into();
 }
-fn change(shared: &Shared, update: impl FnOnce(&mut Desired)) {
+fn terminal_error(shared: &Shared, revision: u64, message: impl Into<String>) {
+    status(shared, message);
+    shared.failed_revision.store(revision, Ordering::Release);
+}
+// VST loaders require an absolute module path. Keep empty paths as the
+// unselected sentinel and avoid canonicalize's extended Windows path prefix.
+fn absolute_plugin_path(path: PathBuf) -> PathBuf {
+    if path.as_os_str().is_empty() || path.is_absolute() {
+        path
+    } else {
+        std::path::absolute(&path).unwrap_or(path)
+    }
+}
+// Only the non-audio supervisor owns this bounded request ledger. A full ledger
+// applies backpressure to the existing coalescing parameter slots.
+const MAX_PARAMETER_REQUESTS: usize = 128;
+const PARAMETER_REQUEST_TIMEOUT: Duration = Duration::from_secs(10);
+struct ParameterRequests(Vec<(vst_audio::RequestId, usize, Instant)>);
+impl ParameterRequests {
+    fn new() -> Self { Self(Vec::with_capacity(MAX_PARAMETER_REQUESTS)) }
+    fn has_capacity(&self) -> bool { self.0.len() < MAX_PARAMETER_REQUESTS }
+    fn insert(&mut self, id: vst_audio::RequestId, slot: usize) {
+        debug_assert!(self.has_capacity());
+        self.0.push((id, slot, Instant::now()));
+    }
+    fn remove(&mut self, id: vst_audio::RequestId) -> Option<usize> {
+        self.0.iter().position(|(request, _, _)| *request == id)
+            .map(|index| self.0.swap_remove(index).1)
+    }
+    fn expire(&mut self, now: Instant) -> Option<usize> {
+        let mut expired = None;
+        self.0.retain(|(_, slot, started)| {
+            if now.saturating_duration_since(*started) >= PARAMETER_REQUEST_TIMEOUT {
+                expired.get_or_insert(*slot);
+                false
+            } else { true }
+        });
+        expired
+    }
+    fn clear(&mut self) { self.0.clear(); }
+}
+fn report_parameter_error(shared: &Shared, slot: usize, reason: &str) {
+    let mut error = shared.parameter_error.lock().unwrap_or_else(|e| e.into_inner());
+    if error.is_none() {
+        *error = Some(format!("Parameter {}: {}", slot + 1, reason));
+    }
+}
+// Preserve processor edits, then reconcile the controller with the latest host
+// value. Producers never wait for the control thread or the worker queue.
+fn drain_parameter_slot(shared: &Shared, slot: usize, mut send: impl FnMut(Command) -> bool) {
+    let id = shared.ids[slot].load(Ordering::Acquire);
+    if id == NONE { return; }
+    if shared.pending[slot].swap(false, Ordering::AcqRel) {
+        let value = f64::from_bits(shared.pending_values[slot].load(Ordering::Acquire));
+        if !send(Command::SetParameter { id, value }) {
+            shared.pending[slot].store(true, Ordering::Release);
+            return;
+        }
+        // SetParameter also updates the plugin controller. Reconcile even if a
+        // later controller-only edit raced with this full edit.
+        shared.controller_pending[slot].store(true, Ordering::Release);
+    }
+    if shared.controller_pending[slot].swap(false, Ordering::AcqRel) {
+        let value = f64::from_bits(shared.values[slot].load(Ordering::Acquire));
+        if !send(Command::SetControllerParameter { id, value }) {
+            shared.controller_pending[slot].store(true, Ordering::Release);
+        }
+    }
+}
+enum Change {
+    Setup,
+    Preset,
+}
+fn change(shared: &Shared, kind: Change, update: impl FnOnce(&mut Desired)) {
     let mut desired = shared.desired.lock().unwrap_or_else(|e| e.into_inner());
+    let previous = matches!(kind, Change::Preset)
+        .then(|| (desired.preset.plugin.clone(), desired.preset.class_id));
     update(&mut desired);
+    // Unknown until this generation's worker has configured the plugin.
+    shared.tail.store(0, Ordering::Release);
+    if matches!(kind, Change::Preset) {
+        desired.plugin_latency = 0;
+    }
+    shared.latency.store(
+        pipeline(desired.frames).saturating_add(desired.plugin_latency),
+        Ordering::Release,
+    );
+    if previous
+        .is_some_and(|(path, id)| path != desired.preset.plugin || id != desired.preset.class_id)
+    {
+        shared.failed_view.store(false, Ordering::Release);
+    }
+    if matches!(kind, Change::Preset) {
+        desired.preset_revision = shared.revision.load(Ordering::Acquire) + 1;
+        shared.dirty.store(false, Ordering::Release);
+        for i in 0..MAX_PARAMS {
+            shared.staged[i].store(false, Ordering::Release);
+            shared.pending[i].store(false, Ordering::Release);
+            shared.controller_pending[i].store(false, Ordering::Release);
+        }
+    } else {
+        // An edit may still be queued on the old controller at setup time.
+        for i in 0..MAX_PARAMS {
+            if shared.pending[i].load(Ordering::Acquire) {
+                shared.staged[i].store(true, Ordering::Release);
+            }
+        }
+    }
+    *shared
+        .editor_error
+        .lock()
+        .unwrap_or_else(|e| e.into_inner()) = None;
     shared.ready.store(false, Ordering::Release);
     shared.parameters_ready.store(false, Ordering::Release);
     shared.worker_pid.store(0, Ordering::Release);
@@ -272,11 +415,39 @@ fn change(shared: &Shared, update: impl FnOnce(&mut Desired)) {
     shared.revision.fetch_add(1, Ordering::AcqRel);
 }
 
+fn publish_plugin_latency(shared: &Shared, revision: u64, frames: u32) -> bool {
+    let mut desired = shared.desired.lock().unwrap_or_else(|e| e.into_inner());
+    if shared.revision.load(Ordering::Acquire) != revision {
+        return false;
+    }
+    desired.plugin_latency = frames;
+    shared.latency.store(
+        pipeline(desired.frames).saturating_add(frames),
+        Ordering::Release,
+    );
+    true
+}
+
+fn publish_plugin_tail(shared: &Shared, revision: u64, frames: u32) -> bool {
+    let _desired = shared.desired.lock().unwrap_or_else(|e| e.into_inner());
+    if shared.revision.load(Ordering::Acquire) != revision {
+        return false;
+    }
+    shared.tail.store(frames, Ordering::Release);
+    true
+}
+
 impl WrapperEngine {
     pub fn new() -> Self {
-        let plugin = std::env::var_os("FL_WRAPPER_PLUGIN")
-            .map(PathBuf::from)
-            .unwrap_or_default();
+        Self::with_stereo_bypass(false)
+    }
+    /// Opt in before loading. Normal instances need no additional dry history.
+    pub fn with_stereo_bypass(track_dry: bool) -> Self {
+        let plugin = absolute_plugin_path(
+            std::env::var_os("FL_WRAPPER_PLUGIN")
+                .map(PathBuf::from)
+                .unwrap_or_default(),
+        );
         let class_id = std::env::var("FL_WRAPPER_CLASS_ID").ok().and_then(|s| {
             if s.len() != 32 || !s.is_ascii() {
                 return None;
@@ -289,8 +460,13 @@ impl WrapperEngine {
         });
         let (analyzer, analysis_tx, analysis_rx) = Analyzer::new();
         let shared = Arc::new(Shared {
+            track_dry,
+            signal: SignalCounters::default(),
+            bypass: AtomicBool::new(false),
+            hard_clip: AtomicBool::new(std::env::var("FL_WRAPPER_HARD_CLIP").as_deref() == Ok("1")),
             analyzer,
             desired: Mutex::new(Desired {
+                preset_revision: 1,
                 preset: Preset {
                     plugin,
                     class_id,
@@ -300,19 +476,29 @@ impl WrapperEngine {
                 frames: 512,
                 offline: false,
                 configured: false,
+                plugin_latency: 0,
             }),
             revision: AtomicU64::new(1),
+            failed_revision: AtomicU64::new(0),
             closing: AtomicBool::new(false),
             stopped: AtomicBool::new(false),
             ready: AtomicBool::new(false),
             parameters_ready: AtomicBool::new(false),
             worker_pid: AtomicU32::new(0),
             latency: AtomicU32::new(pipeline(512)),
+            tail: AtomicU32::new(0),
             ids: std::array::from_fn(|_| AtomicU32::new(NONE)),
             values: std::array::from_fn(|_| AtomicU64::new(1.0f64.to_bits())),
             pending: std::array::from_fn(|_| AtomicBool::new(false)),
+            pending_values: std::array::from_fn(|_| AtomicU64::new(1.0f64.to_bits())),
+            controller_values: std::array::from_fn(|_| AtomicU64::new(1.0f64.to_bits())),
+            controller_pending: std::array::from_fn(|_| AtomicBool::new(false)),
             staged: std::array::from_fn(|_| AtomicBool::new(false)),
             status: Mutex::new("Select a VST plugin".into()),
+            editor_error: Mutex::new(None),
+            parameter_error: Mutex::new(None),
+            failed_view: AtomicBool::new(false),
+            close_editor_pending: AtomicBool::new(false),
             dirty: AtomicBool::new(false),
             classes: Mutex::new(Vec::new()),
             catalog: Mutex::new(Vec::new()),
@@ -341,6 +527,7 @@ impl WrapperEngine {
             shared.stopped.store(true, Ordering::Release);
         }
         Self {
+            export: Export::new(),
             shared,
             commands,
             audio: UnsafeCell::new(AudioState {
@@ -352,6 +539,9 @@ impl WrapperEngine {
                 zero: vec![0.0; 8192],
                 aux: std::array::from_fn(|_| vec![0.0; 8192]),
                 offline_revision: None,
+                offline_attempt: 0,
+                offline_plugin: PathBuf::new(),
+                offline_frames: 0,
                 offline_failed: false,
                 position: 0,
             }),
@@ -375,7 +565,20 @@ impl WrapperEngine {
         self.configure_mode(rate, frames, false)
     }
     pub fn configure_offline(&self, rate: u32) -> bool {
-        self.configure_mode(rate, OFFLINE_WINDOW, true)
+        let valid = self.configure_mode(rate, OFFLINE_WINDOW, true);
+        if valid {
+            self.start_processing();
+        }
+        valid
+    }
+    pub fn start_processing(&self) {
+        self.export.arm();
+    }
+    pub fn export_failure(&self) -> Option<ExportFailure> {
+        self.export.failure()
+    }
+    pub fn instance_id(&self) -> u64 {
+        self.export.instance
     }
     fn configure_mode(&self, rate: u32, frames: u32, offline: bool) -> bool {
         if !(8000..=384000).contains(&rate) || frames == 0 || frames > 8192 {
@@ -391,10 +594,7 @@ impl WrapperEngine {
                 return true;
             }
         }
-        self.shared
-            .latency
-            .store(pipeline(frames), Ordering::Release);
-        change(&self.shared, |d| {
+        change(&self.shared, Change::Setup, |d| {
             d.rate = rate;
             d.frames = frames;
             d.configured = true;
@@ -412,14 +612,43 @@ impl WrapperEngine {
     pub fn latency(&self) -> u32 {
         self.shared.latency.load(Ordering::Acquire)
     }
+    pub fn tail_samples(&self) -> u32 {
+        self.shared.tail.load(Ordering::Acquire)
+    }
     pub fn analysis_enabled(&self) -> bool {
         self.shared.analyzer.enabled()
+    }
+    pub fn signal_stats(&self) -> SignalStats {
+        self.shared.signal.read()
+    }
+    pub fn set_hard_clip(&self, enabled: bool) {
+        self.shared.hard_clip.store(enabled, Ordering::Release);
+    }
+    /// Internal stereo effect bypass. FL mixer slot enablement is independent.
+    pub fn set_stereo_bypass(&self, enabled: bool) -> bool {
+        if !self.shared.track_dry {
+            return false;
+        }
+        self.shared.bypass.store(enabled, Ordering::Release);
+        true
     }
     pub fn set_analysis_enabled(&self, enabled: bool) {
         self.shared.analyzer.set_enabled(enabled);
     }
     pub fn analysis_status(&self) -> String {
-        self.shared.analyzer.status()
+        let stats = self.signal_stats();
+        if stats == SignalStats::default() {
+            return self.shared.analyzer.status();
+        }
+        format!(
+            "Fixed {}/{} Over {}/{} Miss {}  {}",
+            stats.nonfinite[0],
+            stats.nonfinite[1],
+            stats.above_unity[0],
+            stats.above_unity[1],
+            stats.missed_blocks,
+            self.shared.analyzer.status()
+        )
     }
     pub fn status(&self) -> String {
         self.shared
@@ -428,13 +657,37 @@ impl WrapperEngine {
             .unwrap_or_else(|e| e.into_inner())
             .clone()
     }
+    pub fn retry_load(&self) -> bool {
+        let mut current = self.shared.status.lock().unwrap_or_else(|e| e.into_inner());
+        if !current.starts_with("Load failed:") && !current.starts_with("Worker failed") {
+            return false;
+        }
+        *current = "Loading".into();
+        drop(current);
+        // Keep the selected class, plugin path and last stored state.
+        change(&self.shared, Change::Setup, |_| {});
+        true
+    }
+    pub fn failed_view(&self) -> bool {
+        self.shared.failed_view.load(Ordering::Acquire)
+    }
+    pub fn parameter_error(&self) -> Option<String> {
+        self.shared.parameter_error.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+    pub fn editor_error(&self) -> Option<String> {
+        self.shared
+            .editor_error
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+    }
     pub fn select_plugin(&self, path: &str) {
         if path.is_empty() || path.contains('\0') {
             return;
         }
-        change(&self.shared, |d| {
+        change(&self.shared, Change::Preset, |d| {
             d.preset = Preset {
-                plugin: PathBuf::from(path),
+                plugin: absolute_plugin_path(PathBuf::from(path)),
                 class_id: None,
                 state: Vec::new(),
             }
@@ -512,7 +765,7 @@ impl WrapperEngine {
             .class_id
     }
     pub fn select_class(&self, id: Option<[u8; 16]>) {
-        change(&self.shared, |d| {
+        change(&self.shared, Change::Preset, |d| {
             d.preset.class_id = id;
             d.preset.state.clear();
         });
@@ -528,7 +781,12 @@ impl WrapperEngine {
             .into_owned()
     }
     pub fn close_editor(&self) {
-        let _ = self.commands.try_send(UiCommand::CloseEditor);
+        if self.commands.try_send(UiCommand::CloseEditor).is_err() {
+            // Closing a hidden view must not be lost when the command queue is full.
+            self.shared
+                .close_editor_pending
+                .store(true, Ordering::Release);
+        }
     }
     pub fn open_editor(&self) {
         let _ = self.commands.try_send(UiCommand::Editor);
@@ -544,10 +802,29 @@ impl WrapperEngine {
         }
         let value = value.clamp(0.0, 1.0);
         self.shared.values[id as usize].store(value.to_bits(), Ordering::Release);
+        // Publish the value before either pending flag: the audio thread may
+        // consume `staged` as soon as the worker becomes ready.
+        self.shared.pending_values[id as usize].store(value.to_bits(), Ordering::Release);
         if !self.shared.parameters_ready.load(Ordering::Acquire) {
             self.shared.staged[id as usize].store(true, Ordering::Release);
         }
         self.shared.pending[id as usize].store(true, Ordering::Release);
+        self.shared.dirty.store(true, Ordering::Release);
+    }
+    pub fn set_controller_param(&self, id: u32, value: f64) {
+        if id as usize >= MAX_PARAMS || !value.is_finite() {
+            return;
+        }
+        // During loading, preserve the latest value for restoration as a full edit.
+        if !self.shared.parameters_ready.load(Ordering::Acquire) {
+            self.set_param(id, value);
+            return;
+        }
+        let slot = id as usize;
+        let value = value.clamp(0.0, 1.0).to_bits();
+        self.shared.values[slot].store(value, Ordering::Release);
+        self.shared.controller_values[slot].store(value, Ordering::Release);
+        self.shared.controller_pending[slot].store(true, Ordering::Release);
         self.shared.dirty.store(true, Ordering::Release);
     }
     pub fn get_param(&self, id: u32) -> f64 {
@@ -585,16 +862,12 @@ impl WrapperEngine {
             .unwrap_or_default()
     }
     pub fn restore(&self, bytes: &[u8]) -> bool {
-        let Ok(preset) = Preset::decode(bytes) else {
+        let Ok(mut preset) = Preset::decode(bytes) else {
             return false;
         };
+        preset.plugin = absolute_plugin_path(preset.plugin);
         let prepare = prepare_offline(&preset);
-        if prepare {
-            self.shared
-                .latency
-                .store(pipeline(OFFLINE_WINDOW), Ordering::Release);
-        }
-        change(&self.shared, |d| {
+        change(&self.shared, Change::Preset, |d| {
             d.preset = preset;
             if prepare && d.configured {
                 d.frames = OFFLINE_WINDOW;
@@ -607,7 +880,7 @@ impl WrapperEngine {
     // Kontakt can keep loading samples after setState returns. I/O quiet is
     // a bounded heuristic, not a vendor readiness notification.
     #[cfg(windows)]
-    fn settle_samples(&self, revision: u64, quiet_ms: u64) -> bool {
+    fn settle_samples(&self, revision: u64, quiet_ms: u64) -> Result<(), ExportError> {
         #[link(name = "kernel32")]
         unsafe extern "system" {
             fn OpenProcess(access: u32, inherit: i32, pid: u32) -> isize;
@@ -615,27 +888,27 @@ impl WrapperEngine {
             fn CloseHandle(h: isize) -> i32;
         }
         let Some(pid) = self.worker_pid() else {
-            return false;
+            return Err(ExportError::Incomplete);
         };
         let h = unsafe { OpenProcess(0x1000, 0, pid) };
         if h == 0 {
-            return false;
+            return Err(ExportError::Incomplete);
         }
         let start = Instant::now();
         let mut quiet = start;
         let mut last = None;
         let mut bytes = 0u64;
-        let ok = loop {
+        let result = loop {
             if self.shared.closing.load(Ordering::Acquire)
                 || self.shared.revision.load(Ordering::Acquire) != revision
                 || !self.shared.ready.load(Ordering::Acquire)
                 || self.worker_pid() != Some(pid)
             {
-                break false;
+                break Err(ExportError::Incomplete);
             }
             let mut io = [0u64; 6];
             if unsafe { GetProcessIoCounters(h, io.as_mut_ptr()) } == 0 {
-                break false;
+                break Err(ExportError::Incomplete);
             }
             let delta = io[3].saturating_sub(last.replace(io[3]).unwrap_or(io[3]));
             bytes += delta;
@@ -643,34 +916,36 @@ impl WrapperEngine {
                 quiet = Instant::now()
             }
             if quiet.elapsed() >= Duration::from_millis(quiet_ms) {
-                break true;
+                break Ok(());
             }
             if start.elapsed() >= Duration::from_secs(4) {
-                break false;
+                break Err(ExportError::Timeout);
             }
             std::thread::sleep(Duration::from_millis(15));
         };
         unsafe { CloseHandle(h) };
+        let ok = result.is_ok();
         Trace::new().event(format_args!(
             "offline_stream ms={} bytes={bytes} settled={ok}",
             start.elapsed().as_millis()
         ));
-        ok
+        result
     }
-    fn offline_ready(&self, revision: u64, fast: bool, streaming: bool) -> bool {
+    fn offline_ready(&self, revision: u64, fast: bool, streaming: bool) -> Result<(), ExportError> {
         let a = unsafe { &mut *self.audio.get() };
         if a.offline_revision == Some(revision) {
-            return !a.offline_failed
-                && a.active.as_ref().is_some_and(|r| r.revision == revision)
-                && self.shared.ready.load(Ordering::Acquire);
+            return (a.active.as_ref().is_some_and(|r| r.revision == revision)
+                && self.shared.ready.load(Ordering::Acquire))
+            .then_some(())
+            .ok_or(ExportError::ProcessFailed);
         }
         a.position = 0;
         a.offline_revision = Some(revision);
-        // Keep timeout and processing errors sticky until a new setup revision.
-        a.offline_failed = true;
         let start = Instant::now();
         while start.elapsed() < Duration::from_secs(20)
             && !self.shared.closing.load(Ordering::Acquire)
+            && !self.shared.stopped.load(Ordering::Acquire)
+            && self.shared.failed_revision.load(Ordering::Acquire) != revision
             && self.shared.revision.load(Ordering::Acquire) == revision
         {
             if a.active.is_none() {
@@ -694,15 +969,14 @@ impl WrapperEngine {
                         && self.shared.parameters_ready.load(Ordering::Acquire)
                     {
                         #[cfg(windows)]
-                        if streaming && !self.settle_samples(revision, settle_quiet_ms()) {
-                            return false;
+                        if streaming {
+                            self.settle_samples(revision, settle_quiet_ms())?;
                         }
                         Trace::new().event(format_args!(
                             "offline_ready wait_ms={} fast={fast}",
                             start.elapsed().as_millis()
                         ));
-                        a.offline_failed = false;
-                        return true;
+                        return Ok(());
                     }
                 } else if let Err(rtrb::PushError::Full(item)) = a.retired.push(item) {
                     a.active = Some(item);
@@ -710,7 +984,30 @@ impl WrapperEngine {
             }
             std::thread::sleep(Duration::from_millis(2));
         }
-        Trace::new().event(format_args!("offline_failed status={}", self.status()));
+        let status = self.status();
+        Trace::new().event(format_args!("offline_failed status={status}"));
+        Err(
+            if self.shared.revision.load(Ordering::Acquire) != revision
+                || self.shared.closing.load(Ordering::Acquire)
+            {
+                ExportError::Incomplete
+            } else if status.contains("timed out") || start.elapsed() >= Duration::from_secs(20) {
+                ExportError::Timeout
+            } else {
+                ExportError::LoadFailed
+            },
+        )
+    }
+    fn fail_offline(&self, error: ExportError) -> bool {
+        let a = unsafe { &mut *self.audio.get() };
+        a.offline_failed = true;
+        self.export.fail(
+            a.offline_attempt,
+            a.offline_revision.unwrap_or_default(),
+            a.offline_frames,
+            error,
+            &a.offline_plugin,
+        );
         false
     }
     pub fn process_offline(
@@ -720,28 +1017,57 @@ impl WrapperEngine {
         events: &[AudioEvent],
         context: Option<Transport>,
     ) -> bool {
-        let revision = self.shared.revision.load(Ordering::Acquire);
-        let (rate, fast, streaming) = {
+        let (revision, rate, fast, streaming) = {
             let d = self
                 .shared
                 .desired
                 .lock()
                 .unwrap_or_else(|e| e.into_inner());
-            if !d.offline || d.preset.plugin.as_os_str().is_empty() {
+            let revision = self.shared.revision.load(Ordering::Acquire);
+            let a = unsafe { &mut *self.audio.get() };
+            if self.export.begin_if_armed() {
+                a.offline_attempt += 1;
+                a.offline_revision = None;
+                a.offline_frames = 0;
+                a.offline_failed = false;
+                a.offline_plugin.clone_from(&d.preset.plugin);
+                #[cfg(windows)]
+                if std::env::var_os("FL_WRAPPER_TRACE").is_some() {
+                    Trace::new().event(format_args!(
+                        "export_start instance={:016x} attempt={} revision={revision} module={}",
+                        self.instance_id(),
+                        a.offline_attempt,
+                        module_file(false).unwrap_or_default().display()
+                    ));
+                }
+            }
+            if a.offline_failed {
                 return false;
+            }
+            if a.offline_revision.is_some_and(|r| r != revision)
+                || !d.offline
+                || d.preset.plugin.as_os_str().is_empty()
+                || output.len() != 2
+                || output[0].len() != output[1].len()
+                || input.iter().any(|ch| ch.len() < output[0].len())
+            {
+                a.offline_revision.get_or_insert(revision);
+                drop(d);
+                return self.fail_offline(ExportError::Incomplete);
             }
             let mode = std::env::var("FL_WRAPPER_FAST_OFFLINE").ok();
             let streaming = is_kontakt(&d.preset);
             let stream_fast = std::env::var("FL_WRAPPER_STREAM_FAST").ok();
             (
+                revision,
                 d.rate,
                 fast_export(&d.preset.plugin, d.preset.class_id, mode.as_deref())
                     || stream_fast_enabled(streaming, mode.as_deref(), stream_fast.as_deref()),
                 streaming,
             )
         };
-        if output.len() != 2 || !self.offline_ready(revision, fast, streaming) {
-            return false;
+        if let Err(reason) = self.offline_ready(revision, fast, streaming) {
+            return self.fail_offline(reason);
         }
         let total = output[0].len();
         let (left, right) = output.split_at_mut(1);
@@ -749,7 +1075,7 @@ impl WrapperEngine {
             let end = total.min(start + OFFLINE_WINDOW as usize);
             let inputs: Vec<_> = input.iter().map(|ch| &ch[start..end]).collect();
             let block = offline_events(events, start, end);
-            let fallback = self.shared.fallback_blocks.load(Ordering::Relaxed);
+            let missed = self.shared.signal.read().missed_frames;
             let invalid = self.shared.invalid_blocks.load(Ordering::Relaxed);
             if unsafe {
                 (*self.audio.get())
@@ -766,23 +1092,25 @@ impl WrapperEngine {
                 context.map(|t| t.advanced(start, rate)),
             );
             let pos = unsafe { (*self.audio.get()).position } - (end - start) as i64;
-            if unsafe {
-                (*self.audio.get())
-                    .active
-                    .as_ref()
-                    .is_none_or(|r| r.endpoint.wait_failed())
-            } || self.shared.revision.load(Ordering::Acquire) != revision
+            let a = unsafe { &mut *self.audio.get() };
+            let failure = if self.shared.revision.load(Ordering::Acquire) != revision {
+                Some(ExportError::Incomplete)
+            } else if a.active.as_ref().is_some_and(|r| r.endpoint.wait_failed()) {
+                Some(ExportError::Timeout)
+            } else if a.active.is_none()
                 || !self.shared.ready.load(Ordering::Acquire)
                 || invalid != self.shared.invalid_blocks.load(Ordering::Relaxed)
-                || (pos >= pipeline(OFFLINE_WINDOW) as i64
-                    && fallback != self.shared.fallback_blocks.load(Ordering::Relaxed))
+                || missed != self.shared.signal.read().missed_frames
             {
-                unsafe {
-                    (*self.audio.get()).offline_failed = true;
-                }
+                Some(ExportError::ProcessFailed)
+            } else {
+                None
+            };
+            if let Some(reason) = failure {
                 Trace::new().event(format_args!("offline_failed frame={pos}"));
-                return false;
+                return self.fail_offline(reason);
             }
+            a.offline_frames += (end - start) as u64;
         }
         true
     }
@@ -796,7 +1124,7 @@ impl WrapperEngine {
         for channel in output.iter_mut() {
             channel.fill(0.0);
         }
-        if output.len() != 2 || output[0].len() > 8192 {
+        if output.len() != 2 || output[0].len() > 8192 || output[1].len() != output[0].len() {
             return;
         }
         let n = output[0].len();
@@ -841,7 +1169,7 @@ impl WrapperEngine {
         let g = ready.endpoint.geometry();
         let ic = g.input_channels as usize;
         let oc = g.output_channels as usize;
-        if ic > 2 || !(1..=4).contains(&oc) {
+        if !supported_layout(ic, oc) {
             return;
         }
         a.events.clear();
@@ -854,7 +1182,7 @@ impl WrapperEngine {
                     bus: 0,
                     data: EventData::Parameter {
                         id,
-                        value: f64::from_bits(self.shared.values[slot].load(Ordering::Acquire)),
+                        value: f64::from_bits(self.shared.pending_values[slot].load(Ordering::Acquire)),
                     },
                 });
             }
@@ -884,10 +1212,7 @@ impl WrapperEngine {
             }
             a.events.push(e);
         }
-        let ins = [
-            input.first().copied().unwrap_or(&a.zero[..n]),
-            input.get(1).copied().unwrap_or(&a.zero[..n]),
-        ];
+        let ins = stereo_inputs(input, &a.zero[..n]);
         let (left, right) = output.split_at_mut(1);
         // FL exposes one stereo pair. Keep auxiliary outputs in separate preallocated buffers.
         let [third, fourth] = &mut a.aux;
@@ -899,11 +1224,16 @@ impl WrapperEngine {
         ];
         let transport = context.unwrap_or_else(|| {
             let mut t = Transport::default();
+            t.present = false;
+            t.validity = 0;
             t.sample_position = a.position;
             t.continuous_position = a.position;
             t
         });
         a.position = a.position.saturating_add(n as i64);
+        ready
+            .endpoint
+            .set_stereo_bypass(self.shared.bypass.load(Ordering::Acquire));
         let report = ready.endpoint.process_events(
             n,
             &ins[..ic],
@@ -912,6 +1242,9 @@ impl WrapperEngine {
             &a.events,
             &mut [],
         );
+        self.shared
+            .signal
+            .add(report.nonfinite, report.above_unity, report.missed_frames);
         match report.status {
             vst_audio::AudioStatus::Processed => &self.shared.processed_blocks,
             vst_audio::AudioStatus::Fallback => &self.shared.fallback_blocks,
@@ -927,6 +1260,13 @@ impl WrapperEngine {
         } else if oc == 1 {
             let (l, r) = outs.split_at_mut(1);
             r[0].copy_from_slice(l[0]);
+        }
+        if report.above_unity != [0; 2] && self.shared.hard_clip.load(Ordering::Acquire) {
+            for out in &mut outs[..2] {
+                for sample in out.iter_mut() {
+                    *sample = sample.clamp(-1., 1.);
+                }
+            }
         }
         self.shared.analyzer.capture(&mut a.analysis_tx, &outs[..2]);
     }
@@ -1011,9 +1351,266 @@ fn settle_quiet_ms() -> u64 {
     )
 }
 
+const MAX_INPUTS: usize = 4;
+fn supported_layout(inputs: usize, outputs: usize) -> bool {
+    inputs <= MAX_INPUTS && (1..=4).contains(&outputs)
+}
+// A VST2 may expose a second pair even when the host connects only stereo.
+// Use immutable preallocated silence for unconnected inputs, including offline.
+fn stereo_inputs<'a>(input: &[&'a [f32]], silence: &'a [f32]) -> [&'a [f32]; MAX_INPUTS] {
+    let mut channels = [silence; MAX_INPUTS];
+    for (out, source) in channels[..2].iter_mut().zip(input) {
+        *out = source;
+    }
+    channels
+}
 #[cfg(test)]
 mod offline_tests {
     use super::*;
+    #[test]
+    fn pending_processor_and_controller_reconcile_in_both_orders() {
+        for controller_last in [false, true] {
+            let engine = WrapperEngine::new();
+            engine.shared.parameters_ready.store(true, Ordering::Release);
+            engine.shared.ids[0].store(42, Ordering::Release);
+            if controller_last {
+                engine.set_param(0, 0.25);
+                engine.set_controller_param(0, 0.75);
+            } else {
+                engine.set_controller_param(0, 0.75);
+                engine.set_param(0, 0.25);
+            }
+            let mut sent = Vec::new();
+            drain_parameter_slot(&engine.shared, 0, |command| { sent.push(command); true });
+            assert_eq!(sent.len(), 2);
+            assert!(matches!(sent[0], Command::SetParameter { id: 42, value } if value == 0.25));
+            let latest = if controller_last { 0.75 } else { 0.25 };
+            assert!(matches!(sent[1], Command::SetControllerParameter { id: 42, value } if value == latest));
+        }
+    }
+    #[test]
+    fn controller_update_during_processor_send_is_not_lost() {
+        let engine = WrapperEngine::new();
+        engine.shared.parameters_ready.store(true, Ordering::Release);
+        engine.shared.ids[0].store(42, Ordering::Release);
+        engine.set_param(0, 0.25);
+        let mut sent = Vec::new();
+        drain_parameter_slot(&engine.shared, 0, |command| {
+            if matches!(command, Command::SetParameter { .. }) {
+                engine.set_controller_param(0, 0.75);
+            }
+            sent.push(command);
+            true
+        });
+        assert!(matches!(sent[1], Command::SetControllerParameter { value, .. } if value == 0.75));
+    }
+    #[test]
+    fn processor_update_during_controller_send_is_reconciled_next_pass() {
+        let engine = WrapperEngine::new();
+        engine.shared.parameters_ready.store(true, Ordering::Release);
+        engine.shared.ids[0].store(42, Ordering::Release);
+        engine.set_controller_param(0, 0.75);
+        drain_parameter_slot(&engine.shared, 0, |command| {
+            assert!(matches!(command, Command::SetControllerParameter { value, .. } if value == 0.75));
+            engine.set_param(0, 0.25);
+            true
+        });
+        let mut sent = Vec::new();
+        drain_parameter_slot(&engine.shared, 0, |command| { sent.push(command); true });
+        assert!(matches!(sent[0], Command::SetParameter { value, .. } if value == 0.25));
+        assert!(matches!(sent[1], Command::SetControllerParameter { value, .. } if value == 0.25));
+    }
+    #[test]
+    fn pending_processor_failure_retries_before_controller() {
+        let engine = WrapperEngine::new();
+        engine.shared.parameters_ready.store(true, Ordering::Release);
+        engine.shared.ids[0].store(42, Ordering::Release);
+        engine.set_param(0, 0.25);
+        engine.set_controller_param(0, 0.75);
+        let mut attempted = 0;
+        drain_parameter_slot(&engine.shared, 0, |_| { attempted += 1; false });
+        assert_eq!(attempted, 1);
+        assert!(engine.shared.pending[0].load(Ordering::Acquire));
+        assert!(engine.shared.controller_pending[0].load(Ordering::Acquire));
+        let mut sent = Vec::new();
+        drain_parameter_slot(&engine.shared, 0, |command| { sent.push(command); true });
+        assert!(matches!(sent[0], Command::SetParameter { value, .. } if value == 0.25));
+        assert!(matches!(sent[1], Command::SetControllerParameter { value, .. } if value == 0.75));
+    }
+    #[test]
+    fn controller_send_failure_is_retried_with_latest_value() {
+        let engine = WrapperEngine::new();
+        engine.shared.parameters_ready.store(true, Ordering::Release);
+        engine.shared.ids[0].store(42, Ordering::Release);
+        engine.set_param(0, 0.25);
+        let mut n = 0;
+        drain_parameter_slot(&engine.shared, 0, |_| { n += 1; n == 1 });
+        assert!(!engine.shared.pending[0].load(Ordering::Acquire));
+        assert!(engine.shared.controller_pending[0].load(Ordering::Acquire));
+        engine.set_controller_param(0, 0.75);
+        let mut sent = Vec::new();
+        drain_parameter_slot(&engine.shared, 0, |command| { sent.push(command); true });
+        assert_eq!(sent.len(), 1);
+        assert!(matches!(sent[0], Command::SetControllerParameter { value, .. } if value == 0.75));
+    }
+    #[test]
+    fn parameter_request_ledger_is_bounded_and_matches_replies() {
+        let mut requests = ParameterRequests::new();
+        for id in 0..MAX_PARAMETER_REQUESTS {
+            assert!(requests.has_capacity());
+            requests.insert(vst_audio::RequestId(id as u64), id % MAX_PARAMS);
+        }
+        assert!(!requests.has_capacity());
+        assert_eq!(requests.remove(vst_audio::RequestId(17)), Some(17 % MAX_PARAMS));
+        assert_eq!(requests.remove(vst_audio::RequestId(17)), None);
+        assert!(requests.has_capacity());
+        requests.clear();
+        assert!(requests.0.is_empty());
+    }
+    #[test]
+    fn parameter_request_timeout_preserves_newer_requests() {
+        let mut requests = ParameterRequests::new();
+        requests.insert(vst_audio::RequestId(1), 2);
+        requests.insert(vst_audio::RequestId(2), 3);
+        requests.0[0].2 = Instant::now() - PARAMETER_REQUEST_TIMEOUT;
+        assert_eq!(requests.expire(Instant::now()), Some(2));
+        assert_eq!(requests.remove(vst_audio::RequestId(2)), Some(3));
+        assert_eq!(requests.remove(vst_audio::RequestId(1)), None);
+    }
+    #[test]
+    fn parameter_error_reports_first_failure_without_changing_lifecycle() {
+        let engine = WrapperEngine::new();
+        let status = engine.status();
+        report_parameter_error(&engine.shared, 2, "rejected");
+        report_parameter_error(&engine.shared, 3, "later failure");
+        assert_eq!(engine.parameter_error().as_deref(), Some("Parameter 3: rejected"));
+        assert_eq!(engine.status(), status);
+    }
+    #[test]
+    fn controller_sync_cannot_overwrite_queued_processor_value() {
+        let engine = WrapperEngine::new();
+        engine.shared.parameters_ready.store(true, Ordering::Release);
+        engine.set_param(0, 0.25);
+        engine.set_controller_param(0, 0.75);
+        assert_eq!(f64::from_bits(engine.shared.pending_values[0].load(Ordering::Acquire)), 0.25);
+        assert_eq!(f64::from_bits(engine.shared.controller_values[0].load(Ordering::Acquire)), 0.75);
+        assert_eq!(engine.get_param(0), 0.75);
+        assert!(engine.shared.pending[0].load(Ordering::Acquire));
+        assert!(engine.shared.controller_pending[0].load(Ordering::Acquire));
+        engine.select_plugin("new-selection.vst3");
+        assert!(!engine.shared.pending[0].load(Ordering::Acquire));
+        assert!(!engine.shared.controller_pending[0].load(Ordering::Acquire));
+    }
+    #[test]
+    fn controller_value_during_load_is_staged_for_processor() {
+        let engine = WrapperEngine::new();
+        engine.set_controller_param(0, 0.4);
+        assert!(engine.shared.staged[0].load(Ordering::Acquire));
+        assert!(engine.shared.pending[0].load(Ordering::Acquire));
+        assert!(!engine.shared.controller_pending[0].load(Ordering::Acquire));
+        assert_eq!(f64::from_bits(engine.shared.pending_values[0].load(Ordering::Acquire)), 0.4);
+    }
+    #[test]
+    fn staged_value_is_published_before_audio_consumes_flag() {
+        let engine = WrapperEngine::new();
+        let start = std::sync::Barrier::new(2);
+        let done = std::sync::Barrier::new(2);
+        let mut mismatches = 0;
+        std::thread::scope(|scope| {
+            scope.spawn(|| {
+                for i in 0..5000 {
+                    start.wait();
+                    engine.set_param(0, if i % 2 == 0 { 0.25 } else { 0.75 });
+                    done.wait();
+                }
+            });
+            for i in 0..5000 {
+                start.wait();
+                while !engine.shared.staged[0].swap(false, Ordering::AcqRel) {
+                    std::thread::yield_now();
+                }
+                let value = f64::from_bits(engine.shared.pending_values[0].load(Ordering::Acquire));
+                mismatches += usize::from(value != if i % 2 == 0 { 0.25 } else { 0.75 });
+                done.wait();
+            }
+        });
+        assert_eq!(mismatches, 0);
+    }
+    #[test]
+    fn tail_rejects_stale_worker_after_setup_and_selection() {
+        let engine = WrapperEngine::new();
+        assert!(engine.configure(44100, 128));
+        let old = engine.shared.revision.load(Ordering::Acquire);
+        assert!(publish_plugin_tail(&engine.shared, old, 8192));
+        assert_eq!(engine.tail_samples(), 8192);
+        assert!(engine.configure_offline(44100));
+        assert_eq!(engine.tail_samples(), 0);
+        assert!(!publish_plugin_tail(&engine.shared, old, 8192));
+        let current = engine.shared.revision.load(Ordering::Acquire);
+        assert!(publish_plugin_tail(&engine.shared, current, 4410));
+        engine.select_plugin("new-selection.vst3");
+        assert_eq!(engine.tail_samples(), 0);
+        assert!(!publish_plugin_tail(&engine.shared, current, 4410));
+        assert_eq!(engine.tail_samples(), 0);
+    }
+    #[test]
+    fn concurrent_old_tail_cannot_leak_into_new_selection() {
+        let engine = WrapperEngine::new();
+        for _ in 0..100 {
+            let old = engine.shared.revision.load(Ordering::Acquire);
+            let shared = engine.shared.clone();
+            let barrier = Arc::new(std::sync::Barrier::new(2));
+            let worker_barrier = barrier.clone();
+            std::thread::scope(|scope| {
+                scope.spawn(move || {
+                    worker_barrier.wait();
+                    publish_plugin_tail(&shared, old, 8192);
+                });
+                barrier.wait();
+                engine.select_plugin("new-selection.vst3");
+            });
+            assert_eq!(engine.tail_samples(), 0);
+        }
+    }
+    #[test]
+    fn latency_survives_setup_but_rejects_stale_workers_and_new_selection() {
+        let engine = WrapperEngine::new();
+        assert!(engine.configure(44100, 128));
+        let first = engine.shared.revision.load(Ordering::Acquire);
+        assert!(publish_plugin_latency(&engine.shared, first, 512));
+        assert_eq!(engine.latency(), pipeline(128) + 512);
+        assert!(engine.configure_offline(44100));
+        let second = engine.shared.revision.load(Ordering::Acquire);
+        assert_ne!(first, second);
+        assert_eq!(engine.latency(), pipeline(OFFLINE_WINDOW) + 512);
+        assert!(!publish_plugin_latency(&engine.shared, first, 999));
+        assert_eq!(engine.latency(), pipeline(OFFLINE_WINDOW) + 512);
+        assert!(publish_plugin_latency(&engine.shared, second, 256));
+        assert_eq!(engine.latency(), pipeline(OFFLINE_WINDOW) + 256);
+        engine.select_plugin("new-selection.vst3");
+        assert_eq!(engine.latency(), pipeline(OFFLINE_WINDOW));
+        assert!(!publish_plugin_latency(&engine.shared, second, 512));
+        assert_eq!(engine.latency(), pipeline(OFFLINE_WINDOW));
+    }
+    #[test]
+    fn concurrent_old_latency_cannot_leak_into_new_selection() {
+        let engine = WrapperEngine::new();
+        for _ in 0..100 {
+            let old = engine.shared.revision.load(Ordering::Acquire);
+            let shared = engine.shared.clone();
+            let barrier = Arc::new(std::sync::Barrier::new(2));
+            let worker_barrier = barrier.clone();
+            std::thread::scope(|scope| {
+                scope.spawn(move || {
+                    worker_barrier.wait();
+                    publish_plugin_latency(&shared, old, 512);
+                });
+                barrier.wait();
+                engine.select_plugin("new-selection.vst3");
+            });
+            assert_eq!(engine.latency(), pipeline(512));
+        }
+    }
     #[test]
     fn streaming_fast_path_requires_explicit_opt_in() {
         assert!(!stream_fast_enabled(true, None, None));
@@ -1033,6 +1630,22 @@ mod offline_tests {
         for name in ["Kontakt 8.vst3", "kHs Gain.vst3", "Other.vst3"] {
             assert!(!fast_export(std::path::Path::new(name), None, Some("1")));
         }
+    }
+    #[test]
+    fn unused_sidechain_is_silent() {
+        let l = [0.25; 128];
+        let r = [0.5; 128];
+        let zero = [0.; 128];
+        let ins = stereo_inputs(&[&l, &r], &zero);
+        assert!(supported_layout(4, 2));
+        assert!(!supported_layout(5, 2));
+        assert!(!supported_layout(2, 0));
+        // Do not silently drop the extra outputs of a six-output VST2.
+        assert!(supported_layout(2, 4));
+        assert!(!supported_layout(2, 5));
+        assert!(!supported_layout(2, 6));
+        assert_eq!(ins, [&l[..], &r[..], &zero[..], &zero[..]]);
+        assert_eq!(stereo_inputs(&[], &zero), [&zero[..]; 4]);
     }
     #[test]
     fn split_preserves_boundary_notes_and_latency() {
@@ -1057,6 +1670,52 @@ fn config(d: &Desired) -> Configuration {
         ..Configuration::default()
     }
 }
+// Control thread only. A host may switch to offline rendering immediately
+// after an edit, before the next periodic snapshot. Never let a late response
+// replace an explicit restore, including a different preset of the same VST.
+fn preserve_edits(shared: &Shared, from: u64, instance: &Instance, trace: &mut Trace) {
+    let superseded = || {
+        shared.closing.load(Ordering::Acquire)
+            || shared
+                .desired
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .preset_revision
+                > from
+    };
+    if superseded() {
+        return;
+    }
+    let Ok(id) = instance.controller().request(Command::SaveState) else {
+        trace.event("setup_snapshot_rejected");
+        return;
+    };
+    let start = Instant::now();
+    while start.elapsed() < Duration::from_millis(1500) && !superseded() {
+        match instance.try_next_event() {
+            Some(HostEvent::State {
+                request: Some(req),
+                bytes,
+            }) if req == id => {
+                let mut d = shared.desired.lock().unwrap_or_else(|e| e.into_inner());
+                if d.preset_revision <= from && bytes.len() <= MAX_STATE {
+                    d.preset.state = bytes;
+                    trace.event("setup_snapshot_saved");
+                }
+                return;
+            }
+            Some(HostEvent::RequestFailed { request, .. }) if request == id => {
+                trace.event("setup_snapshot_failed");
+                return;
+            }
+            Some(HostEvent::Failed { .. }) => return,
+            None => thread::sleep(Duration::from_millis(2)),
+            _ => {}
+        }
+    }
+    trace.event("setup_snapshot_cancelled_or_timed_out");
+}
+
 fn stop(instance: Instance, permit: Permit, stopping: &mut Vec<(Controller, Permit)>) {
     let ctl = instance.controller();
     drop(instance); // Signals the upstream supervisor without waiting on the host thread.
@@ -1132,19 +1791,23 @@ fn supervise(
     trace.event("control_started");
     let mut last_audio_trace = Instant::now();
     let worker = worker_path();
+    #[cfg(windows)]
+    crate::menu_session::start(&worker);
     let mut loading: Option<(u64, LoadTask, Permit)> = None;
-    let mut live: Option<(u64, Instance, Permit)> = None;
+    let mut live: Option<(u64, Instance)> = None;
     let mut stopping: Vec<(Controller, Permit)> = Vec::new();
     let mut revision = 0;
     let mut attempted = 0;
     let mut prime_request = None;
     let mut prime_after = Instant::now();
     let mut pending_ready: Option<Ready> = None;
+    let mut parameter_updates = ParameterRequests::new();
     let mut parameter_request: Option<vst_audio::RequestId> = None;
     let mut parameter_page = 0u32;
     let mut visible_parameters: Vec<(u32, String, f64)> = Vec::new();
     let mut published_parameters = 0usize;
     let mut editor_request: Option<vst_audio::RequestId> = None;
+    let mut editor_used = false;
     let mut parameter_started = Instant::now();
     let mut snapshots: Vec<(u64, vst_audio::RequestId, Option<mpsc::SyncSender<Vec<u8>>>)> =
         Vec::new();
@@ -1223,24 +1886,40 @@ fn supervise(
         }
         if current != revision || closing {
             revision = current;
+            editor_request = None;
             shared.ready.store(false, Ordering::Release);
             shared.parameters_ready.store(false, Ordering::Release);
             parameter_request = None;
+            parameter_updates.clear();
+            *shared.parameter_error.lock().unwrap_or_else(|e| e.into_inner()) = None;
             parameter_page = 0;
             visible_parameters.clear();
             published_parameters = 0;
             if let Some((_, task, _)) = &loading {
                 task.cancel();
             }
-            if let Some((_, instance, permit)) = live.take() {
+            if let Some((from, instance)) = live.take() {
+                if !closing
+                    && (editor_used
+                        || !snapshots.is_empty()
+                        || shared.dirty.load(Ordering::Acquire))
+                {
+                    preserve_edits(&shared, from, &instance, &mut trace);
+                }
+                editor_used = false;
                 trace.event(format_args!(
                     "stop_requested pid={}",
                     instance.controller().worker_pid()
                 ));
-                stop(instance, permit, &mut stopping);
+                stop(instance, Permit::retiring(), &mut stopping);
             }
             pending_ready = None;
             snapshots.clear();
+            if shared.revision.load(Ordering::Acquire) != revision
+                || (!closing && shared.closing.load(Ordering::Acquire))
+            {
+                continue;
+            }
         }
         if let Some((r, task, _)) = &loading {
             let result = task.try_complete();
@@ -1249,13 +1928,25 @@ fn supervise(
                 match result {
                     Ok(Some(mut instance)) if !closing && r == revision => {
                         prime_after = Instant::now() + Duration::from_millis(350);
-                        let Some(endpoint) = instance.take_audio() else {
+                        let Some(mut endpoint) = instance.take_audio() else {
+                            trace.event("load_failed missing audio endpoint");
+                            terminal_error(&shared, r, "Load failed: missing audio endpoint");
                             stop(instance, permit, &mut stopping);
                             continue;
                         };
                         let g = endpoint.geometry();
-                        if g.input_channels > 2 || !(1..=4).contains(&g.output_channels) {
-                            status(&shared, "Expected up to two inputs and one to four outputs");
+                        trace.event(format_args!(
+                            "layout inputs={} outputs={}",
+                            g.input_channels, g.output_channels
+                        ));
+                        if !supported_layout(g.input_channels as usize, g.output_channels as usize)
+                        {
+                            let reason = format!(
+                                "Unsupported audio layout {} in / {} out",
+                                g.input_channels, g.output_channels
+                            );
+                            trace.event(format_args!("load_failed {reason}"));
+                            terminal_error(&shared, r, format!("Load failed: {reason}"));
                             stop(instance, permit, &mut stopping);
                         } else {
                             trace.event(format_args!(
@@ -1263,10 +1954,10 @@ fn supervise(
                                 g.max_frames,
                                 endpoint.latency_frames()
                             ));
-                            shared.latency.store(
-                                endpoint.latency_frames().min(u32::MAX as usize) as u32,
-                                Ordering::Release,
-                            );
+                            publish_plugin_latency(&shared, r, endpoint.plugin_latency_frames());
+                            if shared.track_dry {
+                                endpoint.prepare_stereo_bypass();
+                            }
                             pending_ready = Some(Ready {
                                 revision: r,
                                 endpoint,
@@ -1282,16 +1973,11 @@ fn supervise(
                             if parameter_request.is_none() {
                                 shared.parameters_ready.store(true, Ordering::Release);
                             }
-                            live = Some((r, instance, permit));
-                            if let Some((_, instance, _)) = &live {
-                                shared
-                                    .worker_pid
-                                    .store(instance.controller().worker_pid(), Ordering::Release);
-                                trace.event(format_args!(
-                                    "load_ready pid={}",
-                                    instance.controller().worker_pid()
-                                ));
-                            }
+                            let pid = instance.controller().worker_pid();
+                            live = Some((r, instance));
+                            drop(permit);
+                            shared.worker_pid.store(pid, Ordering::Release);
+                            trace.event(format_args!("load_ready pid={pid}"));
                             shared.ready.store(true, Ordering::Release);
                             status(&shared, "Running");
                         }
@@ -1299,7 +1985,7 @@ fn supervise(
                     Ok(Some(instance)) => stop(instance, permit, &mut stopping),
                     Err(e) if r == revision && !closing => {
                         trace.event(format_args!("load_failed {e}"));
-                        status(&shared, format!("Load failed: {e}"));
+                        terminal_error(&shared, r, format!("Load failed: {e}"));
                         drop(permit);
                     }
                     _ => {
@@ -1324,7 +2010,7 @@ fn supervise(
             if d.configured && !d.preset.plugin.as_os_str().is_empty() {
                 if is_wrapper_module(&d.preset.plugin) {
                     attempted = revision;
-                    status(&shared, "The wrapper cannot host its own module");
+                    terminal_error(&shared, revision, "The wrapper cannot host its own module");
                     continue;
                 }
                 let key = warm_key(&d, &worker);
@@ -1375,30 +2061,57 @@ fn supervise(
         while let Ok(command) = rx.try_recv() {
             match command {
                 UiCommand::Editor => {
-                    if let Some((_, instance, _)) = &live {
-                        editor_request = instance.controller().request(Command::OpenEditor).ok();
+                    if let Some((_, instance)) = &live {
+                        match instance.controller().request(Command::OpenEditor) {
+                            Ok(id) => {
+                                editor_request = Some(id);
+                                *shared
+                                    .editor_error
+                                    .lock()
+                                    .unwrap_or_else(|e| e.into_inner()) = None;
+                            }
+                            Err(e) => {
+                                *shared
+                                    .editor_error
+                                    .lock()
+                                    .unwrap_or_else(|e| e.into_inner()) = Some(e.to_string());
+                            }
+                        }
                     }
                 }
                 UiCommand::CloseEditor => {
                     editor_request = None;
-                    if let Some((_, instance, _)) = &live {
-                        let _ = instance.controller().request(Command::CloseEditor);
+                    if let Some((_, instance)) = &live {
+                        if instance.controller().request(Command::CloseEditor).is_err() {
+                            shared.close_editor_pending.store(true, Ordering::Release);
+                        }
                     }
                 }
                 UiCommand::EditorIn(parent) => {
                     trace.event("embed_requested");
-                    if let Some((_, instance, _)) = &live {
-                        editor_request = instance
-                            .controller()
-                            .request(Command::OpenEditorIn(parent))
-                            .ok();
+                    if let Some((_, instance)) = &live {
+                        match instance.controller().request(Command::OpenEditorIn(parent)) {
+                            Ok(id) => {
+                                editor_request = Some(id);
+                                *shared
+                                    .editor_error
+                                    .lock()
+                                    .unwrap_or_else(|e| e.into_inner()) = None;
+                            }
+                            Err(e) => {
+                                *shared
+                                    .editor_error
+                                    .lock()
+                                    .unwrap_or_else(|e| e.into_inner()) = Some(e.to_string());
+                            }
+                        }
                     }
                 }
                 UiCommand::Scan => {
                     scan_pending = true;
                 }
                 UiCommand::Snapshot(reply) => {
-                    if let Some((r, instance, _)) = &live {
+                    if let Some((r, instance)) = &live {
                         if let Ok(id) = instance.controller().request(Command::SaveState) {
                             snapshots.push((*r, id, Some(reply)));
                         }
@@ -1406,20 +2119,26 @@ fn supervise(
                 }
             }
         }
-        let mut failed = false;
-        if let Some((r, instance, _)) = &live {
-            for slot in 0..MAX_PARAMS {
-                let id = shared.ids[slot].load(Ordering::Acquire);
-                if id != NONE && shared.pending[slot].swap(false, Ordering::AcqRel) {
-                    let value = f64::from_bits(shared.values[slot].load(Ordering::Acquire));
-                    if instance
-                        .controller()
-                        .request(Command::SetParameter { id, value })
-                        .is_err()
-                    {
-                        shared.pending[slot].store(true, Ordering::Release);
-                    }
+        if shared.close_editor_pending.swap(false, Ordering::AcqRel) {
+            editor_request = None;
+            if let Some((_, instance)) = &live {
+                if instance.controller().request(Command::CloseEditor).is_err() {
+                    shared.close_editor_pending.store(true, Ordering::Release);
                 }
+            }
+        }
+        let mut failure = None;
+        let mut view_rejected = false;
+        if let Some((r, instance)) = &live {
+            publish_plugin_tail(&shared, *r, instance.controller().tail_samples());
+            for slot in 0..MAX_PARAMS {
+                drain_parameter_slot(&shared, slot, |command| {
+                    if !parameter_updates.has_capacity() { return false; }
+                    match instance.controller().request(command) {
+                        Ok(id) => { parameter_updates.insert(id, slot); true }
+                        Err(_) => false,
+                    }
+                });
             }
             while let Some(event) = instance.try_next_event() {
                 match event {
@@ -1434,6 +2153,11 @@ fn supervise(
                             continue;
                         }
                         let page_length = entries.len() as u32;
+                        if parameter_page == 0 {
+                            trace.event(format_args!(
+                                "parameters total={total} first_page={page_length}"
+                            ));
+                        }
                         parameter_page = parameter_page.saturating_add(page_length);
                         visible_parameters.extend(
                             entries
@@ -1518,10 +2242,7 @@ fn supervise(
                     }
                     HostEvent::LatencyChanged(frames) => {
                         trace.event(format_args!("latency_changed {frames}"));
-                        let d = shared.desired.lock().unwrap_or_else(|e| e.into_inner());
-                        shared
-                            .latency
-                            .store(pipeline(d.frames).saturating_add(frames), Ordering::Release);
+                        publish_plugin_latency(&shared, *r, frames);
                     }
                     HostEvent::ParametersChanged => {
                         if parameter_request.is_none() {
@@ -1540,27 +2261,46 @@ fn supervise(
                     }
                     HostEvent::Failed { reason } => {
                         shared.ready.store(false, Ordering::Release);
-                        status(&shared, format!("Worker failed: {reason}"));
-                        failed = true;
+                        failure = Some(format!("Worker failed: {reason}"));
                     }
                     HostEvent::Completed { request } if editor_request == Some(request) => {
                         editor_request = None;
+                        editor_used = true;
                         trace.event("editor_opened");
                     }
                     HostEvent::RequestFailed { request, reason } => {
+                        if let Some(slot) = parameter_updates.remove(request) {
+                            report_parameter_error(&shared, slot, &reason);
+                            trace.event(format_args!("parameter_failed slot={slot} {reason}"));
+                        }
                         if editor_request == Some(request) {
+                            view_rejected = true;
                             editor_request = None;
-                            status(&shared, format!("Editor failed: {reason}"));
+                            *shared
+                                .editor_error
+                                .lock()
+                                .unwrap_or_else(|e| e.into_inner()) = Some(reason.clone());
                             trace.event(format_args!("editor_failed {reason}"));
                         }
                         snapshots.retain(|(_, id, _)| *id != request);
                         if parameter_request == Some(request) {
+                            trace.event(format_args!("parameters_failed {reason}"));
                             parameter_request = None;
                             shared.parameters_ready.store(true, Ordering::Release);
                         }
                     }
+                    HostEvent::Completed { request } => { parameter_updates.remove(request); }
+                    HostEvent::NotificationsLost => {
+                        if !parameter_updates.0.is_empty() {
+                            report_parameter_error(&shared, parameter_updates.0[0].1, "worker notifications lost");
+                            parameter_updates.clear();
+                        }
+                    }
                     _ => {}
                 }
+            }
+            if let Some(slot) = parameter_updates.expire(Instant::now()) {
+                report_parameter_error(&shared, slot, "worker response timed out");
             }
             if parameter_request.is_some() && parameter_started.elapsed() > Duration::from_secs(10)
             {
@@ -1570,8 +2310,7 @@ fn supervise(
                 published_parameters = 0;
                 if !shared.parameters_ready.load(Ordering::Acquire) {
                     shared.ready.store(false, Ordering::Release);
-                    status(&shared, "Worker failed: parameter enumeration timed out");
-                    failed = true;
+                    failure = Some("Worker failed: parameter enumeration timed out".into());
                 } else {
                     trace.event("parameter_enumeration_timed_out");
                 }
@@ -1587,17 +2326,26 @@ fn supervise(
             }
             if instance.status() == Status::Failed {
                 shared.ready.store(false, Ordering::Release);
-                if !failed {
-                    status(&shared, "Worker failed");
-                }
-                failed = true;
+                failure.get_or_insert_with(|| "Worker failed".into());
             }
         }
-        if failed {
+        if let Some(reason) = failure {
+            // A request refusal with a healthy worker is still retryable. Only
+            // offer parameter recovery when the worker also failed at open.
+            if editor_request.take().is_some() || view_rejected {
+                let _guard = shared.desired.lock().unwrap_or_else(|e| e.into_inner());
+                if shared.revision.load(Ordering::Acquire) == revision {
+                    shared.failed_view.store(true, Ordering::Release);
+                    trace.event("view_recovery_available");
+                }
+            }
+            terminal_error(&shared, revision, reason);
+            shared.ready.store(false, Ordering::Release);
+            shared.parameters_ready.store(false, Ordering::Release);
             shared.worker_pid.store(0, Ordering::Release);
             trace.event("worker_failed");
-            if let Some((_, instance, permit)) = live.take() {
-                stop(instance, permit, &mut stopping);
+            if let Some((_, instance)) = live.take() {
+                stop(instance, Permit::retiring(), &mut stopping);
             }
             snapshots.clear();
         }
@@ -1612,6 +2360,7 @@ fn supervise(
                 shared.fallback_blocks.load(Ordering::Relaxed),
                 shared.invalid_blocks.load(Ordering::Relaxed),
             ));
+            trace.event(format_args!("signal_v1 {:?}", shared.signal.read()));
             trace.event("control_stopped");
             shared.stopped.store(true, Ordering::Release);
             break;
@@ -1660,6 +2409,32 @@ fn is_wrapper_module(path: &std::path::Path) -> bool {
     let _ = path;
     false
 }
+#[cfg(test)]
+#[test]
+fn offline_does_not_wait_for_a_failed_load() {
+    let engine = WrapperEngine::new();
+    let preset = Preset {
+        plugin: PathBuf::from("missing-lab.vst3"),
+        ..Default::default()
+    };
+    assert!(!preset.plugin.exists());
+    assert!(engine.restore(&preset.encode().unwrap()));
+    assert!(engine.configure_offline(44100));
+    for pass in 0..2 {
+        if pass != 0 {
+            assert!(engine.retry_load());
+        }
+        let revision = engine.shared.revision.load(Ordering::Acquire);
+        let start = Instant::now();
+        assert_eq!(
+            engine.offline_ready(revision, false, false),
+            Err(ExportError::LoadFailed)
+        );
+        assert!(start.elapsed() < Duration::from_secs(5));
+        assert!(engine.status().starts_with("Load failed:"));
+    }
+}
+
 fn worker_path() -> PathBuf {
     if let Some(path) = std::env::var_os("FL_WRAPPER_WORKER") {
         return path.into();

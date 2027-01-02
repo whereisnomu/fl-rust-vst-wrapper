@@ -5,6 +5,22 @@ from menu_bridge import apply, bridge, chunk, plan, u32, varint, parse, CID
 
 
 class FavouriteTests(unittest.TestCase):
+    def test_release_audit_missing_backup(self):
+        from release_check import verify_menu
+        folder = self.root / "Generators"
+        folder.mkdir()
+        path = folder / self.path.name
+        path.write_bytes(self.original.replace(chunk(50,bytes(16)),chunk(50,u32(8)+bytes(12))))
+        apply([plan(folder,self.backup,path.stem)])
+        active = path.read_bytes()
+        self.assertEqual(verify_menu(self.root, self.backup), 1)
+        self.assertEqual(verify_menu(self.root, self.backup, rehearse=True), 1)
+        self.assertEqual(path.read_bytes(), active)
+        (self.backup / path.name).unlink()
+        with self.assertRaisesRegex(ValueError, "recovery"):
+            verify_menu(self.root, self.backup)
+        self.assertEqual(path.read_bytes(), active)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -67,13 +83,13 @@ class FavouriteTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bridge(data)
 
-    def test_collision(self):
+    def test_stale_temp_file_is_preserved_and_does_not_block_updates(self):
         temp = self.path.with_name("menu.tmp")
         temp.write_bytes(b"busy")
-        with self.assertRaises(FileExistsError):
-            self.update()
+        self.update()
         self.assertEqual(temp.read_bytes(), b"busy")
-        self.assertEqual(self.path.read_bytes(), self.original)
+        self.assertEqual(parse(self.path.read_bytes())[1][52], CID)
+
     def test_effect_missing_module_recovery(self):
         from menu_bridge import FX_CID, recovery
         folder = self.root/"Effects"
@@ -107,6 +123,51 @@ class FavouriteTests(unittest.TestCase):
         apply(recovery(db,self.backup,native=True))
         for path,data in paths:
             self.assertEqual(path.read_bytes(),data)
+
+    def test_restore_skips_edited_favourite_and_recovers_others(self):
+        from menu_bridge import recovery
+        folder = self.root/"Effects"
+        folder.mkdir()
+        original = self.original.replace(chunk(50,bytes(16)),chunk(50,u32(7)+bytes(12)))
+        paths = [folder/"kHs Gain.fst", folder/"SNESVerb.fst"]
+        for path in paths:
+            path.write_bytes(original)
+            apply([plan(folder, self.backup/"Effects", path.stem)])
+        paths[0].write_bytes(b"my edited preset")
+        conflicts = []
+        apply(recovery(self.root, self.backup, native=True, conflicts=conflicts))
+        self.assertEqual(conflicts, [paths[0]])
+        self.assertEqual(paths[0].read_bytes(), b"my edited preset")
+        self.assertEqual(paths[1].read_bytes(), original)
+
+    def test_upgrade_restores_only_known_generated_editor_favourites(self):
+        from menu_bridge import auto_plans, bulk
+        from unittest.mock import patch
+        quarantine = patch("menu_bridge.NATIVE_EDITOR_IDS",
+                           frozenset([bytes.fromhex("88994f4ba536774dbb76b380ca2aa909")]))
+        quarantine.start()
+        self.addCleanup(quarantine.stop)
+        db = self.root/"db"
+        folder = db/"Generators"
+        folder.mkdir(parents=True)
+        path = folder/self.path.name
+        original = self.original.replace(chunk(50,bytes(16)),chunk(50,u32(8)+bytes(12)))
+        original = original.replace(chunk(52,bytes(16)),chunk(52,bytes.fromhex("88994f4ba536774dbb76b380ca2aa909")))
+        path.write_bytes(original)
+        with patch("menu_bridge.intact",return_value=True):
+            self.assertFalse(auto_plans(db,self.backup))
+        apply([plan(folder,self.backup,path.stem)])
+        generated = path.read_bytes()
+        self.assertNotEqual(original, generated)
+        path.write_bytes(generated+b"external")
+        self.assertFalse(bulk(db,self.backup)[0])
+        path.write_bytes(generated)
+        (self.root/"FL Wrapper Test.vst3").unlink()
+        plans, skipped = bulk(db,self.backup)
+        self.assertIn(path, skipped)
+        apply(plans)
+        self.assertEqual(path.read_bytes(), original)
+        self.assertFalse(bulk(db,self.backup)[0])
 
     def test_auto_respects_restore_and_missing_module(self):
         from menu_bridge import auto_plans

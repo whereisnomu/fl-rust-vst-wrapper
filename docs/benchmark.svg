@@ -6,10 +6,10 @@
 <text x="30" y="35" fill="#ffffff" font-size="21" font-weight="600">FL Studio · Kontakt 8</text>
 <text x="30" y="58" fill="#a9bbcf" font-size="13">Медиана трёх запусков на вариант</text>
 <text x="30" y="91" fill="#ffffff" font-weight="600">Полный цикл FL</text>
-<text x="30" y="124" fill="#dbe5f1">Штатно</text><rect x="132" y="105" width="342.1" height="27" rx="5" fill="#70839d"/><text x="484.1" y="124" fill="#ffffff">25,65 с</text>
-<text x="30" y="168" fill="#dbe5f1">Rust</text><rect x="132" y="149" width="131.7" height="27" rx="5" fill="#35c6a0"/><text x="273.7" y="168" fill="#ffffff">9,88 с</text>
+<text x="30" y="124" fill="#dbe5f1">Штатно</text><rect x="132" y="105" width="306.7" height="27" rx="5" fill="#70839d"/><text x="448.7" y="124" fill="#ffffff">7,67 с</text>
+<text x="30" y="168" fill="#dbe5f1">Rust</text><rect x="132" y="149" width="294.5" height="27" rx="5" fill="#35c6a0"/><text x="436.5" y="168" fill="#ffffff">7,36 с</text>
 <text x="30" y="218" fill="#ffffff" font-weight="600">Запись WAV</text>
-<text x="30" y="251" fill="#dbe5f1">Штатно</text><rect x="132" y="232" width="55.7" height="27" rx="5" fill="#70839d"/><text x="197.7" y="251" fill="#ffffff">0,70 с</text>
-<text x="30" y="295" fill="#dbe5f1">Rust</text><rect x="132" y="276" width="367.8" height="27" rx="5" fill="#35c6a0"/><text x="509.8" y="295" fill="#ffffff">4,60 с</text>
+<text x="30" y="251" fill="#dbe5f1">Штатно</text><rect x="132" y="232" width="33.4" height="27" rx="5" fill="#70839d"/><text x="175.4" y="251" fill="#ffffff">0,42 с</text>
+<text x="30" y="295" fill="#dbe5f1">Rust</text><rect x="132" y="276" width="285.7" height="27" rx="5" fill="#35c6a0"/><text x="427.7" y="295" fill="#ffffff">3,57 с</text>
 <text x="30" y="326" fill="#a9bbcf" font-size="12">Шкалы панелей различаются. Кэш ОС не контролировался.</text>
 </g></svg>

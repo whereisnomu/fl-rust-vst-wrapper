@@ -1,0 +1,14 @@
+[package]
+name = "vst-audio-ring"
+description = "Bounded atomic shared-memory audio block ring for isolated plugin workers"
+keywords = ["audio", "ring-buffer", "shared-memory", "lock-free", "ipc"]
+categories = ["multimedia::audio", "concurrency", "data-structures"]
+version = "0.14.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/115dkk/vst-audio"
+publish = false
+
+[dev-dependencies]
+assert_no_alloc = { version = "1.1.2", default-features = false }

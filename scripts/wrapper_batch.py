@@ -3,11 +3,48 @@ import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from html import escape
+import hashlib
+import json
 from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
 import plugin_matrix as matrix
+from bundle_install import bundle_manifest
+
+
+def fingerprint(items):
+    """Bind the audio report to the selected binaries, worker bundles and tester."""
+    modules = {matrix.menu.FX_MODULE if x["kind"] == "effect" else matrix.menu.MODULE
+               for x in items}
+    bundles = {p.name: bundle_manifest(p) for p in modules}
+    files = {matrix.PROBE, Path(__file__), Path(matrix.__file__)}
+    for item in items:
+        target = Path(item["target"])
+        if target.is_dir():
+            target = target / "Contents/x86_64-win" / target.name
+        files.add(target)
+    digests = {}
+    for path in files:
+        with path.open("rb") as stream:
+            digests[str(path)] = hashlib.file_digest(stream, "sha256").hexdigest()
+    data = [sorted(items, key=lambda x: x["entry"]), bundles, digests]
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
+def validate_checkpoint(root, attrs, items):
+    if root.tag != "wrapper_batch" or root.attrib != attrs:
+        raise ValueError("Different audio probe, VST binaries, inventory or options")
+    live = {x["entry"]: x for x in items}
+    if len(live) != len(items):
+        raise ValueError("Duplicate input entry")
+    for node in root:
+        item = live.pop(node.get("entry"), None)
+        if (node.tag != "plugin" or not item or any(node.get(k) != v for k, v in item.items())
+                or len(node) != 1 or node[0].tag != "rust"
+                or node.get("outcome") not in {"signal", "silent", "timeout", "error", "incomplete", "runner_error"}
+                or node.get("outcome") != node[0].get("status")):
+            raise ValueError("Duplicate, changed or invalid audio result")
 
 
 
@@ -99,21 +136,16 @@ def main():
     items = [x for x in inventory(args.installed) if re.search(args.match, x["name"], re.I)]
     if not items:
         parser.error("Нет подходящих подключённых пунктов")
-    live = {x["entry"]: x for x in items}
-    if args.report.exists():
+    try:
+        attrs = dict(version="2", timeout=str(args.timeout), rate="48000", block="128",
+                     fingerprint=fingerprint(items))
+        root = ET.parse(args.report).getroot() if args.resume else ET.Element("wrapper_batch", attrs)
+        validate_checkpoint(root, attrs, items)
         if not args.resume:
-            parser.error("Отчёт существует, используйте --resume или новое имя")
-        root = ET.parse(args.report).getroot()
-        if root.tag != "wrapper_batch" or root.get("timeout") != str(args.timeout):
-            parser.error("Несовместимый отчёт")
-        for node in root:
-            item = live.get(node.get("entry"))
-            if not item or any(node.get(k) != v for k, v in item.items()):
-                parser.error("Список плагинов изменился")
-    else:
-        root = ET.Element("wrapper_batch", version="1", timeout=str(args.timeout), rate="48000", block="128")
-        with args.report.open("xb") as f:
-            ET.ElementTree(root).write(f, encoding="utf-8")
+            with args.report.open("xb") as f:
+                ET.ElementTree(root).write(f, encoding="utf-8")
+    except (OSError, ValueError, ET.ParseError) as exc:
+        parser.error(str(exc))
     done = {n.get("entry") for n in root}
     pending = [x for x in items if x["entry"] not in done]
     print("Selected", len(items), "pending", len(pending), flush=True)
@@ -124,10 +156,14 @@ def main():
             root.append(node)
             matrix.save(root, args.report)
             print(len(root), ascii(node.get("name")), node.get("outcome"), flush=True)
-    print(Counter(n.get("outcome") for n in root))
+    if fingerprint(items) != attrs["fingerprint"]:
+        parser.error("Audio inputs changed while testing. Start a fresh report.")
+    counts = Counter(n.get("outcome") for n in root)
+    print(counts)
     if args.html:
         html_report(root, args.html)
+    return int(bool(set(counts) - {"signal", "silent"}))
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

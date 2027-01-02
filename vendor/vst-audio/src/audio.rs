@@ -66,6 +66,11 @@ pub enum AudioStatus {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ProcessReport {
     pub status: AudioStatus,
+    /// Counts before sanitization for the first two output channels.
+    pub nonfinite: [u32; 2],
+    pub above_unity: [u32; 2],
+    /// Frames with missing output after the initial IPC pipeline fill.
+    pub missed_frames: u32,
     pub events_written: usize,
     /// Host-detected rejection/overflow. A plugin may also intentionally ignore input.
     pub events_dropped: u32,
@@ -73,6 +78,8 @@ pub struct ProcessReport {
 }
 #[derive(Debug)]
 pub struct AudioEndpoint {
+    priming_left: usize,
+    bypass: bool,
     offline_wait: bool,
     offline_wait_strategy: crate::OfflineWaitStrategy,
     wait_failed: bool,
@@ -137,6 +144,8 @@ impl AudioEndpoint {
         }
         let f32 = g.sample_format == SampleFormat::F32;
         Ok(Self {
+            priming_left: (depth as usize + 1) * q,
+            bypass: false,
             offline_wait: false,
             offline_wait_strategy: crate::OfflineWaitStrategy::Event,
             wait_failed: false,
@@ -194,6 +203,24 @@ impl AudioEndpoint {
     pub fn geometry(&self) -> Geometry {
         self.blocks.geometry()
     }
+    /// Control thread only. Keep the two dry channels aligned even if the
+    /// effect later changes its latency. Instruments need no history.
+    pub fn prepare_stereo_bypass(&mut self) {
+        let g = self.geometry();
+        if g.input_channels == 2
+            && g.output_channels == 2
+            && g.sample_format == SampleFormat::F32
+            && self.history_len <= 4 * 1024 * 1024
+        {
+            self.history32.resize(2 * self.history_len, 0.);
+        }
+    }
+    /// Keep processing the effect to preserve its state across changes.
+    pub fn set_stereo_bypass(&mut self, enabled: bool) {
+        self.bypass = enabled
+            && self.history32.len() == 2 * self.history_len
+            && self.geometry().input_channels == 2;
+    }
     pub fn layout(&self) -> &ProcessingSetup {
         self.blocks.layout()
     }
@@ -210,6 +237,10 @@ impl AudioEndpoint {
     /// plugin-reported latency.
     pub fn latency_frames(&self) -> usize {
         self.blocks.latency_frames() + self.blocks.geometry().max_frames as usize
+    }
+    /// Plugin latency last reported by the active worker, excluding the bridge.
+    pub fn plugin_latency_frames(&self) -> u32 {
+        self.blocks.plugin_latency_frames()
     }
     /// Processes any callback length up to the configured `max_callback_frames`.
     /// Longer callbacks are refused because later quanta could not be processed
@@ -271,6 +302,9 @@ impl AudioEndpoint {
         let q = g.max_frames as usize;
         let mut report = ProcessReport {
             status: AudioStatus::Processed,
+            nonfinite: [0; 2],
+            above_unity: [0; 2],
+            missed_frames: 0,
             events_written: 0,
             events_dropped: 0,
             generation: self.blocks.generation(),
@@ -356,8 +390,11 @@ impl AudioEndpoint {
             }
             let running = self.blocks.running();
             let valid_output = self.ready && running;
+            let priming = self.priming_left.min(segment);
+            self.priming_left -= priming;
             if !valid_output {
                 report.status = AudioStatus::Fallback;
+                report.missed_frames += (segment - priming) as u32;
             }
             if self.output_at == 0 {
                 report.events_dropped =
@@ -417,7 +454,8 @@ impl AudioEndpoint {
                     .get_mut(history_range.clone())
                     .unwrap_or(&mut []);
                 let history64 = self.history64.get_mut(history_range).unwrap_or(&mut []);
-                T::render(
+                let delayed = !history32.is_empty() || !history64.is_empty();
+                let (invalid, over) = T::render(
                     output,
                     input,
                     self.output32.get(processed_range.clone()).unwrap_or(&[]),
@@ -426,9 +464,17 @@ impl AudioEndpoint {
                     history64,
                     self.history_at,
                     history_read,
-                    valid_output,
-                    self.fallback == Fallback::DelayedInput,
+                    valid_output && !self.bypass,
+                    delayed,
                 );
+                if delayed && !valid_output && !self.bypass && self.fallback == Fallback::Silence {
+                    output.fill(T::from_f64(0.0));
+                    continue;
+                }
+                if channel < 2 {
+                    report.nonfinite[channel] += invalid;
+                    report.above_unity[channel] += over;
+                }
             }
             for (channel, plane) in inputs.iter().enumerate() {
                 let range = channel * q + self.fill..channel * q + self.fill + segment;
@@ -562,7 +608,7 @@ trait Sample: Copy {
         history_read: usize,
         valid: bool,
         delayed: bool,
-    );
+    ) -> (u32, u32);
 }
 impl Sample for f32 {
     const FORMAT: SampleFormat = SampleFormat::F32;
@@ -583,7 +629,7 @@ impl Sample for f32 {
         history_read: usize,
         valid: bool,
         delayed: bool,
-    ) {
+    ) -> (u32, u32) {
         if delayed {
             if let Some(input) = input {
                 if !valid {
@@ -600,11 +646,16 @@ impl Sample for f32 {
         if valid {
             output.copy_from_slice(processed32);
         }
-        output.iter_mut().for_each(|sample| {
+        let mut counts = (0, 0);
+        for sample in output {
             if !sample.is_finite() {
+                counts.0 += 1;
                 *sample = 0.0;
+            } else {
+                counts.1 += u32::from(sample.abs() > 1.0);
             }
-        });
+        }
+        counts
     }
 }
 impl Sample for f64 {
@@ -626,7 +677,7 @@ impl Sample for f64 {
         history_read: usize,
         valid: bool,
         delayed: bool,
-    ) {
+    ) -> (u32, u32) {
         if delayed {
             if let Some(input) = input {
                 if !valid {
@@ -643,11 +694,16 @@ impl Sample for f64 {
         if valid {
             output.copy_from_slice(processed64);
         }
-        output.iter_mut().for_each(|sample| {
+        let mut counts = (0, 0);
+        for sample in output {
             if !sample.is_finite() {
+                counts.0 += 1;
                 *sample = 0.0;
+            } else {
+                counts.1 += u32::from(sample.abs() > 1.0);
             }
-        });
+        }
+        counts
     }
 }
 fn ring_write<T: Copy>(ring: &mut [T], at: usize, source: &[T]) {
@@ -688,7 +744,9 @@ impl SampleValue for f64 {
     }
 }
 fn equivalent(a: Transport, b: Transport) -> bool {
-    a.sample_position == b.sample_position
+    a.validity == b.validity
+        && a.present == b.present
+        && a.sample_position == b.sample_position
         && a.continuous_position == b.continuous_position
         && (a.ppq_position - b.ppq_position).abs() < 1e-9
         && a.tempo == b.tempo
@@ -1192,6 +1250,8 @@ mod golden {
             }
             EventData::Transport(value) => {
                 hash.u32(4);
+                hash.u32(value.validity);
+                hash.u32(u32::from(value.present));
                 hash.u64(value.sample_position as u64);
                 hash.u64(value.continuous_position as u64);
                 hash.u64(value.ppq_position.to_bits());

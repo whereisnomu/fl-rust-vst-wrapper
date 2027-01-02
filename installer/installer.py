@@ -1,6 +1,7 @@
 """Per-user FL Rust Wrapper installer and menu synchronizer."""
 import ctypes
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
+import msvcrt
 import hashlib
 import json
 import os
@@ -13,7 +14,8 @@ import traceback
 import winreg
 
 import menu_bridge as menu
-from bundle_install import FileChanges, install_bundle, verify_payload
+from bundle_install import (FileChanges, atomic_write, begin_update, install_bundle,
+                            recover_update, verify_payload)
 
 APP = Path(os.environ["LOCALAPPDATA"]) / "FLRustWrapper"
 BACK = Path(os.environ["LOCALAPPDATA"]) / "FLWrapperTest/menu-originals"
@@ -39,10 +41,6 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def manifest(root):
-    return {p.relative_to(root).as_posix(): digest(p) for p in root.rglob("*") if p.is_file()}
-
-
 def validate_payload():
     verify_payload(PAYLOAD, [module.name for module in MODULES])
     for module in MODULES:
@@ -58,39 +56,40 @@ def validate_payload():
     return True
 
 
-def shortcut():
-    # PowerShell receives paths through environment variables, never script interpolation.
-    script = r"""
-$s = New-Object -ComObject WScript.Shell
-$l = $s.CreateShortcut($env:FLRW_LINK)
-if ((Test-Path -LiteralPath $env:FLRW_LINK) -and -not $l.TargetPath.StartsWith($env:FLRW_APP + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Foreign startup shortcut' }
-$l.TargetPath = $env:FLRW_EXE
-$l.Arguments = '--watch'
-$l.WorkingDirectory = $env:FLRW_APP
-$l.Save()
-"""
-    env = dict(os.environ, FLRW_LINK=str(LINK), FLRW_EXE=str(EXE), FLRW_APP=str(APP))
-    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
-                   env=env, creationflags=subprocess.CREATE_NO_WINDOW, check=True, timeout=30)
-
-
-def migrate_legacy_shortcut(backup):
-    legacy = STARTUP / "FL Rust Menu.lnk"
-    if not legacy.exists():
+def retire_startup(link, backup):
+    """Retain a backup and leave other applications' shortcuts untouched."""
+    if not link.exists():
         return
     script = r"""
 $s = New-Object -ComObject WScript.Shell
-$l = $s.CreateShortcut($env:FLRW_LEGACY)
-if ($l.Arguments -match 'menu_watch\.pyw') { exit 0 }
+$l = $s.CreateShortcut($env:FLRW_LINK)
+if ($env:FLRW_OLD -eq '1') {
+    if (([IO.Path]::GetFileName($l.TargetPath) -ieq 'pythonw.exe') -and
+        ($l.Arguments -match '^".*\\menu_watch\.pyw" ".*\\FL Rust Menu\.lnk"$')) { exit 0 }
+} elseif ($l.TargetPath.StartsWith($env:FLRW_APP + '\', [StringComparison]::OrdinalIgnoreCase) -and
+          ([IO.Path]::GetFileName($l.TargetPath) -ieq 'FL-Rust-Wrapper-Setup.exe') -and
+          ($l.Arguments -eq '--watch')) { exit 0 }
 exit 2
 """
     result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
-                            env=dict(os.environ, FLRW_LEGACY=str(legacy)),
+                            env=dict(os.environ, FLRW_LINK=str(link), FLRW_APP=str(APP),
+                                     FLRW_OLD="0" if link == LINK else "1"),
                             creationflags=subprocess.CREATE_NO_WINDOW, timeout=30)
     if result.returncode == 2:
         return
     result.check_returncode()
-    shutil.move(str(legacy), str(backup / legacy.name))
+    backup.mkdir(parents=True, exist_ok=True)
+    if (backup / link.name).exists():
+        raise ValueError("Shortcut backup already exists")
+    shutil.move(str(link), str(backup / link.name))
+
+
+def retire_watchers(files, backup):
+    links = (LINK, STARTUP / "FL Rust Menu.lnk")
+    for link in links:
+        files.run((link,), lambda: retire_startup(link, backup))
+    if not any((backup / link.name).is_file() for link in links):
+        return
     # The previous watcher exits when its shortcut disappears.
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
     kernel.OpenMutexW.restype = ctypes.c_void_p
@@ -105,10 +104,49 @@ exit 2
     raise TimeoutError("Previous menu watcher did not stop.")
 
 
+@contextmanager
+def update_lock():
+    # Windows closes the handle (and releases the byte lock) on process death.
+    APP.mkdir(parents=True, exist_ok=True)
+    with (APP / "update.lock").open("a+b") as lock:
+        lock.seek(0)
+        try:
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as exc:
+            raise RuntimeError("Профиль занят. Повторите после завершения обновления меню.") from exc
+        yield
+
+
+def prepare_runtime():
+    source = Path(sys.executable)
+    if source.resolve() == EXE.resolve():
+        return
+    EXE.parent.mkdir(parents=True, exist_ok=True)
+    expected = digest(source)
+    if not EXE.exists():
+        # Never leave an incomplete executable at the path used by the session helper.
+        import tempfile
+        with tempfile.NamedTemporaryFile(dir=EXE.parent, delete=False) as stream:
+            temp = Path(stream.name)
+        try:
+            shutil.copy2(source, temp)
+            if digest(temp) != expected:
+                raise ValueError("Incomplete runtime copy")
+            temp.rename(EXE)
+        finally:
+            temp.unlink(missing_ok=True)
+    if EXE.resolve() != EXE.absolute() or digest(EXE) != expected:
+        raise ValueError(f"Unexpected runtime contents: {EXE}")
+
+
+@update_lock()
 def install():
     validate_payload()
     if not idle():
         raise ValueError("Close FL Studio before installing.")
+    journal = APP / "pending-install.json"
+    recover_update(journal, MODULES)
+    prepare_runtime()
     # Existing bundles are backed up before replacement. Reject unrecognized directories.
     backup = APP / ("backup-" + time.strftime("%Y%m%d-%H%M%S"))
     if backup.exists():
@@ -120,28 +158,28 @@ def install():
     backup.mkdir(parents=True)
     applied = []
     files = FileChanges()
+    recorded = begin_update(journal, backup, MODULES, PAYLOAD)
     try:
         with ExitStack() as bundles:
             for mod in MODULES:
-                bundles.enter_context(install_bundle(PAYLOAD / mod.name, mod, backup / mod.name))
+                bundles.enter_context(install_bundle(PAYLOAD / mod.name, mod, backup / mod.name,
+                                                     recorded[mod.name]))
             for kind, module in zip(KINDS, MODULES):
                 entry = DB / "Installed" / kind / "VST3" / (module.stem + ".fst")
                 files.run((entry, entry.with_suffix(".nfo"), DB / "Installed/.Plugins.ini"),
                           lambda kind=kind: menu.register(DB / kind))
             plans, skipped = menu.bulk(DB, BACK)
+            if not idle():
+                raise ValueError("Close FL Studio before updating the menu.")
             menu.apply(plans)
             applied = [p for p in plans if p[3] != p[4]]
-            APP.mkdir(parents=True, exist_ok=True)
-            if Path(sys.executable).resolve() != EXE.resolve():
-                EXE.parent.mkdir(parents=True, exist_ok=True)
-                if not EXE.exists():
-                    shutil.copy2(sys.executable, EXE)
-            files.run((APP / "active-runtime.txt",),
-                      lambda: (APP / "active-runtime.txt").write_text(str(EXE), encoding="utf-8"))
-            files.run((LINK,), shortcut)
-            files.run((STARTUP / "FL Rust Menu.lnk",), lambda: migrate_legacy_shortcut(backup))
-            files.run((APP / "installed.json",), lambda: (APP / "installed.json").write_text(
-                json.dumps({m.name: manifest(PAYLOAD/m.name) for m in MODULES}, indent=2), encoding="utf-8"))
+            marker = APP / "active-runtime.txt"
+            files.run((marker,), lambda: atomic_write(marker, str(EXE).encode()))
+            retire_watchers(files, backup)
+            inventory = APP / "installed.json"
+            files.run((inventory,), lambda: atomic_write(inventory, json.dumps(
+                {name: pair[1] for name, pair in recorded.items()}, indent=2).encode()))
+            journal.unlink()
     except Exception:
         try:
             for path, _, _, before, after in reversed(applied):
@@ -149,72 +187,63 @@ def install():
                     menu.replace(path, after, before)
         finally:
             files.rollback()
+        recover_update(journal, MODULES)
         raise
-    subprocess.Popen([str(EXE), "--watch"], creationflags=subprocess.CREATE_NO_WINDOW)
-    return len(plans), len(skipped), backup
+    return sum(p[0] not in skipped for p in plans), len(skipped), backup
 
 
 def runtime_is_active():
     try:
-        return LINK.is_file() and (APP / "active-runtime.txt").read_text(encoding="utf-8") == str(EXE)
+        return EXE.is_file() and (APP / "active-runtime.txt").read_text(encoding="utf-8") == str(EXE)
     except OSError:
         return False
 
 
-def watch():
-    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-    kernel.CreateMutexW.restype = ctypes.c_void_p
-    kernel.CloseHandle.argtypes = [ctypes.c_void_p]
-    handle = None
-    # An older runtime may still own the mutex during an update.
-    for _ in range(60):
-        if not runtime_is_active():
-            return
-        ctypes.set_last_error(0)
-        handle = kernel.CreateMutexW(None, False, r"Local\FLRustMenuSync")
-        if not handle:
-            return
-        if ctypes.get_last_error() != 183:
-            break
-        kernel.CloseHandle(handle)
-        handle = None
-        time.sleep(0.5)
-    if not handle:
+def sync_menu():
+    with update_lock():
+        if (APP / "pending-install.json").exists():
+            raise RuntimeError("Установка прервана. Закройте FL Studio и повторите установку.")
+        if not runtime_is_active() or not idle():
+            return False
+        plans = menu.auto_plans(DB, BACK)
+        if not runtime_is_active() or not idle():
+            return False
+        menu.apply(plans)
+        return True
+
+
+def sync_once():
+    if not runtime_is_active():
         return
-    previous = None
-    APP.mkdir(parents=True, exist_ok=True)
-    while runtime_is_active():
-        try:
-            state = (tuple(menu.intact(m) for m in MODULES), tuple(sorted(
-                (str(p), p.stat().st_mtime_ns) for kind in KINDS for p in (DB/kind).rglob("*.fst"))))
-            if state != previous and idle():
-                plans = menu.auto_plans(DB, BACK)
-                time.sleep(1)
-                if idle() and LINK.exists():
-                    menu.apply(plans)
-                    previous = state
-        except Exception:
-            with (APP / "sync.log").open("a", encoding="utf-8") as log:
-                traceback.print_exc(file=log)
-        time.sleep(8)
-    kernel.CloseHandle(handle)
+    try:
+        # A concurrent FL session prevents writes. Its helper will run on exit.
+        if sync_menu():
+            (APP / "last-sync.txt").write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
+    except Exception:
+        with (APP / "sync.log").open("a", encoding="utf-8") as log:
+            traceback.print_exc(file=log)
+        raise
 
 
+@update_lock()
 def restore_menu():
     if not idle():
         raise ValueError("Close FL Studio before restoring the menu.")
-    if LINK.exists():
-        script = r"""
-$s = New-Object -ComObject WScript.Shell
-$l = $s.CreateShortcut($env:FLRW_LINK)
-if (!$l.TargetPath.StartsWith($env:FLRW_APP + '\', [StringComparison]::OrdinalIgnoreCase)) { exit 2 }
-"""
-        subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
-                       env=dict(os.environ, FLRW_LINK=str(LINK), FLRW_APP=str(APP)),
-                       creationflags=subprocess.CREATE_NO_WINDOW, check=True, timeout=30)
-        LINK.unlink()
-    plans = menu.recovery(DB, BACK, native=True)
-    menu.apply(plans)
+    recover_update(APP / "pending-install.json", MODULES)
+    conflicts = []
+    plans = menu.recovery(DB, BACK, native=True, conflicts=conflicts)
+    if not idle():
+        raise ValueError("Close FL Studio before restoring the menu.")
+    files = FileChanges()
+    try:
+        retire_watchers(files, APP / ("restore-" + time.strftime("%Y%m%d-%H%M%S")))
+        marker = APP / "active-runtime.txt"
+        files.run((marker,), lambda: marker.unlink(missing_ok=True))
+        menu.apply(plans)
+    except Exception:
+        files.rollback()
+        raise
+    return conflicts
 
 
 def main():
@@ -225,18 +254,32 @@ def main():
             path.write_text(json.dumps(verify_payload(PAYLOAD, [m.name for m in MODULES]),
                                        sort_keys=True), encoding="utf-8")
         return
-    if "--watch" in sys.argv:
-        watch()
+    if sys.argv[1:] in (["--sync-once"], ["--install-session"]):
+        try:
+            if sys.argv[1] == "--sync-once":
+                sync_once()
+            else:
+                install()
+        except Exception:
+            if sys.argv[1] == "--install-session":
+                APP.mkdir(parents=True, exist_ok=True)
+                (APP / "install-error.log").write_text(traceback.format_exc(), encoding="utf-8")
+            raise SystemExit(1) from None
         return
+    if "--watch" in sys.argv:
+        return  # obsolete login shortcut
     import tkinter as tk
     from tkinter import messagebox
     root = tk.Tk()
     root.withdraw()
     restore_requested = "--restore-menu" in sys.argv
-    if not restore_requested and ((APP / "installed.json").exists() or LINK.exists()):
+    interrupted = (APP / "pending-install.json").exists()
+    if not restore_requested and (interrupted or (APP / "installed.json").exists() or LINK.exists()):
         choice = messagebox.askyesnocancel(
             "FL Rust Wrapper",
-            "Установленная версия обнаружена.\nДа — обновить. Нет — вернуть штатное меню FL.\nОтмена — выйти."
+            ("Установка прервана. Закройте FL Studio.\nДа — повторить установку." if interrupted
+             else "Установленная версия обнаружена.\nДа — обновить.")
+            + " Нет — вернуть штатное меню FL.\nОтмена — выйти."
         )
         if choice is None:
             return
@@ -244,12 +287,17 @@ def main():
     if restore_requested:
         if messagebox.askokcancel("FL Rust Wrapper", "Вернуть исходное меню FL и остановить синхронизацию? Сначала закройте FL Studio."):
             try:
-                restore_menu()
-                messagebox.showinfo("FL Rust Wrapper", "Исходное меню восстановлено. Пакеты VST3 остаются для сохранённых проектов.")
+                conflicts = restore_menu()
+                if conflicts:
+                    names = "\n".join(p.stem for p in conflicts[:8])
+                    messagebox.showwarning("FL Rust Wrapper",
+                        f"Синхронизация отключена. Восстановлены проверенные пункты. Пропущено изменённых или неподтверждённых пунктов — {len(conflicts)}.\n{names}\nКопии в {BACK}")
+                else:
+                    messagebox.showinfo("FL Rust Wrapper", "Исходное меню восстановлено. Пакеты VST3 остаются для сохранённых проектов.")
             except Exception as exc:
                 messagebox.showerror("FL Rust Wrapper", str(exc))
         return
-    if not messagebox.askokcancel("FL Rust Wrapper", "Установить для текущего пользователя Windows?\nЗакройте FL Studio. Исходные избранные будут сохранены. Синхронизация меню запускается при входе в Windows."):
+    if not messagebox.askokcancel("FL Rust Wrapper", "Установить для текущего пользователя Windows?\nЗакройте FL Studio. Исходные избранные будут сохранены. После использования обёртки избранное обновляется при закрытии FL. Автозапуска с Windows нет."):
         return
     try:
         count, skipped, backup = install()

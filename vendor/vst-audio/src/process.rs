@@ -491,6 +491,12 @@ impl PluginControl {
         }
         self.request(Message::SetParameter { id, value }, RequestKind::StateSave)
     }
+    pub fn set_controller_parameter(&mut self, id: u32, value: f64) -> Result<u32, StartError> {
+        if !value.is_finite() || !(0.0..=1.0).contains(&value) {
+            return Err(StartError::new(StartErrorKind::InvalidInput, "invalid normalized parameter"));
+        }
+        self.request(Message::SetControllerParameter { id, value }, RequestKind::StateSave)
+    }
     pub fn get_state(&mut self) -> Result<u32, StartError> {
         self.request(Message::GetState, RequestKind::StateSave)
     }
@@ -549,6 +555,9 @@ impl PluginControl {
     }
     pub fn latency(&self) -> u32 {
         self.watch.latency()
+    }
+    pub fn tail_samples(&self) -> u32 {
+        self.watch.tail()
     }
     pub fn elapsed_ms(&self) -> u64 {
         self.now()

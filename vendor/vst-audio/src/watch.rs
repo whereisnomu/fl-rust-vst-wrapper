@@ -11,6 +11,7 @@ pub struct ControlWatch {
     watch: HostWatch,
     pub states: StateHistory,
     latency: u32,
+    tail: u32,
 }
 impl ControlWatch {
     pub fn new(now_ms: u64) -> Self {
@@ -18,10 +19,14 @@ impl ControlWatch {
             watch: HostWatch::new(now_ms),
             states: StateHistory::new(),
             latency: 0,
+            tail: 0,
         }
     }
     pub fn latency(&self) -> u32 {
         self.latency
+    }
+    pub fn tail(&self) -> u32 {
+        self.tail
     }
     pub fn state(&self) -> vst_audio_protocol::WatchState {
         self.watch.state()
@@ -44,6 +49,10 @@ impl ControlWatch {
             }
             Message::LatencyChanged { frames } => {
                 self.latency = *frames;
+                Action::None
+            }
+            Message::TailChanged { frames } => {
+                self.tail = *frames;
                 Action::None
             }
             Message::ParamsChanged => self.watch.received(now_ms, Received::ParamsChanged),

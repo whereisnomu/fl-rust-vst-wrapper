@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<fl_transport_observer result="equal_pcm" scope="offline FL Studio 2026, 64-bit local fixture" frames="1398600" rate="44100" channels="2" bits="16" pcm_sha256="f707796f95597e18cd7c47ebdd355f9c7ab2792ef2a2de70592703f980c76801" native_fixture_pids="30636" wrapped_fixture_worker_pids="21360,24564,26340,27888,5044,7080" limitations="One saved test project, static observed signal after mixer processing. PCM16 equality does not prove each bit, numeric field, realtime behavior, GUI, x86 or third-party compatibility. Constant diagnostic signal yields long tail. No comparison to stock plugin speed.">
+  <artifact name="native_wav" path="target/context-fl-r03-long/native.wav" sha256="109fe7b5372d65f053f90b2fe342c2772d335b6a2afb9016888b7c99f3e04cb0" />
+  <artifact name="wrapped_wav" path="target/context-fl-r03-long/wrapped.wav" sha256="109fe7b5372d65f053f90b2fe342c2772d335b6a2afb9016888b7c99f3e04cb0" />
+  <artifact name="native_trace" path="target/context-fl-r03-long/native-trace.log" sha256="2accbebd4551ec0aabab40ed8b2b258848832491a4fe83988105a82d9523ff77" />
+  <artifact name="wrapped_trace" path="target/context-fl-r03-long/wrapped-trace.log" sha256="c32790079ce1c1fc16d36fa12dff9340da09f574383dbd0e61e6b3b908556067" />
+  <artifact name="wrapped_engine" path="target/context-fl-r03-long/wrapped-engine.log" sha256="14468a1fcf7bb764c920452f118cc625ba94fa1f86010d9d9202b26126ce767d" />
+  <artifact name="fixture" path="target/context-fl-r03-long/FL Wrapper Test Effect.vst3/Contents/x86_64-win/FL Wrapper Test Effect.vst3" sha256="884be0258218602dbef47bc228800d5891efe0a28da286d2430c530023aa49d9" />
+  <artifact name="wrapper" path="target/context-fl-r03-long/FL Rust Wrapper Effect.vst3/Contents/x86_64-win/FL Rust Wrapper Effect.vst3" sha256="04fdb4d6b413817f5c46816bfc7fd83f5ff705918cf9f29ccbb4c0adfd493010" />
+  <artifact name="worker" path="target/context-fl-r03-long/FL Rust Wrapper Effect.vst3/Contents/x86_64-win/fl-wrapper-worker.exe" sha256="af8d524a8d9f89b8d906c42646c248971da9c4a253c7668ec3b01dc882284d94" />
+  <attempt name="context-fl-r03" result="timeout" reason="FL project-load dialog: incorrect instrument wrapper build" />
+  <attempt name="context-fl-r03-repeat" result="timeout" reason="confirmed project-load dialog by UI inspection" />
+  <attempt name="context-fl-r03-fixed" result="wrapped_timeout" reason="80 seconds insufficient; audio blocks still progressing" />
+  <repeat path="target/context-fl-r03-verify" result="pcm_equal" pcm_sha256="f707796f95597e18cd7c47ebdd355f9c7ab2792ef2a2de70592703f980c76801" wrapped_trace_sha256="9ef1f78dae83e80f5617f0d193d5b1c757a7e575b98f2643c64b92e0ba088b24">После устранения лишней зависимости лаборатории от старой сборки эффектов повторный штатный и мостовой PCM16 совпали; ограничения исходного опыта сохраняются.</repeat>
+</fl_transport_observer>

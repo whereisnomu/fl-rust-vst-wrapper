@@ -114,6 +114,9 @@ impl Changes {
         self.budget.set(0);
         self.overflow.set(false);
     }
+    pub fn has_changes(&self) -> bool {
+        self.count.get() != 0
+    }
     fn queue(&self, id: u32) -> Option<usize> {
         let count = self.count.get();
         if let Some(index) = self.points[..count].iter().position(|p| p.id.get() == id) {
@@ -225,6 +228,26 @@ impl EventList {
         self.frames.set(frames);
         self.base.set(base);
         self.buses.set(buses);
+    }
+    #[cfg(feature = "__test-d50-preparation-switch")]
+    pub fn trace_notes(&self, path: &std::ffi::OsStr, position: i64) {
+        use std::io::Write;
+        if self.count.get() == 0 { return; }
+        // SAFETY: this diagnostic runs on the audio thread after fill and before process.
+        let native = unsafe { &*self.native.get() };
+        for event in &native[..self.count.get()] {
+            let (channel, pitch, velocity) = match event.r#type {
+                // SAFETY: the tag identifies the initialized union member.
+                0 => { let note = unsafe { event.__field0.noteOn }; (note.channel, note.pitch, note.velocity) },
+                // SAFETY: the tag identifies the initialized union member.
+                1 => { let note = unsafe { event.__field0.noteOff }; (note.channel, note.pitch, note.velocity) },
+                _ => continue,
+            };
+            if let Ok(mut log) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+                let _ = writeln!(log, "position={} offset={} type={} bus={} channel={} pitch={} velocity={:.9}",
+                    position, event.sampleOffset, event.r#type, event.busIndex, channel, pitch, velocity);
+            }
+        }
     }
     #[allow(clippy::too_many_arguments)]
     pub fn fill(
@@ -522,12 +545,7 @@ impl IEventListTrait for EventList {
 pub(crate) fn process_context(context: Transport, rate: u32) -> ProcessContext {
     // SAFETY: SDK context consists of primitive fields with valid zero representations.
     let mut result: ProcessContext = unsafe { std::mem::zeroed() };
-    result.state = 512
-        | 1024
-        | 2048
-        | 4096
-        | 8192
-        | 131072
+    result.state = context.validity
         | if context.playing { 2 } else { 0 }
         | if context.recording { 8 } else { 0 }
         | if context.cycling { 4 } else { 0 };
@@ -547,6 +565,43 @@ pub(crate) fn process_context(context: Transport, rate: u32) -> ProcessContext {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn input_note_events_retain_channel_pitch_velocity_and_segment_offset() {
+        let list = EventList::new();
+        list.reset(512, 128, 1);
+        let changes = Changes::new();
+        let input = [
+            AudioEvent::midi(145, 0, [0x93, 36, 100]),
+            AudioEvent::midi(220, 0, [0x83, 36, 64]),
+            AudioEvent::midi(240, 0, [0x93, 36, 0]),
+        ];
+        let mut rejected = 0;
+        list.fill(&input, 128, 256, Transport::default(), 44100, &changes, &[], &[], &mut rejected);
+        assert_eq!(rejected, 0);
+        // SAFETY: the list owns initialized output slots, and no processing call mutates them here.
+        let events = unsafe { &*list.native.get() };
+        assert_eq!(list.count.get(), 3);
+        assert_eq!((events[0].r#type, events[0].busIndex, events[0].sampleOffset), (0, 0, 17));
+        // SAFETY: event type zero selects the initialized NoteOn union member.
+        let on = unsafe { events[0].__field0.noteOn };
+        assert_eq!((on.channel, on.pitch, on.noteId), (3, 36, -1));
+        assert_eq!(on.velocity, 100.0 / 127.0);
+        for (index, offset, velocity) in [(1, 92, 64.0 / 127.0), (2, 112, 0.0)] {
+            assert_eq!((events[index].r#type, events[index].busIndex, events[index].sampleOffset), (1, 0, offset));
+            // SAFETY: event type one selects the initialized NoteOff union member.
+            let off = unsafe { events[index].__field0.noteOff };
+            assert_eq!((off.channel, off.pitch, off.noteId), (3, 36, -1));
+            assert_eq!(off.velocity, velocity);
+        }
+    }
+    #[test]
+    fn process_context_does_not_claim_missing_fields_are_valid() {
+        let context = Transport { validity: 512 | 8192, playing: false, ..Transport::default() };
+        let native = process_context(context, 48000);
+        assert_eq!(native.state, 512 | 8192);
+        assert_eq!(native.sampleRate, 48000.0);
+        assert_eq!(native.tempo, 120.0); // placeholder, explicitly invalid
+    }
     #[test]
     fn legacy_poly_pressure_and_invalid_output_have_explicit_results() {
         let list = EventList::new();

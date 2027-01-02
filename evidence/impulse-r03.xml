@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<impulse host="fl-audio-regression" rate="48000" channels="2" fixture_latency="512" pipeline_latency="4096" total_latency="4608" positions="0,511,512,513,8191,8192" exact_samples="32768" missed_frames="0" probe_sha256="4fdc2237bac07c6e85d3bc1749a2d2eabfbc91191c0edc8d3d0c40548f615d42" worker_sha256="686932eed012dfe75a9e195731d4819fb44c954f06ee663d7f943f220c80df3e" fixture_sha256="9b1a97186b1c4c33ca63231bb05c4dcb44f601a666e49a2e1ad3bbdb72554871" />

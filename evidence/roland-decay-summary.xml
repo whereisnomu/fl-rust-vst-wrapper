@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<decay_comparison metric="mean_normalized_rms" from_seconds="1.5" to_seconds="2.0" rate="44100" normalization="stereo_peak" input_rounding="six_decimal_places">
+  <pair name="roland-single-lead" setup_sha256="dc417096dd46d95461fb77a0585ceb941a32f6b3c8ad67c275433c308dff5b7d" stock_pcm_sha256="1d4a541aa7cf51510abefe4807e9e4c1f7216acc3cb751bc08644cc2a8869d59" wrapped_pcm_sha256="4b23cc010d5369054fb3ee796eae75c0630fed791543b03c5c151d6f4ea457cc" stock="0.015286" wrapped="0.018438" difference="0.003152" />
+  <pair name="roland-single-repeat" setup_sha256="dc417096dd46d95461fb77a0585ceb941a32f6b3c8ad67c275433c308dff5b7d" stock_pcm_sha256="b5e0be58a2f5b4f5113338a2beaedf37cdd3b5e159a50ebe4e207be74a52469b" wrapped_pcm_sha256="cc10b3faf623a386e47b21ab8c2926a8933dd7e1453f31397ff6ac55bdcfd9a7" stock="0.015253" wrapped="0.018583" difference="0.003329" />
+  <pair name="roland-single-third" setup_sha256="dc417096dd46d95461fb77a0585ceb941a32f6b3c8ad67c275433c308dff5b7d" stock_pcm_sha256="b5326dfbb83ef2daa0987198cd3a85f6d91620f77a1943293e882e03f81e3cb0" wrapped_pcm_sha256="59f5245cf8573eeb5734aead13873e40a8c275bd1d59eac9496a69a92c1f8807" stock="0.016120" wrapped="0.020827" difference="0.004707" />
+  <pair name="roland-single-fourth" setup_sha256="dc417096dd46d95461fb77a0585ceb941a32f6b3c8ad67c275433c308dff5b7d" stock_pcm_sha256="ab157549f595497ba7382d85602e10a038144dd6a4bfa9c33075427a9c4f03f1" wrapped_pcm_sha256="20b8474ef7b9a4ae43c7e9b1e462ea9b07d02377109f3b594145ab5c7fe13b80" stock="0.015627" wrapped="0.020177" difference="0.004550" />
+  <range mode="stock" minimum="0.015253" maximum="0.016120" mean="0.015571" />
+  <range mode="wrapped" minimum="0.018438" maximum="0.020827" mean="0.019506" />
+</decay_comparison>

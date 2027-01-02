@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='utf-8'?>
+<editor_soak date="2026-12-31" cycles="32" setup_sha256="ecdb2280cc65857e010e7cdd7737774b02f837724c8596fae5e933656936876f" probe_sha256="ad027f1a8f10c7c0a29168964ece8bd2cfc09600fcc735337922c6f64cb3e669">
+  <case mode="fixture" status="pass" name="fixture">
+    <process role="host">
+      <gdi start="9" end="9" peak="9" />
+      <user start="15" end="15" peak="15" />
+      <handles start="172" end="173" peak="173" />
+      <private start="3452928" end="3538944" peak="3608576" />
+    </process>
+  </case>
+  <case mode="native" status="pass" name="kHs Gain">
+    <process role="host">
+      <gdi start="9" end="9" peak="9" />
+      <user start="14" end="14" peak="14" />
+      <handles start="160" end="160" peak="160" />
+      <private start="2740224" end="2740224" peak="2740224" />
+    </process>
+    <process role="worker">
+      <gdi start="43" end="43" peak="43" />
+      <user start="7" end="7" peak="7" />
+      <handles start="335" end="335" peak="335" />
+      <private start="51277824" end="51417088" peak="51417088" />
+    </process>
+  </case>
+  <case mode="native" status="pass" name="D-50">
+    <process role="host">
+      <gdi start="6" end="6" peak="6" />
+      <user start="5" end="5" peak="5" />
+      <handles start="113" end="113" peak="113" />
+      <private start="2396160" end="2396160" peak="2396160" />
+    </process>
+    <process role="worker">
+      <gdi start="47" end="47" peak="47" />
+      <user start="11" end="11" peak="11" />
+      <handles start="313" end="313" peak="313" />
+      <private start="29454336" end="29425664" peak="29454336" />
+    </process>
+  </case>
+  <case mode="native" status="growth" name="Purity_x64">
+    <process role="host">
+      <gdi start="6" end="9" peak="9" />
+      <user start="5" end="14" peak="15" />
+      <handles start="113" end="160" peak="160" />
+      <private start="2760704" end="3117056" peak="3223552" />
+    </process>
+    <process role="worker">
+      <gdi start="164" end="164" peak="164" />
+      <user start="2" end="2" peak="2" />
+      <handles start="212" end="212" peak="212" />
+      <private start="89694208" end="89714688" peak="89714688" />
+    </process>
+  </case>
+  <case mode="native" status="pass" name="Serum 2">
+    <process role="host">
+      <gdi start="6" end="6" peak="6" />
+      <user start="5" end="5" peak="5" />
+      <handles start="113" end="113" peak="113" />
+      <private start="2400256" end="2400256" peak="2400256" />
+    </process>
+    <process role="worker">
+      <gdi start="1" end="1" peak="1" />
+      <user start="3" end="3" peak="3" />
+      <handles start="1327" end="1328" peak="1328" />
+      <private start="326483968" end="326778880" peak="326778880" />
+    </process>
+  </case>
+  <case mode="parameters" status="pass" name="Dr Phase">
+    <process role="host">
+      <gdi start="6" end="6" peak="6" />
+      <user start="5" end="5" peak="5" />
+      <handles start="115" end="115" peak="115" />
+      <private start="2707456" end="2707456" peak="2707456" />
+    </process>
+  </case>
+</editor_soak>

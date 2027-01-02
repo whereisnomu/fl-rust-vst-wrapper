@@ -3,6 +3,8 @@ name = "fl-engine"
 version.workspace = true
 edition.workspace = true
 publish.workspace = true
+[features]
+__test-d50-preparation-switch = ["vst-audio-worker-runtime/__test-d50-preparation-switch"]
 [dependencies]
 vst-audio.workspace = true
 vst-audio-worker-runtime.workspace = true

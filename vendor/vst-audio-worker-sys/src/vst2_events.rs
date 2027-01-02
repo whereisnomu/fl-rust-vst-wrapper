@@ -103,10 +103,11 @@ impl Default for CallbackEvents {
 impl CallbackEvents {
     pub fn context(&self, context: Transport, rate: u32, base: usize) {
         self.base.store(base as u32, Ordering::Relaxed);
-        let flags = 0x3e00
+        let flags = u64::from(context.validity & 0x3e00)
             | if context.playing { 2 } else { 0 }
             | if context.cycling { 4 } else { 0 }
-            | if context.recording { 8 } else { 0 };
+            | if context.recording { 8 } else { 0 }
+            | if context.present { 1_u64 << 63 } else { 0 };
         let values = [
             (context.sample_position as f64).to_bits(),
             f64::from(rate).to_bits(),
@@ -138,6 +139,9 @@ impl CallbackEvents {
                     break values;
                 }
             };
+            if values[9] & (1_u64 << 63) == 0 {
+                return 0;
+            }
             let f = |i: usize| f64::from_bits(values[i]);
             let value = TimeInfo {
                 sample_position: f(0),
@@ -355,6 +359,31 @@ impl Sample for f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn time_pointer_tracks_context_presence_and_validity() {
+        let events = CallbackEvents::default();
+        assert_eq!(events.time_pointer(), 0);
+        let mut context = Transport { present: false, validity: 0, playing: false, ..Transport::default() };
+        events.context(context, 44100, 0);
+        assert_eq!(events.time_pointer(), 0);
+        context.present = true;
+        context.validity = 512 | 8192;
+        context.sample_position = 123;
+        context.ppq_position = 4.5;
+        events.context(context, 44100, 0);
+        let ptr = events.time_pointer() as *const TimeInfo;
+        assert!(!ptr.is_null());
+        // SAFETY: the thread-local result remains valid until the next getTime call.
+        let info = unsafe { &*ptr };
+        assert_eq!(info.sample_position, 123.0);
+        assert_eq!(info.sample_rate, 44100.0);
+        assert_eq!(info.ppq, 4.5);
+        assert_eq!(info.flags, 512 | 8192);
+        context.present = false;
+        events.context(context, 44100, 0);
+        assert_eq!(events.time_pointer(), 0);
+    }
 
     /// Delivers one event record through processEvents and reports (received, dropped).
     fn deliver(record: *const c_void) -> (usize, u32) {

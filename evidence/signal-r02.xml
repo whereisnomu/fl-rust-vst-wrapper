@@ -1,0 +1,5 @@
+<signal_regression probe_sha256="972e63ba68760c0c63cb7872789ee6409a9fcb90590d1a0f53db3dce35291eb6" worker_sha256="686932eed012dfe75a9e195731d4819fb44c954f06ee663d7f943f220c80df3e" fixture_sha256="f9bb2d17e748d6f751efd340eafb9b42bd4985a46dce3ea8e9b3c372a2a38eed" rate="48000" stall_ms="160">
+  <run latency="0" delay="4096" exact="24576" fixed_l="2" fixed_r="2" over_l="3" over_r="3" missed_frames="0" live_callbacks="96" rust_allocations="0" silent_frames="3456" affected_callbacks="14" />
+  <run latency="173" delay="4269" exact="24230" fixed_l="2" fixed_r="2" over_l="3" over_r="3" missed_frames="0" live_callbacks="96" rust_allocations="0" silent_frames="3456" affected_callbacks="14" />
+  <run latency="512" delay="4608" exact="23552" fixed_l="2" fixed_r="2" over_l="3" over_r="3" missed_frames="0" live_callbacks="96" rust_allocations="0" silent_frames="3456" affected_callbacks="14" />
+</signal_regression>

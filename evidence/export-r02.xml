@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8'?>
+<export_regression probe_sha256="972e63ba68760c0c63cb7872789ee6409a9fcb90590d1a0f53db3dce35291eb6" worker_sha256="686932eed012dfe75a9e195731d4819fb44c954f06ee663d7f943f220c80df3e" trace="off" instances="2" repeated_failures="2" recovered="true" silence_ok="true" shutdown="true" frames="16384" width="2" channels="1" rate="48000" pcm_sha256="277b6d07dae2e59fdc175a289e9b0e048ed0f14a1d8d15de2167da8d8c29775e">
+  <export_failure pid="25188" instance="5ad22dcd14c220bb" attempt="1" revision="3" frame="0" error="load_failed" plugin="missing-lab.vst3" />
+</export_regression>

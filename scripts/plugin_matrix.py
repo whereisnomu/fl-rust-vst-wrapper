@@ -34,7 +34,7 @@ def inventory():
                    cid="" if v2 else fields[52].hex(),target=str(target))
 
 
-def invoke(cmd, env, timeout):
+def invoke(cmd, env, timeout, *, payload=b""):
     # The probe waits on stdin until the entire descendant tree is contained.
     if c.sizeof(c.c_void_p)!=8:
         raise RuntimeError("64-bit Python required")
@@ -54,7 +54,7 @@ def invoke(cmd, env, timeout):
             try:
                 if not k.AssignProcessToJobObject(job,c.c_void_p(int(proc._handle))):
                     raise c.WinError(c.get_last_error())
-                out=proc.communicate(b"run\n",timeout=timeout)[0]
+                out=proc.communicate(b"run\n" + payload,timeout=timeout)[0]
                 return proc.returncode,out.decode(errors="replace")
             finally:
                 k.TerminateJobObject(job,1)
@@ -67,6 +67,9 @@ def invoke(cmd, env, timeout):
 def classify(code,out,trace,wrapped):
     keys="load_ms inner_ready_ms first_signal_wall_ms latency_frames peak stopped_ms non_processed_callbacks"
     result=dict(re.findall(r"\b("+keys.replace(" ","|")+r")=(-?\d+(?:\.\d+)?)",out))
+    frame = re.search(r"\bfirst_signal_frame=Some\((\d+)\)", out)
+    if frame:
+        result["first_signal_frame"] = frame[1]
     errors=[s for s in (out+"\n"+trace).splitlines()
             if any(k in s for k in ("probe_error=","load_failed","worker_failed","panicked at"))]
     if code or errors:
@@ -123,10 +126,24 @@ def check(item,timeout):
 
 def save(root,path):
     ET.indent(root)
-    tmp=path.with_suffix(".xml.tmp")
-    with tmp.open("xb") as f:
-        f.write(re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]",b"",ET.tostring(root,encoding="utf-8")))
-    os.replace(tmp,path)
+    tmp = path.with_name(path.name + ".tmp")
+    stream = tmp.open("xb")
+    try:
+        with stream:
+            stream.write(re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]",b"",ET.tostring(root,encoding="utf-8")))
+        # A Windows reader can briefly hold the previous checkpoint without
+        # FILE_SHARE_DELETE. Never truncate the known-good report in place.
+        for attempt in range(8):
+            try:
+                os.replace(tmp, path)
+                return
+            except PermissionError:
+                if attempt == 7:
+                    raise
+                time.sleep(min(0.025 * 2**attempt, 0.4))
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
 
 
 def dashboard(root,path):

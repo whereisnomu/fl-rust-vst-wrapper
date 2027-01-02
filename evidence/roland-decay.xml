@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<decay rate="44100" window_frames="4410" normalization="stereo_peak">
+  <case name="roland-single-lead" setup_sha256="dc417096dd46d95461fb77a0585ceb941a32f6b3c8ad67c275433c308dff5b7d">
+    <run mode="stock" pcm_sha256="1d4a541aa7cf51510abefe4807e9e4c1f7216acc3cb751bc08644cc2a8869d59" peak="6625" last_rms_1_percent_window="18" last_rms_2_percent_window="14" rms_1s_to_2s="0.055576,0.043872,0.033775,0.030801,0.023517,0.018109,0.019766,0.018007,0.012346,0.008200" />
+    <run mode="wrapped" pcm_sha256="4b23cc010d5369054fb3ee796eae75c0630fed791543b03c5c151d6f4ea457cc" peak="6298" last_rms_1_percent_window="19" last_rms_2_percent_window="17" rms_1s_to_2s="0.059545,0.047067,0.039731,0.034268,0.025040,0.018362,0.023989,0.023027,0.015573,0.011238" />
+  </case>
+  <case name="roland-single-repeat" setup_sha256="dc417096dd46d95461fb77a0585ceb941a32f6b3c8ad67c275433c308dff5b7d">
+    <run mode="wrapped" pcm_sha256="cc10b3faf623a386e47b21ab8c2926a8933dd7e1453f31397ff6ac55bdcfd9a7" peak="6867" last_rms_1_percent_window="19" last_rms_2_percent_window="17" rms_1s_to_2s="0.052690,0.043716,0.035447,0.030095,0.023351,0.017411,0.023835,0.024099,0.016427,0.011141" />
+    <run mode="stock" pcm_sha256="b5e0be58a2f5b4f5113338a2beaedf37cdd3b5e159a50ebe4e207be74a52469b" peak="6658" last_rms_1_percent_window="18" last_rms_2_percent_window="14" rms_1s_to_2s="0.055629,0.044255,0.032924,0.030887,0.022754,0.018204,0.019715,0.017958,0.012188,0.008201" />
+  </case>
+  <case name="roland-single-third" setup_sha256="dc417096dd46d95461fb77a0585ceb941a32f6b3c8ad67c275433c308dff5b7d">
+    <run mode="stock" pcm_sha256="b5326dfbb83ef2daa0987198cd3a85f6d91620f77a1943293e882e03f81e3cb0" peak="6658" last_rms_1_percent_window="18" last_rms_2_percent_window="16" rms_1s_to_2s="0.055609,0.044255,0.032925,0.030885,0.022751,0.018201,0.022857,0.018939,0.012245,0.008358" />
+    <run mode="wrapped" pcm_sha256="59f5245cf8573eeb5734aead13873e40a8c275bd1d59eac9496a69a92c1f8807" peak="6317" last_rms_1_percent_window="20" last_rms_2_percent_window="17" rms_1s_to_2s="0.058594,0.047355,0.038479,0.034831,0.026943,0.020062,0.027689,0.026633,0.017608,0.012145" />
+  </case>
+  <case name="roland-single-fourth" setup_sha256="dc417096dd46d95461fb77a0585ceb941a32f6b3c8ad67c275433c308dff5b7d">
+    <run mode="wrapped" pcm_sha256="20b8474ef7b9a4ae43c7e9b1e462ea9b07d02377109f3b594145ab5c7fe13b80" peak="6744" last_rms_1_percent_window="19" last_rms_2_percent_window="17" rms_1s_to_2s="0.058551,0.045139,0.036608,0.033736,0.025084,0.020831,0.026593,0.024914,0.016839,0.011709" />
+    <run mode="stock" pcm_sha256="ab157549f595497ba7382d85602e10a038144dd6a4bfa9c33075427a9c4f03f1" peak="6694" last_rms_1_percent_window="18" last_rms_2_percent_window="16" rms_1s_to_2s="0.061710,0.046453,0.034442,0.031931,0.023927,0.018670,0.020698,0.018484,0.012060,0.008223" />
+  </case>
+</decay>

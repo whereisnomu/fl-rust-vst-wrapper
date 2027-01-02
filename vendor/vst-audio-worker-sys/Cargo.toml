@@ -24,6 +24,7 @@ dbg_macro = "deny"
 [features]
 # Test only: never enable in distribution builds.
 __test-drop-editor-edits = []
+__test-d50-preparation-switch = []
 
 [dependencies]
 crossbeam-queue = "0.3"

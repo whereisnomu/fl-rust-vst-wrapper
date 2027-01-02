@@ -1,0 +1,5 @@
+<wrapper_batch version="2" timeout="60" rate="48000" block="128" fingerprint="a1499336111a916c4804d2343a11609892a4224ad6677182e166c997b96b4a0f">
+  <plugin name="kHs Gain" entry="Effects/Fx-Tools/kHs Gain.fst" kind="effect" format="VST3" cid="5116aba77200cc4400e35a8d00748379" target="C:\Program Files\Common Files\VST3\kiloHearts\kHs Gain.vst3" outcome="signal">
+    <rust load_ms="26.993" latency_frames="896" inner_ready_ms="190.052" first_signal_wall_ms="217.068" peak="0.250000" non_processed_callbacks="2" stopped_ms="30.576" first_signal_frame="1281" status="signal" exit="0" seconds="0.375" />
+  </plugin>
+</wrapper_batch>

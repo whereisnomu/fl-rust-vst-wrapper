@@ -29,10 +29,15 @@ pub trait Backend: Send + Sync + 'static {
     const ANALYZER: bool = false;
     /// Native gain controls for the test plugin.
     const GAIN_EDITOR: bool = false;
+    fn before_gain_editor(&self) {}
     /// Expose MIDI 1 controller assignments through VST3's parameter mapping.
     const MIDI_MAPPING: bool = false;
     fn new(instrument: bool) -> Self;
     fn configure(&self, rate: u32, max_frames: u32) -> bool;
+    fn start_processing(&self) {}
+    fn export_warning(&self) -> Option<String> {
+        None
+    }
     fn configure_offline(&self, rate: u32, frames: u32) -> bool {
         self.configure(rate, frames)
     }
@@ -54,20 +59,42 @@ pub trait Backend: Send + Sync + 'static {
         transport: Option<Transport>,
     );
     fn set_param(&self, id: u32, value: f64);
+    fn set_controller_param(&self, id: u32, value: f64) {
+        self.set_param(id, value);
+    }
+    fn accepts_controller_param(&self, _id: u32, _value: f64) -> bool {
+        true
+    }
     fn get_param(&self, _id: u32) -> f64 {
         1.0
     }
     fn state(&self) -> Vec<u8>;
     fn restore(&self, bytes: &[u8]) -> bool;
     fn latency(&self) -> u32;
+    /// VST3 tail length in samples, including the format's infinite-tail value.
+    fn tail_samples(&self) -> u32 {
+        0
+    }
     fn select_plugin(&self, _path: &str) {}
     fn open_editor(&self) {}
+    fn retry_load(&self) -> bool {
+        false
+    }
+    fn editor_worker(&self) -> Option<u32> {
+        None
+    }
     fn embed(&self, _hwnd: u64) -> bool {
         false
     }
     fn close_editor(&self) {}
     fn status(&self) -> String {
         String::new()
+    }
+    fn editor_error(&self) -> Option<String> {
+        None
+    }
+    fn parameter_error(&self) -> Option<String> {
+        None
     }
     fn analysis_enabled(&self) -> bool {
         false
@@ -93,6 +120,9 @@ pub trait Backend: Send + Sync + 'static {
     fn select_class(&self, _id: Option<[u8; 16]>) {}
     fn selected_class(&self) -> Option<[u8; 16]> {
         None
+    }
+    fn parameter_editor(&self) -> bool {
+        false
     }
     fn parameter_names(&self) -> Vec<String> {
         Vec::new()
@@ -151,6 +181,12 @@ struct Scratch {
     output: [Vec<f32>; 2],
     events: Vec<AudioEvent>,
     max_frames: usize,
+    #[cfg(feature = "latency-trace")]
+    trace_frames: u64,
+    #[cfg(feature = "latency-trace")]
+    trace_parameters: Vec<(u64, u32, f64)>,
+    #[cfg(feature = "latency-trace")]
+    trace_dropped: u64,
 }
 impl Scratch {
     fn new() -> Self {
@@ -159,6 +195,12 @@ impl Scratch {
             output: std::array::from_fn(|_| vec![0.0; MAX_FRAMES]),
             events: Vec::with_capacity(MAX_EVENTS),
             max_frames: MAX_FRAMES,
+            #[cfg(feature = "latency-trace")]
+            trace_frames: 0,
+            #[cfg(feature = "latency-trace")]
+            trace_parameters: Vec::with_capacity(16384),
+            #[cfg(feature = "latency-trace")]
+            trace_dropped: 0,
         }
     }
 }
@@ -254,6 +296,16 @@ impl<B: Backend> Shell<B> {
 }
 impl<B: Backend> Drop for Shell<B> {
     fn drop(&mut self) {
+        #[cfg(all(feature = "latency-trace", windows))]
+        if self.lifecycle.is_some() {
+            // Only diagnostic builds record bounded, preallocated data in process;
+            // all formatting and file writes happen after processing has stopped.
+            let scratch = unsafe { &*self.scratch.get() };
+            for &(frame, id, value) in &scratch.trace_parameters {
+                self.trace_lifecycle(&format!("process_parameter frame={frame} id={id} value={value:.17}"));
+            }
+            self.trace_lifecycle(&format!("process_parameter_dropped count={}", scratch.trace_dropped));
+        }
         self.trace_lifecycle("drop_enter");
     }
 }
@@ -351,6 +403,55 @@ impl<B: Backend> IComponentTrait for Shell<B> {
         unsafe { self.write_state(s) }
     }
 }
+fn transport_from_context(c: Option<&ProcessContext>) -> Option<Transport> {
+    let c = c?;
+    let flag = |bit: u32| c.state & bit != 0;
+    let mut t = Transport::default();
+    t.validity = 0;
+    t.sample_position = c.projectTimeSamples;
+    t.continuous_position = if flag(131072) {
+        t.validity |= 131072;
+        c.continousTimeSamples
+    } else {
+        c.projectTimeSamples
+    };
+    t.playing = flag(2);
+    t.recording = flag(8);
+    t.cycling = flag(4);
+    if flag(512) && c.projectTimeMusic.is_finite() {
+        t.validity |= 512;
+        t.ppq_position = c.projectTimeMusic;
+    }
+    if flag(1024) && c.tempo.is_finite() && c.tempo > 0.0 && c.tempo <= 1_000_000.0 {
+        t.validity |= 1024;
+        t.tempo = c.tempo;
+    }
+    if flag(2048) && c.barPositionMusic.is_finite() {
+        t.validity |= 2048;
+        t.bar_start = c.barPositionMusic;
+    }
+    if flag(8192)
+        && (1..=1024).contains(&c.timeSigNumerator)
+        && c.timeSigDenominator > 0
+        && (c.timeSigDenominator as u32).is_power_of_two()
+        && c.timeSigDenominator <= 1024
+    {
+        t.validity |= 8192;
+        t.numerator = c.timeSigNumerator as u16;
+        t.denominator = c.timeSigDenominator as u16;
+    }
+    if flag(4096)
+        && c.cycleStartMusic.is_finite()
+        && c.cycleEndMusic.is_finite()
+        && c.cycleEndMusic > c.cycleStartMusic
+    {
+        t.validity |= 4096;
+        t.cycle_start = c.cycleStartMusic;
+        t.cycle_end = c.cycleEndMusic;
+    }
+    Some(t)
+}
+
 impl<B: Backend> IAudioProcessorTrait for Shell<B> {
     unsafe fn setBusArrangements(
         &self,
@@ -391,7 +492,12 @@ impl<B: Backend> IAudioProcessorTrait for Shell<B> {
         }
     }
     unsafe fn getLatencySamples(&self) -> u32 {
-        self.backend.latency()
+        let latency = self.backend.latency();
+        #[cfg(all(windows, feature = "latency-trace"))]
+        if let Some(trace) = &self.lifecycle {
+            trace.event(&format!("latency_samples_{latency}"));
+        }
+        latency
     }
     unsafe fn setupProcessing(&self, setup: *mut ProcessSetup) -> tresult {
         if setup.is_null() {
@@ -418,11 +524,19 @@ impl<B: Backend> IAudioProcessorTrait for Shell<B> {
         };
         if configured { kResultOk } else { kResultFalse }
     }
-    unsafe fn setProcessing(&self, _: TBool) -> tresult {
+    unsafe fn setProcessing(&self, active: TBool) -> tresult {
+        if active != 0 {
+            self.backend.start_processing();
+        }
         kResultOk
     }
     unsafe fn getTailSamples(&self) -> u32 {
-        0
+        let tail = self.backend.tail_samples();
+        #[cfg(windows)]
+        if let Some(trace) = &self.lifecycle {
+            trace.event(&format!("tail_samples_{tail}"));
+        }
+        tail
     }
     unsafe fn process(&self, data: *mut ProcessData) -> tresult {
         if data.is_null() {
@@ -601,52 +715,24 @@ impl<B: Backend> IAudioProcessorTrait for Shell<B> {
             }
         }
         scratch.events.sort_unstable_by_key(|e| e.sample_offset);
+        #[cfg(all(feature = "latency-trace", windows))]
+        if self.lifecycle.is_some() {
+            for event in &scratch.events {
+                if let EventData::Parameter { id, value } = event.data {
+                    if scratch.trace_parameters.len() < scratch.trace_parameters.capacity() {
+                        scratch.trace_parameters.push((scratch.trace_frames + u64::from(event.sample_offset), id, value));
+                    } else {
+                        scratch.trace_dropped += 1;
+                    }
+                }
+            }
+            scratch.trace_frames = scratch.trace_frames.saturating_add(n as u64);
+        }
         let inputs = [&scratch.input[0][..n], &scratch.input[1][..n]];
         let (left, right) = scratch.output.split_at_mut(1);
         let mut outputs = [&mut left[0][..n], &mut right[0][..n]];
-        let transport = if d.processContext.is_null() {
-            None
-        } else {
-            let c = unsafe { &*d.processContext };
-            let flag = |bit: u32| c.state & bit != 0;
-            let mut t = Transport::default();
-            t.sample_position = c.projectTimeSamples;
-            t.continuous_position = if flag(131072) {
-                c.continousTimeSamples
-            } else {
-                c.projectTimeSamples
-            };
-            t.playing = flag(2);
-            t.recording = flag(8);
-            if flag(512) && c.projectTimeMusic.is_finite() {
-                t.ppq_position = c.projectTimeMusic;
-            }
-            if flag(1024) && c.tempo.is_finite() && c.tempo > 0.0 && c.tempo <= 1_000_000.0 {
-                t.tempo = c.tempo;
-            }
-            if flag(2048) && c.barPositionMusic.is_finite() {
-                t.bar_start = c.barPositionMusic;
-            }
-            if flag(8192)
-                && (1..=1024).contains(&c.timeSigNumerator)
-                && c.timeSigDenominator > 0
-                && (c.timeSigDenominator as u32).is_power_of_two()
-                && c.timeSigDenominator <= 1024
-            {
-                t.numerator = c.timeSigNumerator as u16;
-                t.denominator = c.timeSigDenominator as u16;
-            }
-            if flag(4096)
-                && c.cycleStartMusic.is_finite()
-                && c.cycleEndMusic.is_finite()
-                && c.cycleEndMusic > c.cycleStartMusic
-            {
-                t.cycling = flag(4);
-                t.cycle_start = c.cycleStartMusic;
-                t.cycle_end = c.cycleEndMusic;
-            }
-            Some(t)
-        };
+        // SAFETY: the host owns a valid context for the duration of this process call.
+        let transport = transport_from_context(unsafe { d.processContext.as_ref() });
         let source: &[&[f32]] = if self.instrument { &[] } else { &inputs };
         let success = if d.processMode == ProcessModes_::kOffline as i32 {
             self.backend
@@ -764,14 +850,17 @@ impl<B: Backend> IEditControllerTrait for Shell<B> {
         }
     }
     unsafe fn setParamNormalized(&self, id: u32, value: f64) -> tresult {
+        #[cfg(feature = "latency-trace")]
+        self.trace_lifecycle("set_param_normalized");
         // MIDI values reach the processor through inputParameterChanges.
         if Self::mapped_parameter(id) && value.is_finite() {
             return kResultOk;
         }
-        if id as usize >= B::PARAMS || !value.is_finite() {
+        if id as usize >= B::PARAMS || !value.is_finite()
+            || !self.backend.accepts_controller_param(id, value.clamp(0.0, 1.0)) {
             return kInvalidArgument;
         }
-        self.backend.set_param(id, value.clamp(0.0, 1.0));
+        self.backend.set_controller_param(id, value.clamp(0.0, 1.0));
         kResultOk
     }
     unsafe fn setComponentHandler(&self, handler: *mut IComponentHandler) -> tresult {
@@ -789,11 +878,12 @@ impl<B: Backend> IEditControllerTrait for Shell<B> {
             && !name.is_null()
             && unsafe { std::ffi::CStr::from_ptr(name) } == c"editor"
         {
+            self.backend.before_gain_editor();
             return editor::create_gain(self.backend.clone(), self.handler.borrow().clone());
         }
         #[cfg(windows)]
         if B::EDITOR && !name.is_null() && unsafe { std::ffi::CStr::from_ptr(name) } == c"editor" {
-            return editor::create(self.backend.clone());
+            return editor::create(self.backend.clone(), self.handler.borrow().clone());
         }
         let _ = name;
         std::ptr::null_mut()

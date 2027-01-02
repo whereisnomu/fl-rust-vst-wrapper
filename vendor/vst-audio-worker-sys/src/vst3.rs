@@ -65,6 +65,67 @@ struct ModuleLibrary {
     library: Library,
     exit: Option<unsafe extern "system" fn() -> bool>,
 }
+// These Roland instruments stop writing the main mix if their other stereo
+// buses are disabled. Keep the public stereo layout and discard the extra
+// outputs inside the worker. Never change an explicit multi-output selection.
+fn drum_outputs(id: [u8; 16], setup: &vst_audio_protocol::ProcessingSetup) -> usize {
+    let buses = &setup.outputs;
+    if matches!(
+        u128::from_be_bytes(id),
+        0x14ff5ca72dd4714d92e5f0bc285d2efb
+            | 0xa5b9717cbcadee4694ef643a685c4041
+            | 0x305042b0a813614896fe26016b698fd9
+            | 0x7519db54e0c17745806ad183dd44c1bc
+            | 0x6bf6e591ec71f8498c4e32bf03b26562
+    ) && setup.inputs.is_empty()
+        && matches!(buses.len(), 8 | 12)
+        && buses.iter().enumerate().all(|(i, b)| {
+            b.layout.channels == 2 && b.layout.arrangement == 3 && b.active == (i == 0)
+        })
+    {
+        2 * (buses.len() - 1)
+    } else {
+        0
+    }
+}
+fn preparation_frames(id: [u8; 16], setup: &vst_audio_protocol::ProcessingSetup) -> usize {
+    if !setup.offline {
+        return 0;
+    }
+    if drum_outputs(id, setup) != 0 {
+        return setup.sample_rate.div_ceil(100) as usize;
+    }
+    // D-50 can silence the first note even with 10 ms of stopped processing.
+    // Discard the setup audio only for the tested stereo instrument.
+    if u128::from_be_bytes(id) == 0x88994f4ba536774dbb76b380ca2aa909
+        && setup.inputs.is_empty()
+        && setup.outputs.len() == 1
+        && setup.outputs[0].active
+        && setup.outputs[0].layout.channels == 2
+        && setup.outputs[0].layout.arrangement == 3
+    {
+        // Diagnostic builds only: compare the same worker with and without
+        // the D-50 workaround. Distribution builds have no environment switch.
+        #[cfg(feature = "__test-d50-preparation-switch")]
+        {
+            use std::io::Write;
+            let frames = if std::env::var_os("FL_WRAPPER_TEST_DISABLE_D50_PREPARATION").is_some() {
+                0
+            } else {
+                setup.sample_rate.div_ceil(10) as usize
+            };
+            if let Some(path) = std::env::var_os("FL_WRAPPER_TEST_PREPARATION_LOG") {
+                if let Ok(mut log) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+                    let _ = writeln!(log, "d50_preparation_frames={frames}");
+                }
+            }
+            return frames;
+        }
+        #[cfg(not(feature = "__test-d50-preparation-switch"))]
+        return setup.sample_rate.div_ceil(10) as usize;
+    }
+    0
+}
 impl Drop for ModuleLibrary {
     fn drop(&mut self) {
         if let Some(exit) = self.exit {
@@ -288,6 +349,7 @@ struct Shared {
     closed: AtomicBool,
     // First failed audio call, as AudioFailure::pack; written by audio, read by main.
     failure: AtomicU64,
+    offline_tail_dirty: AtomicBool,
     edits: Arc<Edits>,
     _library: Arc<ModuleLibrary>,
 }
@@ -467,6 +529,7 @@ impl Vst3Plugin {
             active: AtomicBool::new(false),
             closed: AtomicBool::new(false),
             failure: AtomicU64::new(0),
+            offline_tail_dirty: AtomicBool::new(false),
             edits,
             _library: module.library.clone(),
         });
@@ -532,23 +595,6 @@ impl Vst3Plugin {
             }
         }
         if let Some(controller) = &plugin.controller {
-            // SAFETY: initialized controller queried on its creating main thread.
-        let count = unsafe { controller.getParameterCount() };
-            if !(0..=16_384).contains(&count) {
-                return Err(PluginError("invalid parameter count".into()));
-            }
-            let mut ids = Vec::with_capacity(count as usize);
-            for index in 0..count {
-                // SAFETY: ParameterInfo is a plain fixed-array/integer/float SDK record.
-                let mut info: ParameterInfo = unsafe { std::mem::zeroed() };
-                check(
-                    // SAFETY: enumerated index and writable output on the controller thread.
-                    unsafe { controller.getParameterInfo(index, &mut info) },
-                    "getParameterInfo",
-                )?;
-                ids.push(info.id);
-            }
-            plugin.shared.edits.set_known_parameters(ids);
             check(
                 // SAFETY: main-thread controller and retained host handler.
                 unsafe { controller.setComponentHandler(plugin.handler.as_ptr()) },
@@ -567,6 +613,44 @@ impl Vst3Plugin {
                 // SAFETY: both endpoints retained, opposite direction of the connection.
                 check(unsafe { b.connect(a.as_ptr()) }, "controller connect")?;
             }
+            // FL-005. A separate controller can expose no parameters and an
+            // unusable view until it receives the initial component state.
+            // Connect first. Avoid serializing existing populated controllers,
+            // especially samplers, or changing the component's own state.
+            if plugin.separate
+                // SAFETY: connected controller on the initialization thread.
+                && unsafe { controller.getParameterCount() } == 0
+            {
+                let _notifications = SuppressNotifications::enter();
+                let stream = Stream::new(Vec::new());
+                let ptr = stream.to_com_ptr::<IBStream>().expect("stream interface");
+                // State is optional. Never forward failed writes or a stream at EOF.
+                // SAFETY: initialized component, retained writable stream, no audio yet.
+                if unsafe { plugin.component.getState(ptr.as_ptr()) } == kResultOk
+                    // SAFETY: seek within our own retained IBStream, optional output.
+                    && unsafe { ptr.seek(0, 0, std::ptr::null_mut()) } == kResultOk
+                {
+                    // SAFETY: controller and rewound stream are live on the UI thread.
+                    let _ = unsafe { controller.setComponentState(ptr.as_ptr()) };
+                }
+            }
+            // SAFETY: initialized controller queried on its creating main thread.
+            let count = unsafe { controller.getParameterCount() };
+            if !(0..=16_384).contains(&count) {
+                return Err(PluginError("invalid parameter count".into()));
+            }
+            let mut ids = Vec::with_capacity(count as usize);
+            for index in 0..count {
+                // SAFETY: ParameterInfo is a plain fixed-array/integer/float SDK record.
+                let mut info: ParameterInfo = unsafe { std::mem::zeroed() };
+                check(
+                    // SAFETY: enumerated index and writable output on the controller thread.
+                    unsafe { controller.getParameterInfo(index, &mut info) },
+                    "getParameterInfo",
+                )?;
+                ids.push(info.id);
+            }
+            plugin.shared.edits.set_known_parameters(ids);
         }
         plugin.refresh_buses()?;
         // SAFETY: initialized processor queried on the main thread.
@@ -706,6 +790,18 @@ impl Vst3Plugin {
     pub fn info(&self) -> Info {
         self.info.clone()
     }
+    /// Query the live processor after setup and state restoration. A plugin
+    /// may change this value as parameters change; callers must refresh it.
+    pub fn tail_samples(&self) -> u32 {
+        let _control = self.shared.control();
+        // SAFETY: main-thread live processor; the admission gate excludes processing.
+        unsafe { self.shared.processor.getTailSamples() }
+    }
+    /// Audio processing only sets this after a successfully processed offline
+    /// block containing parameter changes. Main thread consumes the flag.
+    pub fn take_offline_tail_dirty(&self) -> bool {
+        self.shared.offline_tail_dirty.swap(false, Ordering::AcqRel)
+    }
     pub fn configure(
         &mut self,
         rate: u32,
@@ -812,13 +908,18 @@ impl Vst3Plugin {
             unsafe { self.shared.processor.setupProcessing(&mut setup) },
             "setupProcessing",
         )?;
+        let drums = drum_outputs(self.info.class.id, configuration) != 0;
         for (direction, buses) in [(0, &configuration.inputs), (1, &configuration.outputs)] {
             for (index, bus) in buses.iter().enumerate() {
                 check(
                     // SAFETY: enumerated audio bus, activation on the main thread.
                     unsafe {
-                        self.component
-                            .activateBus(0, direction, index as i32, u8::from(bus.active))
+                        self.component.activateBus(
+                            0,
+                            direction,
+                            index as i32,
+                            u8::from(bus.active || (drums && direction == 1)),
+                        )
                     },
                     "activate audio bus",
                 )?;
@@ -865,11 +966,16 @@ impl Vst3Plugin {
         let mut mappings = Vec::new();
         // Roland Cloud D-50 crashes on the first IMidiMapping query (bus/channel/CC 0).
         // Keep note events and parameter automation available without probing CCs.
-        if !self.info.class.vendor.to_ascii_lowercase().contains("roland")
+        if !self
+            .info
+            .class
+            .vendor
+            .to_ascii_lowercase()
+            .contains("roland")
             && let Some(mapping) = self
-            .controller
-            .as_ref()
-            .and_then(|c| c.cast::<IMidiMapping>())
+                .controller
+                .as_ref()
+                .and_then(|c| c.cast::<IMidiMapping>())
         {
             for bus in 0..self.capabilities.input_event_buses {
                 for channel in 0..16 {
@@ -898,7 +1004,7 @@ impl Vst3Plugin {
         // Program changes are parameters associated with units, not CC number
         // 130 (that number is reserved for legacy MIDI *output* events).
         if let Some(controller) = &self.controller {
-        let units = controller.cast::<IUnitInfo>();
+            let units = controller.cast::<IUnitInfo>();
             // SAFETY: initialized controller queried on its main thread.
             let count = unsafe { controller.getParameterCount() }.clamp(0, 65536);
             let mut programs = Vec::new();
@@ -976,7 +1082,16 @@ impl Vst3Plugin {
         }
         self.rebuild_mappings()?;
         self.processor_taken = true;
-        let setup = self.setup.as_ref().expect("configured").clone();
+        let mut setup = self.setup.as_ref().expect("configured").clone();
+        let outputs = vst_audio_protocol::ProcessingSetup::channels(&setup.outputs) as usize;
+        let extra = drum_outputs(self.info.class.id, &setup);
+        let preparation = preparation_frames(self.info.class.id, &setup);
+        if extra != 0 {
+            for bus in &mut setup.outputs {
+                bus.active = true;
+            }
+        }
+        let scratch = extra * self.max_frames;
         let changes = Changes::new();
         let pointer = changes.to_com_ptr().expect("parameter changes");
         let output_changes = Changes::new();
@@ -998,8 +1113,25 @@ impl Vst3Plugin {
             output_events,
             output_events_ptr,
             inputs: vst_audio_protocol::ProcessingSetup::channels(&setup.inputs) as usize,
-            outputs: vst_audio_protocol::ProcessingSetup::channels(&setup.outputs) as usize,
+            outputs,
+            scratch32: vec![
+                0.0;
+                if setup.sample_format == vst_audio_ring::SampleFormat::F32 {
+                    scratch
+                } else {
+                    0
+                }
+            ],
+            scratch64: vec![
+                0.0;
+                if setup.sample_format == vst_audio_ring::SampleFormat::F64 {
+                    scratch
+                } else {
+                    0
+                }
+            ],
             frames: self.max_frames,
+            preparation,
             processing: false,
             setup,
             capabilities: self.capabilities,
@@ -1053,6 +1185,15 @@ impl Vst3Plugin {
             });
         }
         Ok((total as u32, entries))
+    }
+    pub fn set_controller_parameter(&mut self, id: u32, value: f64) -> Result<(), PluginError> {
+        if !value.is_finite() || !(0.0..=1.0).contains(&value) {
+            return Err(PluginError("invalid parameter value".into()));
+        }
+        let controller = self.controller.as_ref().ok_or_else(|| PluginError("no controller".into()))?;
+        let _notifications = SuppressNotifications::enter();
+        // SAFETY: this method runs on the controller main thread.
+        check(unsafe { controller.setParamNormalized(id, value) }, "setParamNormalized")
     }
     pub fn set_parameter(&mut self, id: u32, value: f64) -> Result<(), PluginError> {
         if !value.is_finite() || !(0.0..=1.0).contains(&value) {
@@ -1374,15 +1515,25 @@ impl Vst3Plugin {
         _attempted_wayland: &mut bool,
         _restore: Option<&vst_audio_protocol::EditorStatus>,
     ) -> Result<(), PluginError> {
+        let stage = |label: &str| {
+            use std::io::Write;
+            if let Some(path) = std::env::var_os("FL_WRAPPER_TRACE")
+                && let Ok(mut file) = std::fs::OpenOptions::new().append(true).open(path)
+            {
+                let _ = writeln!(file, "worker={} gui_stage={label}", std::process::id());
+            }
+        };
         let controller = self
             .controller
             .as_ref()
             .ok_or_else(|| PluginError("no VST 3 controller".into()))?;
         // SAFETY: controller queried on main thread with SDK editor view name.
+        stage("createView");
         let pointer = unsafe { controller.createView(ViewType::kEditor) };
         // SAFETY: createView transfers an owned interface reference, nullable for no editor.
         let view = unsafe { ComPtr::from_raw(pointer) }
             .ok_or_else(|| PluginError("no VST 3 editor".into()))?;
+        stage("platform");
         let platform = self.select_editor_backend(
             &view,
             parent,
@@ -1391,7 +1542,9 @@ impl Vst3Plugin {
             _attempted_wayland,
             _restore,
         )?;
+        stage("size");
         let (mut size, width, height, deferred_size) = Self::initial_editor_size(&view, _restore)?;
+        stage("window");
         #[allow(unused_mut)]
         let mut window = Rc::new(match parent {
             Some(parent) => EditorWindow::open_embedded(parent, width, height)
@@ -1443,7 +1596,9 @@ impl Vst3Plugin {
             active: true,
         };
         // SAFETY: frame is retained locally and owns the native window; guard clears on failure.
+        stage("frame");
         check(unsafe { view.setFrame(frame.as_ptr()) }, "setFrame")?;
+        stage("scale");
         let applied_scale = if deferred_size {
             None
         } else {
@@ -1487,8 +1642,10 @@ impl Vst3Plugin {
         let _dpi = editor_scaling::scope(&window);
         self.editor_size = window.status().ok().map(|(_, w, h)| (w, h));
         // SAFETY: live host-owned native parent, platform type matches support query.
+        stage("attach");
         let result =
             unsafe { view.attached(window.handle_value() as *mut c_void, platform.as_ptr()) };
+        stage("attached_return");
         if result != kResultOk {
             // SAFETY: clean up even a partially attached view before releasing the parent.
             let _ = unsafe { view.removed() };
@@ -1499,7 +1656,9 @@ impl Vst3Plugin {
         frame_guard.active = false;
         // As before scaling modes existed: whether the view takes host scale
         // requests, not whether this open sent one (macOS and Off send none).
+        stage("scale_support");
         let scale_supported = accepted || view.cast::<IPlugViewContentScaleSupport>().is_some();
+        stage("editor");
         let editor = Editor {
             mode: scaling,
             scaling: effective,
@@ -1524,7 +1683,17 @@ impl Vst3Plugin {
                 .map_err(|e| PluginError(e.to_string()))?;
             self.editor_size = editor.window.status().ok().map(|(_, w, h)| (w, h));
         }
-        if _restore.is_some() || accepted || deferred_size {
+        // Some views (Serum 2 at 150% DPI) call resizeView during attached.
+        // Frame already acknowledged that size via onSize. Replaying the stale
+        // pre-attachment rectangle here crops the editor to its 100% size.
+        let attached_size = editor.window.status().ok().map(|(_, w, h)| (w, h));
+        let resized_during_attach = !deferred_size
+            && self.editor_size.is_some()
+            && attached_size.is_some()
+            && attached_size != self.editor_size;
+        if resized_during_attach {
+            self.editor_size = attached_size;
+        } else if _restore.is_some() || accepted || deferred_size {
             // SAFETY: attached fresh view, validated scaled/saved-size rectangle on the UI thread.
             check(unsafe { editor.view.onSize(&mut size) }, "onSize")?;
         }
@@ -1740,6 +1909,10 @@ impl Vst3Plugin {
         Ok(())
     }
     pub fn idle(&mut self) {
+        #[cfg(windows)]
+        if self.editor.is_none() {
+            EditorWindow::pump_messages();
+        }
         #[cfg(target_os = "linux")]
         {
             if self.hidden_wayland.as_ref().is_some_and(|e| e.closed.get()) {
@@ -1947,6 +2120,8 @@ impl Drop for Vst3Plugin {
     }
 }
 pub struct Vst3Processor {
+    scratch32: Vec<f32>,
+    scratch64: Vec<f64>,
     shared: Arc<Shared>,
     changes: ComWrapper<Changes>,
     pointer: ComPtr<IParameterChanges>,
@@ -1959,15 +2134,120 @@ pub struct Vst3Processor {
     inputs: usize,
     outputs: usize,
     frames: usize,
+    preparation: usize,
     processing: bool,
     setup: vst_audio_protocol::ProcessingSetup,
     capabilities: vst_audio_protocol::Capabilities,
 }
-trait Sample: Copy {
+fn bind_extra<T>(pointers: &mut [*mut T], scratch: &mut [T], stride: usize, start: usize) {
+    for (pointer, plane) in pointers.iter_mut().zip(scratch.chunks_exact_mut(stride)) {
+        *pointer = plane.as_mut_ptr().wrapping_add(start);
+    }
+}
+
+#[cfg(test)]
+mod drum_tests {
+    use super::*;
+    use vst_audio_protocol::{Bus, BusConfiguration, ProcessingSetup};
+
+    #[test]
+    fn d50_starts_with_stopped_audio_only_for_offline_stereo() {
+        let id = 0x88994f4ba536774dbb76b380ca2aa909u128.to_be_bytes();
+        let mut setup = ProcessingSetup {
+            sample_rate: 44100,
+            quantum: 512,
+            sample_format: vst_audio_ring::SampleFormat::F32,
+            offline: true,
+            inputs: vec![],
+            outputs: vec![BusConfiguration {
+                layout: Bus {
+                    channels: 2,
+                    arrangement: 3,
+                },
+                active: true,
+            }],
+        };
+        assert_eq!(drum_outputs(id, &setup), 0);
+        assert_eq!(preparation_frames(id, &setup), 4410);
+        assert_eq!(preparation_frames([0; 16], &setup), 0);
+        setup.sample_rate = 96000;
+        assert_eq!(preparation_frames(id, &setup), 9600);
+        setup.offline = false;
+        assert_eq!(preparation_frames(id, &setup), 0);
+        setup.offline = true;
+        setup.inputs = setup.outputs.clone();
+        assert_eq!(preparation_frames(id, &setup), 0);
+        setup.inputs.clear();
+        setup.outputs[0].active = false;
+        assert_eq!(preparation_frames(id, &setup), 0);
+        setup.outputs.clear();
+        assert_eq!(preparation_frames(id, &setup), 0);
+    }
+
+    #[test]
+    fn only_listed_stereo_main_only_instruments_get_additional_outputs() {
+        let mut setup = ProcessingSetup {
+            sample_rate: 44100,
+            quantum: 512,
+            sample_format: vst_audio_ring::SampleFormat::F32,
+            offline: true,
+            inputs: vec![],
+            outputs: (0..12)
+                .map(|i| BusConfiguration {
+                    layout: Bus {
+                        channels: 2,
+                        arrangement: 3,
+                    },
+                    active: i == 0,
+                })
+                .collect(),
+        };
+        let id = 0x7519db54e0c17745806ad183dd44c1bcu128.to_be_bytes();
+        assert_eq!(drum_outputs(id, &setup), 22);
+        assert_eq!(preparation_frames(id, &setup), 441);
+        assert_eq!(drum_outputs([0; 16], &setup), 0);
+        setup.outputs[3].active = true;
+        assert_eq!(drum_outputs(id, &setup), 0);
+        setup.outputs[3].active = false;
+        setup.outputs.truncate(8);
+        assert_eq!(
+            drum_outputs(0x14ff5ca72dd4714d92e5f0bc285d2efbu128.to_be_bytes(), &setup),
+            14
+        );
+        setup.outputs[7].layout.arrangement = 0;
+        assert_eq!(drum_outputs(id, &setup), 0);
+        setup.outputs.truncate(2);
+        assert_eq!(drum_outputs(id, &setup), 0);
+    }
+
+    #[test]
+    fn split_callbacks_offset_each_plane_without_overwriting_the_main_pair() {
+        let mut scratch = vec![0.0f64; 22 * 512];
+        let base = scratch.as_mut_ptr();
+        let mut pointers = [std::ptr::null_mut(); 64];
+        for start in [0, 197, 394, 511] {
+            bind_extra(&mut pointers[2..], &mut scratch, 512, start);
+            assert!(
+                pointers[..2]
+                    .iter()
+                    .chain(&pointers[24..])
+                    .all(|p| p.is_null())
+            );
+            for i in 0..22 {
+                assert_eq!(pointers[2 + i], base.wrapping_add(i * 512 + start));
+            }
+        }
+    }
+}
+trait Sample: Copy + Default {
+    fn scratch<'a>(single: &'a mut [f32], double: &'a mut [f64]) -> &'a mut [Self];
     const FORMAT: vst_audio_ring::SampleFormat;
     fn pointers(pointer: *mut *mut Self) -> AudioBusBuffers__type0;
 }
 impl Sample for f32 {
+    fn scratch<'a>(single: &'a mut [f32], _: &'a mut [f64]) -> &'a mut [Self] {
+        single
+    }
     const FORMAT: vst_audio_ring::SampleFormat = vst_audio_ring::SampleFormat::F32;
     fn pointers(pointer: *mut *mut Self) -> AudioBusBuffers__type0 {
         AudioBusBuffers__type0 {
@@ -1976,6 +2256,9 @@ impl Sample for f32 {
     }
 }
 impl Sample for f64 {
+    fn scratch<'a>(_: &'a mut [f32], double: &'a mut [f64]) -> &'a mut [Self] {
+        double
+    }
     const FORMAT: vst_audio_ring::SampleFormat = vst_audio_ring::SampleFormat::F64;
     fn pointers(pointer: *mut *mut Self) -> AudioBusBuffers__type0 {
         AudioBusBuffers__type0 {
@@ -2053,6 +2336,7 @@ impl Vst3Processor {
         // (set_state, deactivate), and the contract for it is "leave the block
         // uncompleted", never "fail the worker".
         let mut plugin_failed = None;
+        let mut offline_parameters_changed = false;
         let result = (|| {
             if !self.shared.admitted.load(Ordering::SeqCst)
                 || !self.shared.active.load(Ordering::SeqCst)
@@ -2060,6 +2344,7 @@ impl Vst3Processor {
             {
                 return false;
             }
+            let prime = !self.processing && self.preparation != 0;
             if !self.processing {
                 // SAFETY: sole audio handle, active configured component, entering processing.
                 let status = unsafe { self.shared.processor.setProcessing(1) };
@@ -2096,6 +2381,25 @@ impl Vst3Processor {
                     .next()
                     .unwrap_or(frames);
                 let context = base_context.advanced(start - context_origin, self.setup.sample_rate);
+                // Diagnostic builds only. This file I/O is deliberately limited
+                // to offline experiments and must never enter a release build.
+                #[cfg(feature = "__test-d50-preparation-switch")]
+                if self.setup.offline {
+                    if let Some(path) = std::env::var_os("FL_WRAPPER_TEST_MIDI_LOG") {
+                        use std::io::Write;
+                        for event in input.iter().filter(|e| (start..end).contains(&(e.sample_offset as usize))) {
+                            if let EventData::Midi([status, note, velocity]) = event.data {
+                                if matches!(status & 0xf0, 0x80 | 0x90) {
+                                    if let Ok(mut log) = std::fs::OpenOptions::new().create(true).append(true).open(&path) {
+                                        let _ = writeln!(log, "position={} offset={} status={} note={} velocity={} present={} playing={}",
+                                            context.sample_position, event.sample_offset as usize - start, status, note, velocity,
+                                            context.present, context.playing);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 if start == 0 {
                     self.changes.drain(&self.shared.edits);
                 } else {
@@ -2123,6 +2427,13 @@ impl Vst3Processor {
                     &mappings.writable_ids,
                     &mut output.dropped,
                 );
+                #[cfg(feature = "__test-d50-preparation-switch")]
+                if self.setup.offline {
+                    if let Some(path) = std::env::var_os("FL_WRAPPER_TEST_VST3_MIDI_LOG") {
+                        self.input_events.trace_notes(&path, context.sample_position);
+                    }
+                }
+                offline_parameters_changed |= self.setup.offline && self.changes.has_changes();
                 let mut input_pointers = [std::ptr::null_mut(); 64];
                 let mut output_pointers = [std::ptr::null_mut(); 64];
                 for (index, plane) in planes.iter_mut().enumerate().take(64) {
@@ -2133,6 +2444,16 @@ impl Vst3Processor {
                         output_pointers[index] = plane.as_mut_ptr().wrapping_add(start);
                     }
                 }
+                // Each additional channel owns a full quantum, including when
+                // transport events split the callback into shorter segments.
+                let stride = self.frames;
+                let offset = self.outputs;
+                bind_extra(
+                    &mut output_pointers[offset..],
+                    T::scratch(&mut self.scratch32, &mut self.scratch64),
+                    stride,
+                    start,
+                );
                 let empty = AudioBusBuffers {
                     numChannels: 0,
                     silenceFlags: 0,
@@ -2185,8 +2506,40 @@ impl Vst3Processor {
                     outputParameterChanges: self.output_pointer.as_ptr(),
                     inputEvents: self.input_events_ptr.as_ptr(),
                     outputEvents: self.output_events_ptr.as_ptr(),
-                    processContext: &mut native_context,
+                    processContext: if context.present { &mut native_context } else { std::ptr::null_mut() },
                 };
+                // In an offline export FL can start playing on the first call.
+                // TRs can delay the first attack, D-50 can suppress the first note.
+                // Run that interval stopped, without consuming the first MIDI
+                // or automation event. Do not shift later events or host PDC.
+                if prime && start == 0 {
+                    let mut stopped = native_context;
+                    stopped.state &= !(2 | 4 | 8);
+                    let mut remaining = self.preparation;
+                    while remaining != 0 {
+                        let count = frames.min(remaining);
+                        let mut pre = ProcessData {
+                            numSamples: count as i32,
+                            processContext: if context.present { &mut stopped } else { std::ptr::null_mut() },
+                            inputParameterChanges: std::ptr::null_mut(),
+                            outputParameterChanges: std::ptr::null_mut(),
+                            inputEvents: std::ptr::null_mut(),
+                            outputEvents: std::ptr::null_mut(),
+                            ..data
+                        };
+                        // SAFETY: same admitted buffers at offset 0, count <= frames, no input events.
+                        let status = unsafe { self.shared.processor.process(&mut pre) };
+                        if status != kResultOk {
+                            plugin_failed = Some(AudioFailure::Process(status));
+                            return false;
+                        }
+                        outputs.iter_mut().for_each(|bus| bus.silenceFlags = 0);
+                        remaining -= count;
+                    }
+                    for plane in planes.iter_mut().take(self.outputs) {
+                        plane[..frames].fill(T::default());
+                    }
+                }
                 // SAFETY: exclusive admitted audio call, complete native bus arrays and bounded live buffers/event interfaces.
                 let status = unsafe { self.shared.processor.process(&mut data) };
                 if status != kResultOk {
@@ -2200,6 +2553,9 @@ impl Vst3Processor {
             }
             true
         })();
+        if result && offline_parameters_changed {
+            self.shared.offline_tail_dirty.store(true, Ordering::Release);
+        }
         if let Some(failure) = plugin_failed {
             // The first failure is the one reported; the Fault ends the worker.
             let _ = self.shared.failure.compare_exchange(

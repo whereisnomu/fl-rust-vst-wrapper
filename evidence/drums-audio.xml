@@ -1,0 +1,52 @@
+<audio_regression probe_sha256="fd4bcd9495db90a25be2154d9597354f804962e8937bb384f9b5b3436c256684" worker_sha256="a336fac205cfe63226207d2fe3d9b247cc3ae42693ae2888f704cc5888220f9e" rounds="10">
+  <round number="1" shutdown_ms="15">
+    <render rate="48000" live="8" exact_samples="196608" ready_ms="124" />
+    <render rate="44100" live="8" exact_samples="196608" ready_ms="102" />
+    <render rate="96000" live="8" exact_samples="196608" ready_ms="97" />
+  </round>
+  <round number="2" shutdown_ms="15">
+    <render rate="48000" live="8" exact_samples="196608" ready_ms="128" />
+    <render rate="44100" live="8" exact_samples="196608" ready_ms="112" />
+    <render rate="96000" live="8" exact_samples="196608" ready_ms="127" />
+  </round>
+  <round number="3" shutdown_ms="15">
+    <render rate="48000" live="8" exact_samples="196608" ready_ms="118" />
+    <render rate="44100" live="8" exact_samples="196608" ready_ms="107" />
+    <render rate="96000" live="8" exact_samples="196608" ready_ms="102" />
+  </round>
+  <round number="4" shutdown_ms="21">
+    <render rate="48000" live="8" exact_samples="196608" ready_ms="134" />
+    <render rate="44100" live="8" exact_samples="196608" ready_ms="113" />
+    <render rate="96000" live="8" exact_samples="196608" ready_ms="118" />
+  </round>
+  <round number="5" shutdown_ms="20">
+    <render rate="48000" live="8" exact_samples="196608" ready_ms="119" />
+    <render rate="44100" live="8" exact_samples="196608" ready_ms="128" />
+    <render rate="96000" live="8" exact_samples="196608" ready_ms="92" />
+  </round>
+  <round number="6" shutdown_ms="15">
+    <render rate="48000" live="8" exact_samples="196608" ready_ms="123" />
+    <render rate="44100" live="8" exact_samples="196608" ready_ms="97" />
+    <render rate="96000" live="8" exact_samples="196608" ready_ms="93" />
+  </round>
+  <round number="7" shutdown_ms="15">
+    <render rate="48000" live="8" exact_samples="196608" ready_ms="128" />
+    <render rate="44100" live="8" exact_samples="196608" ready_ms="122" />
+    <render rate="96000" live="8" exact_samples="196608" ready_ms="98" />
+  </round>
+  <round number="8" shutdown_ms="15">
+    <render rate="48000" live="8" exact_samples="196608" ready_ms="137" />
+    <render rate="44100" live="8" exact_samples="196608" ready_ms="117" />
+    <render rate="96000" live="8" exact_samples="196608" ready_ms="118" />
+  </round>
+  <round number="9" shutdown_ms="21">
+    <render rate="48000" live="8" exact_samples="196608" ready_ms="116" />
+    <render rate="44100" live="8" exact_samples="196608" ready_ms="215" />
+    <render rate="96000" live="8" exact_samples="196608" ready_ms="117" />
+  </round>
+  <round number="10" shutdown_ms="21">
+    <render rate="48000" live="8" exact_samples="196608" ready_ms="118" />
+    <render rate="44100" live="8" exact_samples="196608" ready_ms="186" />
+    <render rate="96000" live="8" exact_samples="196608" ready_ms="92" />
+  </round>
+</audio_regression>
