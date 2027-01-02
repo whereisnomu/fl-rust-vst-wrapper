@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tr808_envelope rate="44100" note="36" position_lock="off" component_sha256="a3d7b83c7c9eba3ceaf111695550bf4508164d1044631a319bb38821bb336523">
+  <fl source="tr808-position-lock-r03.xml" first_frame_above_16="9" first_different_frame="12">
+    <method>RMS across both PCM16 channels over half-open frame ranges. Ratio is bridge RMS divided by stock RMS. No time shift or gain normalization.</method>
+    <window start="0" end="44" ratio="0.992432"/>
+    <window start="44" end="128" ratio="0.986254"/>
+    <window start="128" end="512" ratio="0.883632"/>
+    <window start="512" end="1024" ratio="0.625386"/>
+    <window start="512" end="4096" ratio="0.630720"/>
+    <window start="4096" end="4725" ratio="0.613086"/>
+    <window start="4725" end="8192" ratio="0.621606"/>
+    <window start="12288" end="16384" ratio="0.611352"/>
+    <window start="20480" end="32768" ratio="0.610482"/>
+    <result>The envelope differs during the attack and remains lower well past both 512-PCM16 crossings. The last threshold crossing alone overstates the evidence for an abruptly truncated tail.</result>
+  </fl>
+  <standalone host="vst-audio-worker-sys" class_id="7519db54e0c17745806ad183dd44c1bc">
+    <method>Separate process per case, same component state, float32, note on at frame 0, note off at 4725. Measured left main output. RMS windows: attack [0,512), sustain [512,4096), late [12288,16384). First frame above 0.0005, last above 0.015625. Effective preparation is 441 zero-input stopped frames, automatic in offline stereo mode or manual where stated. Stereo mode activates auxiliary outputs internally and discards them. Explicit mode exposes 24 output channels.</method>
+    <run quantum="128" mode="offline" outputs="stereo" preparation="automatic" velocity="100" first="9" last="15486" attack="0.1696192" sustain="0.0906813" late="0.0135688"/>
+    <run quantum="512" mode="offline" outputs="stereo" preparation="automatic" velocity="100" first="9" last="15486" attack="0.1696192" sustain="0.0906813" late="0.0135688"/>
+    <run quantum="4096" mode="offline" outputs="stereo" preparation="automatic" velocity="100" first="9" last="15486" attack="0.1696192" sustain="0.0906813" late="0.0135688"/>
+    <run quantum="512" mode="offline" outputs="24" preparation="none" velocity="100" first="451" last="32767" attack="0.0391793" sustain="0.0410367" late="0.0572753"/>
+    <run quantum="512" mode="offline" outputs="24" preparation="manual" velocity="100" first="9" last="15486" attack="0.1696192" sustain="0.0906813" late="0.0135688"/>
+    <run quantum="512" mode="realtime" outputs="stereo" preparation="none" velocity="100" first="451" last="32767" attack="0.0391793" sustain="0.0410367" late="0.0572753"/>
+    <run quantum="512" mode="realtime" outputs="stereo" preparation="manual" velocity="100" first="9" last="15486" attack="0.1696192" sustain="0.0906813" late="0.0135688"/>
+    <run quantum="512" mode="offline" outputs="stereo" preparation="automatic" velocity="99" first="9" last="15034" attack="0.1646618" sustain="0.0872225" late="0.0130219"/>
+    <run quantum="512" mode="offline" outputs="stereo" preparation="automatic" velocity="101" first="9" last="15509" attack="0.1744857" sustain="0.0940646" late="0.0141062"/>
+    <run quantum="512" mode="offline" outputs="stereo" preparation="automatic" velocity="64" first="10" last="9281" attack="0.0628124" sustain="0.0373068" late="0.0053796"/>
+    <run quantum="512" mode="offline" outputs="stereo" preparation="automatic" velocity="127" first="8" last="18207" attack="0.2593128" sustain="0.1439234" late="0.0224786"/>
+    <limit>The reported probe metrics match across the three prepared block sizes and across prepared modes and layouts tested. Native FL dispatch, note fields, controller state, and mix are outside the standalone probe. The unprepared signal persists to the observation boundary, so its decay duration was not measured.</limit>
+  </standalone>
+  <diagnostic_export status="unverified">
+    <attempt profile="temporary" result="timeout" limit_seconds="100">FL produced neither a WAV nor a bridge trace. The original Shared data value was restored.</attempt>
+    <attempt profile="installed" result="protocol_mismatch" expected_major="4" worker_major="6">The installed wrapper rejected the replacement diagnostic worker before loading the plug-in. No note events were observed.</attempt>
+    <next>Run a matched diagnostic shell and worker from one build in a disposable profile. A MIDI comparison requires a valid export and verification of the process that handled the plug-in.</next>
+  </diagnostic_export>
+</tr808_envelope>

@@ -55,11 +55,12 @@
         <link href="evidence/drums-r03.xml">Повтор пяти TR в FL Studio: начало сигнала в пределах одного кадра, длина WAV различается</link>
         <link href="evidence/tr-single-r03.xml">Контроль трёх TR с одной нотой и без нот: сохранённый рисунок звучит при экспорте</link>
         <link href="evidence/tr808-position-lock-r03.xml">TR-808: тишина без нот, совпадение начала удара и воспроизводимое расхождение затухания</link>
+        <link href="evidence/tr808-envelope-r03.xml">TR-808: расхождение начинается на атаке, отдельный прогон с блоками 128–4096 кадров</link>
         <link href="evidence/phase-r03.xml">Четыре экспорта Phase Plant: пустой и звучащий патчи VST2 и VST3</link>
         <link href="evidence/tail-fl-control-r03.xml">Штатный и мостовой тракт с включённой и выключенной PDC в FL Studio</link>
         <link href="evidence/roland-baseline-repeat-r03.xml">Разброс длительности хвоста D-50 между штатными повторами</link>
       </evidence>
-      <remaining>Локализовать причину воспроизводимого расхождения затухания одиночного удара TR-808. Продолжить диагностику D-50, проверить живой звук и совместимое состояние Kontakt Portable при наличии.</remaining>
+      <remaining>Локализовать причину расхождения атаки и затухания одиночного удара TR-808 (FL-026). Продолжить диагностику D-50, проверить живой звук и совместимое состояние Kontakt Portable при наличии.</remaining>
     </task>
     <task id="R04" status="planned" depends="">
       <title>Редакторы и первое нажатие</title>
