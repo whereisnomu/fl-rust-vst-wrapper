@@ -20,10 +20,10 @@ PLUGINS = ("D-50", "TR-808", "TR-606", "TR-707", "TR-727", "TR-909")
 KEYS = (36, 38, 42, 46, 36, 38, 42, 46)
 
 
-def score():
+def score(note_count=len(KEYS)):
     # FL 26, 96 ticks per quarter. Two groups of four individual test hits.
     notes = bytearray()
-    for i, key in enumerate(KEYS):
+    for i, key in enumerate(KEYS[:note_count]):
         note = bytearray.fromhex("0000000000000100000300003c0000007800400040408080")
         struct.pack_into("<I", note, 0, i * 48)
         struct.pack_into("<I", note, 8, 24)
@@ -34,7 +34,7 @@ def score():
     return b"\xe0" + varint(len(notes)) + notes
 
 
-def make_project(template, favourite, name):
+def make_project(template, favourite, name, *, note_count=len(KEYS)):
     # No parsing or rewriting of user projects. Offsets belong to this exact fixture.
     if hashlib.sha256(template).hexdigest() != TONE:
         raise ValueError("Expected the original lab tone project")
@@ -44,7 +44,7 @@ def make_project(template, favourite, name):
     plugin = (b"\xc9\x1e" + "Fruity Wrapper\0".encode("utf-16le")
               + template[1209:1227] + b"\x50" + template[1228:1263]
               + title_event(name) + template[1283:1295] + favourite[len(prefix):])
-    body = template[22:232] + score() + template[258:1193] + plugin + template[1758:]
+    body = template[22:232] + score(note_count) + template[258:1193] + plugin + template[1758:]
     return template[:18] + u32(len(body)) + body
 
 
@@ -93,7 +93,7 @@ def installed_setup():
     return digest
 
 
-def render(root, name, template, node):
+def render(root, name, template, node, *, note_count=len(KEYS)):
     favourite = (DB / "Installed/Generators/VST3" / (name + ".fst")).read_bytes()
     meta = parse(favourite)[1]
     if meta[54] != name.encode() or meta[56] != b"Roland Cloud":
@@ -105,12 +105,17 @@ def render(root, name, template, node):
     for mode, preset in [("native", favourite), ("rust", bridge(favourite))]:
         project = folder / (mode + ".flp")
         with project.open("xb") as file:
-            file.write(make_project(template, preset, name))
+            file.write(make_project(template, preset, name, note_count=note_count))
         marker = Path(os.environ["LOCALAPPDATA"]) / "FLRustWrapper/last-sync.txt"
         result = run(FL, project, folder, marker, mode == "rust", allow_silence=True)
         wave_path = folder / result.get("mode") / (mode + ".wav")
         track = samples(wave_path)
         result.attrib.update(measure(track))
+        if note_count != len(KEYS):
+            for threshold in (16, 512):
+                last = next((i // 2 for i in range(len(track) - 1, -1, -1)
+                             if abs(track[i]) > threshold), -1)
+                result.set(f"last_above_{threshold}", str(last))
         print(name, mode, result.attrib, flush=True)
         node.append(result)
         tracks.append(track)
@@ -122,19 +127,33 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--plugin", action="append", choices=PLUGINS)
+    controls = parser.add_mutually_exclusive_group()
+    controls.add_argument("--single", dest="note_count", action="store_const", const=1,
+                          help="Render one MIDI note and measure the output tail")
+    controls.add_argument("--no-notes", dest="note_count", action="store_const", const=0,
+                          help="Check whether the saved pattern plays without MIDI notes")
+    parser.set_defaults(note_count=len(KEYS))
     args = parser.parse_args()
     root = args.output.resolve()
     template = LAB.read_bytes()
     report = ET.Element("drums", setup_sha256=installed_setup(),
-                        template_sha256=TONE, score_sha256=hashlib.sha256(score()).hexdigest())
+                        template_sha256=TONE, score_sha256=hashlib.sha256(score(args.note_count)).hexdigest())
+    if args.note_count != len(KEYS):
+        if not args.plugin:
+            args.plugin = PLUGINS[1:]
+        report.set("score", "single_note_36" if args.note_count == 1 else "no_notes")
     root.mkdir()
     try:
         for name in args.plugin or PLUGINS:
-            render(root, name, template, ET.SubElement(report, "case", name=name))
+            render(root, name, template, ET.SubElement(report, "case", name=name),
+                   note_count=args.note_count)
         if installed_setup() != report.get("setup_sha256"):
             raise RuntimeError("Installation changed during test")
         for node in report:
-            check_pair(node)
+            if args.note_count == len(KEYS):
+                check_pair(node)
+            elif args.note_count == 1 and any(int(row.get("first_frame")) < 0 for row in node):
+                raise ValueError(f"Missing single-note signal for {node.get('name')}")
     finally:
         ET.indent(report)
         with (root / "drum-compare.xml").open("xb") as out:
