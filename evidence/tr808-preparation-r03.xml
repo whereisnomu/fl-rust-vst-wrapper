@@ -29,6 +29,30 @@
     <pair index="2" stock_and_wrapped_pcm_sha256="f191e7fbc150ebe58a711e23c736977dae6c19d7165150b9af7a2be35b8c8d67"
           missed_blocks="0" missed_frames="0"/>
   </distribution_followup>
+  <alternate_state setting="BD Decay 255"
+                   source_flp_sha256="e8a9f5e17f0b072069048e0b4d7199b125f79554a4b3315b17dae12584010cbb"
+                   component_sha256="af04de1b608af726faf996c118603d61f0d1e28be198ffc573836695e1c6c4a5">
+    <method>Set BD Decay to 255 in the stock TR-808 editor and save a disposable FL project. Copy only its same-length VST3 component state into the two pinned FLPs with --alternate-stock-project. The projects match outside the wrapper event and container length. Compare all shared interleaved stereo frames and the peak and nonzero count of the remainder without alignment or gain correction. The alternate-state files are local lab inputs.</method>
+    <pair sample_rate="44100" count="2" shared_different_frames="0" extra_frames="1772"
+          extra_nonzero_frames="779" extra_peak="1" missed_blocks="0" missed_frames="0">
+      <stock frames="146475" onset="9" decay="42508" peak="8137"
+             pcm_sha256="f1c4e2306e91420122a70bc28e3a9fe3031a966c7a9600fa2efd755abec46e9c"/>
+      <wrapped frames="148247" onset="9" decay="42508" peak="8137"
+               pcm_sha256="43aec392f56d632541d8cdcaed95de1f0ff115bbcb649767461cc4f09c00edcf"/>
+    </pair>
+    <pair sample_rate="48000" count="1" shared_different_frames="0" extra_frames="2571"
+          extra_nonzero_frames="1037" extra_peak="1" missed_blocks="0" missed_frames="0">
+      <stock frames="159429" onset="9" decay="46267" peak="8138"
+             pcm_sha256="4f689f76fa526a6df4819f59e06f6843e8e4a96a6ee9396c4599a6517ac60ced"/>
+      <wrapped frames="162000" onset="9" decay="46267" peak="8138"
+               pcm_sha256="2c28eed73bb2282c4748f73ea8d89adc3a7cc528c7759306fab4ff656927ba45"/>
+    </pair>
+    <host_query_control sample_rate="44100" pair_hashes_reproduced="true" tail_queries="0"
+                        latency_640_queries="21" latency_4096_queries="3" latency_4608_queries="5"
+                        shell_sha256="67d1467330d855a73381179b7edb9a42c4decd84bd5ad8b4713e91ac557741a0"
+                        worker_sha256="2474d3785413576671633a60af608297df29dfe99d1d024f3ddfd8a0bed4d08e">Rebuilt the shell with latency-trace and reused the distribution worker. Recorded FL's calls into the bridge shell. The trace does not cover the stock wrapper's calls or establish the reason for the different cutoff.</host_query_control>
+    <result>The shared PCM agrees with the alternate state. The bridge exports 40.2 ms more at 44.1 kHz and 53.6 ms more at 48 kHz. The additional samples have magnitude at most one PCM16 unit. The original sample rate and Shared data path were restored.</result>
+  </alternate_state>
   <result>The 441-frame control reproduces the previous bridge PCM. The 882-frame diagnostic case and all distribution pairs at 44.1 and 48 kHz match stock PCM. The release worker uses 20 ms of stopped processing for TR-808's offline stereo main-only route.</result>
-  <limit>The FL comparison covers one component state, one note and a single output route at two sample rates. The worker's setup test checks the corresponding frame counts and that the workaround is excluded in live mode and for explicit multi-output. No render speedup is measured here.</limit>
+  <limit>The FL comparison covers two component states, one note and a single output route at two sample rates. The worker's setup test checks the corresponding frame counts and that the workaround is excluded in live mode and for explicit multi-output. The alternate state's export length still differs. No render speedup is measured here.</limit>
 </tr808_preparation>

@@ -1,4 +1,4 @@
-"""Trace one pinned TR-808 lab note in FL Studio with a matched diagnostic bundle."""
+"""Compare pinned TR-808 lab renders in FL Studio."""
 import argparse
 import os
 from pathlib import Path
@@ -19,13 +19,15 @@ from tail_effect_fl import bundle, load_script, redirect
 
 NATIVE_CID = bytes.fromhex("7519db54e0c17745806ad183dd44c1bc")
 COMPONENT = "a3d7b83c7c9eba3ceaf111695550bf4508164d1044631a319bb38821bb336523"
+ALTERNATE_COMPONENT = "af04de1b608af726faf996c118603d61f0d1e28be198ffc573836695e1c6c4a5"
+ALTERNATE_PROJECT = "e8a9f5e17f0b072069048e0b4d7199b125f79554a4b3315b17dae12584010cbb"
 SOURCE = {
     "stock": ("off-0-1", "051da88638ef120c41a2b3047723c2829df2c884a6a5669df173a3710ccdbf7a"),
     "wrapped": ("off-1-1", "a9b93b2122e46c2aee9f4b3c29c74543194aafd77b2a8d7e10ee9a36f1c51fcd"),
 }
 
 
-def project_event(project, cid):
+def project_event(project, cid, *, version=8):
     require(project[14:22] == b"FLdt" + u32(len(project) - 22), "Unexpected FLP header")
     require(project.count(cid) == 1, "Expected exactly one class match")
     event = project.rindex(b"\x29\x01\xd5", 22, project.index(cid)) + 2
@@ -35,12 +37,21 @@ def project_event(project, cid):
     start = event + 1 + len(header[0])
     end = start + size
     require(end <= len(project) and header[0] == varint(size), "Invalid plugin event bounds")
-    wrapper = fields(project[start:end], 8)
+    wrapper = fields(project[start:end], version)
     require(wrapper[52] == cid, "Unexpected plugin class")
     return event, end, wrapper
 
 
-def projects(source, binary):
+def alternate_component(path):
+    data = path.read_bytes()
+    require(digest(data) == ALTERNATE_PROJECT, "Expected the saved BD Decay 255 lab project")
+    _, _, native = project_event(data, NATIVE_CID, version=13)
+    component = fields(native[53], 1)[3]
+    require(digest(component) == ALTERNATE_COMPONENT, "Unexpected BD Decay 255 component state")
+    return component
+
+
+def projects(source, binary, *, alternate=None):
     records = {mode: (source / folder / "tr-editor.flp").read_bytes()
                for mode, (folder, _) in SOURCE.items()}
     for mode, data in records.items():
@@ -51,6 +62,18 @@ def projects(source, binary):
     inner = fields(outer[53], 1)
     component = fields(native[53], 1)[3]
     require(unwrap(inner[3], native) == component and digest(component) == COMPONENT, "Different TR-808 state")
+    if alternate is not None:
+        require(len(alternate) == len(component), "Different component state size")
+        for mode, cid in (("stock", NATIVE_CID), ("wrapped", CID)):
+            _, _, wrapper = project_event(records[mode], cid)
+            require(wrapper[53].count(component) == 1 and records[mode].count(component) == 1,
+                    "Expected the component only in its state field")
+            records[mode] = records[mode].replace(component, alternate, 1)
+        original = records["wrapped"]
+        start, end, outer = project_event(original, CID)
+        _, _, native = project_event(records["stock"], NATIVE_CID)
+        require(unwrap(fields(outer[53], 1)[3], native) == fields(native[53], 1)[3] == alternate,
+                "Different alternate TR-808 state")
     outer[55] = str(binary).encode()
     body = pack(8, outer)
     updated = original[:start] + b"\xd5" + varint(len(body)) + body + original[end:]
@@ -82,8 +105,19 @@ def trace_rows(folder, stem):
     return rows
 
 
+def compare_pcm(stock, wrapped):
+    shared = min(len(stock), len(wrapped))
+    shared_differences = sum(stock[i:i + 2] != wrapped[i:i + 2] for i in range(0, shared, 2))
+    suffix = stock[shared:] if len(stock) > len(wrapped) else wrapped[shared:]
+    side = "stock" if len(stock) > len(wrapped) else "wrapped" if suffix else "none"
+    nonzero = sum(bool(suffix[i] or suffix[i + 1]) for i in range(0, len(suffix), 2))
+    return dict(shared_frames=str(shared // 2), shared_different_frames=str(shared_differences),
+                longer=side, extra_frames=str(len(suffix) // 2), extra_nonzero_frames=str(nonzero),
+                extra_peak=str(max(map(abs, suffix), default=0)))
+
+
 def render(mode, folder, project, binary, worker, module_paths, *, event_trace, host_notes,
-           replay_note_fields, preparation_frames, rate):
+           host_lifecycle, replay_note_fields, preparation_frames, rate):
     folder.mkdir()
     log = folder / "engine.log"
     env = {k: v for k, v in os.environ.items() if not k.startswith(("FL_WRAPPER_", "FL_FIXTURE_"))}
@@ -91,7 +125,7 @@ def render(mode, folder, project, binary, worker, module_paths, *, event_trace, 
     if event_trace and mode == "wrapped":
         env.update(FL_WRAPPER_TEST_MIDI_LOG=str(folder / "midi.log"),
                    FL_WRAPPER_TEST_VST3_MIDI_LOG=str(folder / "vst3-midi.log"))
-    if host_notes and mode == "wrapped":
+    if (host_notes or host_lifecycle) and mode == "wrapped":
         env["FL_WRAPPER_LIFECYCLE_TRACE"] = str(folder / "host-notes.log")
     if replay_note_fields and mode == "wrapped":
         env["FL_WRAPPER_TEST_VST3_NOTE_FIELDS"] = "1,1"
@@ -137,8 +171,15 @@ def render(mode, folder, project, binary, worker, module_paths, *, event_trace, 
                         require(event.get("id") == event.get("flags") == "1",
                                 "Note field replay did not reach TR-808")
                     ET.SubElement(row, stem, event)
-        if host_notes:
+        if host_notes or host_lifecycle:
             lines = (folder / "host-notes.log").read_text().splitlines()
+        if host_lifecycle:
+            calls = [match.groups() for line in lines
+                     if (match := re.search(r" phase=(latency|tail)_samples_(\d+)$", line))]
+            require(any(kind == "latency" for kind, _ in calls), "Missing host latency trace")
+            for kind, value in calls:
+                ET.SubElement(row, "host-query", metadata=kind, frames=value)
+        if host_notes:
             notes = [line.split(" phase=process_note ", 1)[1]
                      for line in lines if " phase=process_note " in line]
             dropped = [line.rsplit("=", 1)[1]
@@ -162,7 +203,11 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--build", type=Path, default=ROOT / "target/tr808-trace-build/release")
     parser.add_argument("--source", type=Path, default=ROOT / "target/tr-editor-r03")
+    parser.add_argument("--alternate-stock-project", type=Path,
+                        help="Use the component state from the pinned BD Decay 255 lab FLP")
     parser.add_argument("--host-notes", action="store_true", help="Require a shell with latency-trace enabled")
+    parser.add_argument("--host-lifecycle", action="store_true",
+                        help="Record FL latency and tail queries with a latency-trace shell")
     parser.add_argument("--replay-note-fields", action="store_true",
                         help="Set the native note ID and flags to the values observed in the pinned FL project")
     parser.add_argument("--preparation-frames", type=int,
@@ -183,13 +228,14 @@ def main():
     control = load_script("tail_control", "scripts/tail-fl-control.py")
     wrapper = (args.build / "fl_wrapper.dll").resolve(strict=True)
     worker = (args.build / "fl-wrapper-worker.exe").resolve(strict=True)
+    alternate = None if args.alternate_stock_project is None else alternate_component(args.alternate_stock_project)
     out.mkdir()
     profile = out / "userdata"
     shutil.copytree(lab.SOURCE, profile)
     _, binary = bundle(out, NAME, wrapper, worker)
     worker = binary.with_name(worker.name)
     redirect(profile / "FL Studio/Presets/Plugin database/Installed", "Generators", NAME, binary)
-    report = ET.Element("tr808_midi", component_sha256=COMPONENT,
+    report = ET.Element("tr808_midi", component_sha256=COMPONENT if alternate is None else ALTERNATE_COMPONENT,
                         wrapper_sha256=digest(binary.read_bytes()), worker_sha256=digest(worker.read_bytes()),
                         event_trace=str(not args.no_event_trace).lower())
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, lab.KEY, 0, winreg.KEY_READ | winreg.KEY_SET_VALUE) as key:
@@ -198,19 +244,24 @@ def main():
         require(not running(), "FL started independently")
         try:
             winreg.SetValueEx(key, "Shared data", 0, kind, temporary)
-            for mode, data in projects(args.source, binary).items():
+            for mode, data in projects(args.source, binary, alternate=alternate).items():
                 project = out / (mode + ".flp")
                 with project.open("xb") as file:
                     file.write(data)
                 report.append(render(mode, out / mode, project, binary, worker, control.module_paths,
                                      event_trace=not args.no_event_trace,
                                      host_notes=args.host_notes or args.replay_note_fields,
+                                     host_lifecycle=args.host_lifecycle,
                                      replay_note_fields=args.replay_note_fields,
                                      preparation_frames=args.preparation_frames, rate=args.rate))
                 require(project.read_bytes() == data, "Test FLP changed")
         finally:
             require(winreg.QueryValueEx(key, "Shared data")[0] == temporary, "Shared data changed independently")
             winreg.SetValueEx(key, "Shared data", 0, kind, initial)
+    comparison = compare_pcm(*(samples(out / mode / (mode + ".wav"), rate=args.rate)
+                               for mode in SOURCE))
+    ET.SubElement(report, "pcm-comparison", comparison)
+    print(comparison, flush=True)
     ET.indent(report)
     ET.ElementTree(report).write(out / "result.xml", encoding="utf-8", xml_declaration=True)
 
