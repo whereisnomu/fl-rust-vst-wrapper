@@ -207,6 +207,8 @@ pub(crate) struct EventList {
     frames: Cell<u32>,
     base: Cell<u32>,
     buses: Cell<u16>,
+    #[cfg(feature = "__test-d50-preparation-switch")]
+    test_note_fields: Option<(i32, u16)>,
 }
 impl EventList {
     pub fn new() -> ComWrapper<Self> {
@@ -220,6 +222,13 @@ impl EventList {
             frames: Cell::new(0),
             base: Cell::new(0),
             buses: Cell::new(0),
+            #[cfg(feature = "__test-d50-preparation-switch")]
+            test_note_fields: std::env::var("FL_WRAPPER_TEST_VST3_NOTE_FIELDS")
+                .ok()
+                .and_then(|value| {
+                    let (id, flags) = value.split_once(',')?;
+                    Some((id.parse().ok()?, flags.parse().ok()?))
+                }),
         })
     }
     pub fn reset(&self, frames: u32, base: u32, buses: u16) {
@@ -236,16 +245,23 @@ impl EventList {
         // SAFETY: this diagnostic runs on the audio thread after fill and before process.
         let native = unsafe { &*self.native.get() };
         for event in &native[..self.count.get()] {
-            let (channel, pitch, velocity) = match event.r#type {
+            let (channel, pitch, velocity, id) = match event.r#type {
                 // SAFETY: the tag identifies the initialized union member.
-                0 => { let note = unsafe { event.__field0.noteOn }; (note.channel, note.pitch, note.velocity) },
+                0 => {
+                    let note = unsafe { event.__field0.noteOn };
+                    (note.channel, note.pitch, note.velocity, note.noteId)
+                }
                 // SAFETY: the tag identifies the initialized union member.
-                1 => { let note = unsafe { event.__field0.noteOff }; (note.channel, note.pitch, note.velocity) },
+                1 => {
+                    let note = unsafe { event.__field0.noteOff };
+                    (note.channel, note.pitch, note.velocity, note.noteId)
+                }
                 _ => continue,
             };
             if let Ok(mut log) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
-                let _ = writeln!(log, "position={} offset={} type={} bus={} channel={} pitch={} velocity={:.9}",
-                    position, event.sampleOffset, event.r#type, event.busIndex, channel, pitch, velocity);
+                let _ = writeln!(log, "position={} offset={} type={} bus={} channel={} pitch={} velocity={:.9} id={} flags={} ppq={:.17}",
+                    position, event.sampleOffset, event.r#type, event.busIndex, channel, pitch, velocity,
+                    id, event.flags, event.ppqPosition);
             }
         }
     }
@@ -390,6 +406,17 @@ impl EventList {
                     };
                 }
                 _ => continue,
+            }
+            #[cfg(feature = "__test-d50-preparation-switch")]
+            if let Some((id, flags)) = self.test_note_fields {
+                match value.r#type {
+                    0 => value.__field0.noteOn.noteId = id,
+                    1 => value.__field0.noteOff.noteId = id,
+                    _ => {}
+                }
+                if matches!(value.r#type, 0 | 1) {
+                    value.flags = flags;
+                }
             }
             native[i] = value;
             self.count.set(i + 1);

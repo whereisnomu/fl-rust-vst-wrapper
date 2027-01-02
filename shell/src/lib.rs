@@ -176,6 +176,22 @@ fn midi_from_param(id: u32, value: f64, offset: u32) -> Option<AudioEvent> {
     };
     Some(AudioEvent::midi(offset, 0, bytes))
 }
+#[cfg(all(feature = "latency-trace", windows))]
+struct HostNote {
+    frame: u64,
+    offset: i32,
+    bus: i32,
+    kind: u16,
+    flags: u16,
+    ppq: f64,
+    channel: i16,
+    pitch: i16,
+    velocity: f32,
+    tuning: f32,
+    length: i32,
+    id: i32,
+}
+
 struct Scratch {
     input: [Vec<f32>; 2],
     output: [Vec<f32>; 2],
@@ -187,6 +203,10 @@ struct Scratch {
     trace_parameters: Vec<(u64, u32, f64)>,
     #[cfg(feature = "latency-trace")]
     trace_dropped: u64,
+    #[cfg(all(feature = "latency-trace", windows))]
+    trace_notes: Vec<HostNote>,
+    #[cfg(all(feature = "latency-trace", windows))]
+    trace_notes_dropped: u64,
 }
 impl Scratch {
     fn new() -> Self {
@@ -201,7 +221,46 @@ impl Scratch {
             trace_parameters: Vec::with_capacity(16384),
             #[cfg(feature = "latency-trace")]
             trace_dropped: 0,
+            #[cfg(all(feature = "latency-trace", windows))]
+            trace_notes: Vec::with_capacity(MAX_EVENTS),
+            #[cfg(all(feature = "latency-trace", windows))]
+            trace_notes_dropped: 0,
         }
+    }
+
+    #[cfg(all(feature = "latency-trace", windows))]
+    fn trace_note(&mut self, event: &Event) {
+        let (channel, pitch, velocity, tuning, length, id) = match i32::from(event.r#type) {
+            Event_::EventTypes_::kNoteOnEvent => {
+                // SAFETY: the event tag determines the initialized union member.
+                let note = unsafe { event.__field0.noteOn };
+                (note.channel, note.pitch, note.velocity, note.tuning, note.length, note.noteId)
+            }
+            Event_::EventTypes_::kNoteOffEvent => {
+                // SAFETY: the event tag determines the initialized union member.
+                let note = unsafe { event.__field0.noteOff };
+                (note.channel, note.pitch, note.velocity, note.tuning, 0, note.noteId)
+            }
+            _ => return,
+        };
+        if self.trace_notes.len() == self.trace_notes.capacity() {
+            self.trace_notes_dropped += 1;
+            return;
+        }
+        self.trace_notes.push(HostNote {
+            frame: self.trace_frames.saturating_add(event.sampleOffset as u64),
+            offset: event.sampleOffset,
+            bus: event.busIndex,
+            kind: event.r#type,
+            flags: event.flags,
+            ppq: event.ppqPosition,
+            channel,
+            pitch,
+            velocity,
+            tuning,
+            length,
+            id,
+        });
     }
 }
 pub struct Shell<B: Backend> {
@@ -305,6 +364,14 @@ impl<B: Backend> Drop for Shell<B> {
                 self.trace_lifecycle(&format!("process_parameter frame={frame} id={id} value={value:.17}"));
             }
             self.trace_lifecycle(&format!("process_parameter_dropped count={}", scratch.trace_dropped));
+            for note in &scratch.trace_notes {
+                self.trace_lifecycle(&format!(
+                    "process_note frame={} offset={} bus={} type={} flags={} ppq={:.17} channel={} pitch={} velocity={:.9} tuning={:.9} length={} id={}",
+                    note.frame, note.offset, note.bus, note.kind, note.flags, note.ppq,
+                    note.channel, note.pitch, note.velocity, note.tuning, note.length, note.id
+                ));
+            }
+            self.trace_lifecycle(&format!("process_note_dropped count={}", scratch.trace_notes_dropped));
         }
         self.trace_lifecycle("drop_enter");
     }
@@ -610,6 +677,10 @@ impl<B: Backend> IAudioProcessorTrait for Shell<B> {
                     || e.sampleOffset as usize >= n
                 {
                     continue;
+                }
+                #[cfg(all(feature = "latency-trace", windows))]
+                if self.lifecycle.is_some() {
+                    scratch.trace_note(&e);
                 }
                 if e.r#type as u32 == Event_::EventTypes_::kPolyPressureEvent as u32 {
                     let v = unsafe { e.__field0.polyPressure };

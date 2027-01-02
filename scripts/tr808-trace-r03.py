@@ -82,13 +82,17 @@ def trace_rows(folder, stem):
     return rows
 
 
-def render(mode, folder, project, binary, worker, module_paths):
+def render(mode, folder, project, binary, worker, module_paths, *, host_notes, replay_note_fields):
     folder.mkdir()
     log = folder / "engine.log"
     env = {k: v for k, v in os.environ.items() if not k.startswith(("FL_WRAPPER_", "FL_FIXTURE_"))}
     env.update(LOCALAPPDATA=str(folder.parent / "localappdata"), FL_WRAPPER_TRACE=str(log),
                FL_WRAPPER_TEST_MIDI_LOG=str(folder / "midi.log"),
                FL_WRAPPER_TEST_VST3_MIDI_LOG=str(folder / "vst3-midi.log"))
+    if host_notes and mode == "wrapped":
+        env["FL_WRAPPER_LIFECYCLE_TRACE"] = str(folder / "host-notes.log")
+    if replay_note_fields and mode == "wrapped":
+        env["FL_WRAPPER_TEST_VST3_NOTE_FIELDS"] = "1,1"
     observed, worker_modules = set(), set()
     with subprocess.Popen([FL, "/R", "/Ewav", "/O" + str(folder), str(project)],
                           env=env, creationflags=subprocess.CREATE_NO_WINDOW) as proc:
@@ -118,7 +122,20 @@ def render(mode, folder, project, binary, worker, module_paths):
         row.attrib.update(missed_blocks="0", missed_frames="0")
         for stem in ("midi", "vst3-midi"):
             for event in trace_rows(folder, stem):
+                if stem == "vst3-midi" and replay_note_fields:
+                    require(event.get("id") == event.get("flags") == "1", "Note field replay did not reach TR-808")
                 ET.SubElement(row, stem, event)
+        if host_notes:
+            lines = (folder / "host-notes.log").read_text().splitlines()
+            notes = [line.split(" phase=process_note ", 1)[1]
+                     for line in lines if " phase=process_note " in line]
+            dropped = [line.rsplit("=", 1)[1]
+                       for line in lines if " phase=process_note_dropped count=" in line]
+            require(len(notes) == 2 and set(dropped) == {"0"}, "Incomplete host note trace")
+            for index, note in enumerate(notes):
+                event = dict(field.split("=", 1) for field in note.split())
+                require(event["type"] == str(index) and event["pitch"] == "36", "Unexpected host note")
+                ET.SubElement(row, "host-note", event)
     wav = folder / project.with_suffix(".wav").name
     track = samples(wav)
     row.attrib.update(audio_summary(str(wav)))
@@ -133,6 +150,9 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--build", type=Path, default=ROOT / "target/tr808-trace-build/release")
     parser.add_argument("--source", type=Path, default=ROOT / "target/tr-editor-r03")
+    parser.add_argument("--host-notes", action="store_true", help="Require a shell with latency-trace enabled")
+    parser.add_argument("--replay-note-fields", action="store_true",
+                        help="Set the native note ID and flags to the values observed in the pinned FL project")
     args = parser.parse_args()
     out = args.output.resolve()
     require((ROOT / "target").resolve() in out.parents and not out.exists(), "Use a new folder under target")
@@ -159,7 +179,9 @@ def main():
                 project = out / (mode + ".flp")
                 with project.open("xb") as file:
                     file.write(data)
-                report.append(render(mode, out / mode, project, binary, worker, control.module_paths))
+                report.append(render(mode, out / mode, project, binary, worker, control.module_paths,
+                                     host_notes=args.host_notes or args.replay_note_fields,
+                                     replay_note_fields=args.replay_note_fields))
                 require(project.read_bytes() == data, "Test FLP changed")
         finally:
             require(winreg.QueryValueEx(key, "Shared data")[0] == temporary, "Shared data changed independently")

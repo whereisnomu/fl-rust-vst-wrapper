@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tr808_host_notes issue="FL-026" fl_version="26.2.2" sample_rate="44100" frames="75797" component_sha256="a3d7b83c7c9eba3ceaf111695550bf4508164d1044631a319bb38821bb336523">
+  <method>Two paired offline exports in FL Studio used the same diagnostic shell and worker, the pinned single-hit project, and the same component state. The script verified module locations and restored Shared data. In the control pair, the worker translated MIDI to VST3 normally. In the replay pair, it set the note ID and flags to the values observed at the wrapper input. The worker traced both VST3 events before the plugin process call.</method>
+  <build shell_sha256="7af5931b010c9ae5534b49fe186e26e040aaeac491278dfe0775be512b8be11a" worker_sha256="d84cad81f97e97d6ca61e80c153ca93370e954e0016740eba7545ab9e621bb1d"/>
+  <host_note type="on" frame="2048" offset="0" bus="0" channel="0" pitch="36" velocity="0.787401557" ppq="0" tuning="0" length="0" id="1" flags="1"/>
+  <host_note type="off" frame="6773" offset="0" bus="0" channel="0" pitch="36" velocity="0.503937006" ppq="0.25" tuning="0" id="1" flags="1"/>
+  <pair mode="control">
+    <stock pcm_sha256="1c34fab0cbb97d7884ae3b96377aa3ff94fb619577c58b131d39c850e1eb6c1d" last_above_512="16829"/>
+    <wrapped pcm_sha256="2908e6066340246b27c91ae1d34558bc712e5ba952aa1ac606f47ec540e05058" last_above_512="13663" id="-1" flags="0" missed_blocks="0" missed_frames="0"/>
+  </pair>
+  <pair mode="replay">
+    <stock pcm_sha256="1c34fab0cbb97d7884ae3b96377aa3ff94fb619577c58b131d39c850e1eb6c1d" last_above_512="16829"/>
+    <wrapped pcm_sha256="2908e6066340246b27c91ae1d34558bc712e5ba952aa1ac606f47ec540e05058" last_above_512="13663" id="1" flags="1" missed_blocks="0" missed_frames="0"/>
+  </pair>
+  <result>In both bridge exports the inner note events had offsets 0 at project positions 0 and 4725, with PPQ matching the two outer events. Replaying ID and flags left the PCM identical. These field values do not explain the envelope difference in this fixture.</result>
+  <limit>The trace observes FL's events at the bridge shell and the worker's events at TR-808. It does not expose the events sent directly to TR-808 in the stock route. Live playback was not measured.</limit>
+</tr808_host_notes>
