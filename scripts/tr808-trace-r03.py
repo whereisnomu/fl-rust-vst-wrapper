@@ -83,7 +83,7 @@ def trace_rows(folder, stem):
 
 
 def render(mode, folder, project, binary, worker, module_paths, *, event_trace, host_notes,
-           replay_note_fields, preparation_frames):
+           replay_note_fields, preparation_frames, rate):
     folder.mkdir()
     log = folder / "engine.log"
     env = {k: v for k, v in os.environ.items() if not k.startswith(("FL_WRAPPER_", "FL_FIXTURE_"))}
@@ -149,9 +149,9 @@ def render(mode, folder, project, binary, worker, module_paths, *, event_trace, 
                 require(event["type"] == str(index) and event["pitch"] == "36", "Unexpected host note")
                 ET.SubElement(row, "host-note", event)
     wav = folder / project.with_suffix(".wav").name
-    track = samples(wav)
+    track = samples(wav, rate=rate)
     row.attrib.update(audio_summary(str(wav)))
-    row.attrib.update(measure(track))
+    row.attrib.update(measure(track, rate=rate))
     row.set("last_above_512", str(last_signal(track)))
     print(row.attrib, flush=True)
     return row
@@ -169,11 +169,13 @@ def main():
                         help="Set the diagnostic TR-808 worker's stopped preparation length")
     parser.add_argument("--no-event-trace", action="store_true",
                         help="Verify module paths, bridge counters and PCM on a distribution build")
+    parser.add_argument("--rate", type=int, choices=(44100, 48000), default=44100,
+                        help="Require this rate in the WAV header. Set FL's sample rate before running.")
     args = parser.parse_args()
     if args.no_event_trace and (args.host_notes or args.replay_note_fields or args.preparation_frames is not None):
         parser.error("--no-event-trace cannot be combined with diagnostic options")
-    require(args.preparation_frames is None or 0 <= args.preparation_frames <= 44100,
-            "Preparation frames must be between 0 and 44100")
+    require(args.preparation_frames is None or 0 <= args.preparation_frames <= args.rate,
+            "Preparation frames must be between zero and one second")
     out = args.output.resolve()
     require((ROOT / "target").resolve() in out.parents and not out.exists(), "Use a new folder under target")
     require(not running(), "Close FL and finish other worker tests")
@@ -204,7 +206,7 @@ def main():
                                      event_trace=not args.no_event_trace,
                                      host_notes=args.host_notes or args.replay_note_fields,
                                      replay_note_fields=args.replay_note_fields,
-                                     preparation_frames=args.preparation_frames))
+                                     preparation_frames=args.preparation_frames, rate=args.rate))
                 require(project.read_bytes() == data, "Test FLP changed")
         finally:
             require(winreg.QueryValueEx(key, "Shared data")[0] == temporary, "Shared data changed independently")

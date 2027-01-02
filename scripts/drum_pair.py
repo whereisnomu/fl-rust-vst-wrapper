@@ -48,17 +48,18 @@ def make_project(template, favourite, name, *, note_count=len(KEYS)):
     return template[:18] + u32(len(body)) + body
 
 
-def samples(path):
+def samples(path, *, rate=44100):
     with wave.open(str(path), "rb") as wav:
-        if (wav.getsampwidth(), wav.getnchannels(), wav.getframerate()) != (2, 2, 44100):
-            raise ValueError("Expected 44.1 kHz stereo PCM16")
+        observed = wav.getsampwidth(), wav.getnchannels(), wav.getframerate()
+        if observed != (2, 2, rate):
+            raise ValueError(f"{path}: expected stereo PCM16 at {rate} Hz, got {observed}")
         return array.array("h", wav.readframes(wav.getnframes()))
 
 
-def measure(track):
+def measure(track, *, rate=44100):
     # Pinned 140 BPM template. A peak in a window may include the kit's
     # running sequencer or a previous tail. It does not prove a MIDI onset.
-    frames = 9450
+    frames = round(rate * 30 / 140)
     peaks = [max(map(abs, track[i * 2 * frames:(i + 1) * 2 * frames]), default=0)
              for i in range(len(KEYS))]
     first = next((i // 2 for i, value in enumerate(track) if abs(value) > 16), -1)
