@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vst2_context_regression protocol="6" scope="offline synthetic effect through separate worker, no FL" limitations="No realtime, FL Studio, third-party VST2, or complete numeric-field coverage">
+  <artifact path="target\release\fl-audio-regression.exe" sha256="61cb557f23f1787d0ce7a7e41b08d67c72c7ddf05d074bd2de572d46c27329b1" />
+  <artifact path="target\vst2-context-fixture.dll" sha256="6c87a7b5256445fd149b7082a068c01b645ccebd2bc230c87808c254eec7e8d0" />
+  <artifact path="target\vst2-context-fixture-x86.dll" sha256="395b04c6ff211c8f4738f8f7c6bee763b996da43657f9eab0303857dff1e83c9" />
+  <artifact path="target\vst2-context-test\fl-wrapper-worker.exe" sha256="b5f8edfa2386b936e2459824c1112dda41d1fe8a36332314c411b43b9fc90788" />
+  <artifact path="target\vst2-context-test\fl-wrapper-worker-x86.exe" sha256="1af7e15b358a0997e50baaed6d91e3d89e61c3a99e188620a4c2b66be0a8db77" />
+  <artifact path="fixture\vst2_context_fixture.rs" sha256="f221f6055c377ebac7cfe94a271725c0c907ef3f7d2cd9fc547651582d9dcac3" />
+  <run architecture="64" result="pass" observed="contexts=5 null=2 empty=1 partial=1 full=1 missed_frames=0" />
+  <run architecture="32" result="pass" observed="contexts=5 null=2 empty=1 partial=1 full=1 missed_frames=0" />
+</vst2_context_regression>

@@ -491,7 +491,7 @@ fn controller_split_check(preset: &[u8]) -> Result<(), String> {
     Ok(())
 }
 
-fn context_check(preset: &[u8]) -> Result<(), String> {
+fn context_check(preset: &[u8], vst2: bool) -> Result<(), String> {
     let engine = WrapperEngine::new();
     let observer = engine.shutdown_observer();
     if !engine.configure_offline(48000) || !engine.restore(preset) {
@@ -511,7 +511,7 @@ fn context_check(preset: &[u8]) -> Result<(), String> {
         let (expected_flags, expected_tempo) = match context {
             None => (0.0, -0.5),
             Some(c) => {
-                let bits = c.validity | 1 | (u32::from(c.playing) << 1)
+                let bits = (if vst2 { c.validity & 0x3e00 } else { c.validity }) | 1 | (u32::from(c.playing) << 1)
                     | (u32::from(c.cycling) << 2) | (u32::from(c.recording) << 3);
                 (bits as f32 / 262144.0, if c.validity & 1024 != 0 { c.tempo as f32 / 1000.0 } else { -0.25 })
             }
@@ -532,6 +532,43 @@ fn context_check(preset: &[u8]) -> Result<(), String> {
         thread::sleep(Duration::from_millis(5));
     }
     println!("contexts=5 null=2 empty=1 partial=1 full=1 missed_frames=0");
+    Ok(())
+}
+
+fn context_values_check(preset: &[u8]) -> Result<(), String> {
+    let engine = WrapperEngine::new();
+    let observer = engine.shutdown_observer();
+    if !engine.configure_offline(48000) || !engine.restore(preset) {
+        return Err("failed to configure numeric context fixture".into());
+    }
+    let expected = [(12345.0f32 / 100000.0, 48000.0f32 / 100000.0),
+        (3.25f32 / 100.0, 2.0f32 / 100.0), (1.5f32 / 100.0, 7.25f32 / 100.0),
+        (4.0f32 / 100.0, 8.0f32 / 100.0), (137.0f32 / 1000.0, 0.0)];
+    for (index, &(expected_l, expected_r)) in expected.iter().enumerate() {
+        let context = Transport { playing: false, sample_position: 12345, ppq_position: 3.25,
+            bar_start: 2.0, cycle_start: 1.5, cycle_end: 7.25, numerator: (index + 1) as _,
+            denominator: 8, tempo: 137.0, ..Transport::default() };
+        let input = vec![0.0f32; FRAMES];
+        let mut left = input.clone();
+        let mut right = input.clone();
+        if !engine.process_offline(&[&input, &input], &mut [&mut left, &mut right], &[], Some(context)) {
+            return Err(format!("numeric context case {index}: {}", engine.status()));
+        }
+        for frame in engine.latency() as usize..FRAMES {
+            if left[frame] != expected_l || right[frame] != expected_r {
+                return Err(format!("numeric context case {index} frame {frame}: got ({}, {}), expected ({expected_l}, {expected_r})", left[frame], right[frame]));
+            }
+        }
+    }
+    let stats = engine.signal_stats();
+    if stats.missed_frames != 0 { return Err(format!("missed {} frames", stats.missed_frames)); }
+    drop(engine);
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while !observer.is_stopped() {
+        if Instant::now() >= deadline { return Err("context worker shutdown timed out".into()); }
+        thread::sleep(Duration::from_millis(5));
+    }
+    println!("context_values=pass cases=5 missed_frames=0");
     Ok(())
 }
 
@@ -874,7 +911,13 @@ fn main() -> Result<(), String> {
         return impulse_check(&preset);
     }
     if std::env::args_os().nth(2).as_deref() == Some("--context".as_ref()) {
-        return context_check(&preset);
+        return context_check(&preset, false);
+    }
+    if std::env::args_os().nth(2).as_deref() == Some("--context-vst2".as_ref()) {
+        return context_check(&preset, true);
+    }
+    if std::env::args_os().nth(2).as_deref() == Some("--context-vst2-values".as_ref()) {
+        return context_values_check(&preset);
     }
     if std::env::args_os().nth(2).as_deref() == Some("--tail".as_ref()) {
         return tail_check(&preset);

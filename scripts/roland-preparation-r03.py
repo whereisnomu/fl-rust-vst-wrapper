@@ -50,7 +50,10 @@ def validated_vst3_midi(lines):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path, help='New directory inside target')
-    out = parser.parse_args().output.resolve()
+    parser.add_argument('--stock-repeats', type=int, choices=range(5), default=0,
+                        help='Additional stock exports interleaved with bridge runs (0–4)')
+    args = parser.parse_args()
+    out = args.output.resolve()
     if not out.is_relative_to((ROOT / 'target').resolve()) or out == (ROOT / 'target').resolve():
         raise ValueError('Output must be a new directory inside target')
     if out.exists() or running():
@@ -88,9 +91,13 @@ def main():
             raise RuntimeError('FL started independently')
         try:
             winreg.SetValueEx(key, 'Shared data', 0, kind, temporary)
-            for name, mode, disabled in (('stock', 'stock', False), ('enabled', 'wrapped', False),
-                                         ('disabled', 'wrapped', True), ('enabled-repeat', 'wrapped', False),
-                                         ('disabled-repeat', 'wrapped', True)):
+            cases = [('stock', 'stock', False)]
+            for index, (name, disabled) in enumerate((('enabled', False), ('disabled', True),
+                                                       ('enabled-repeat', False), ('disabled-repeat', True)), 1):
+                cases.append((name, 'wrapped', disabled))
+                if index <= args.stock_repeats:
+                    cases.append((f'stock-repeat-{index}', 'stock', False))
+            for name, mode, disabled in cases:
                 folder = out / name
                 folder.mkdir()
                 env = {k: v for k, v in os.environ.items() if not k.startswith(('FL_WRAPPER_', 'FL_FIXTURE_'))}

@@ -77,15 +77,51 @@ def compare_envelopes(native, wrapped, native_pcm, wrapped_pcm, channels):
             for gain in (False, True) for pcm in (False, True)}
 
 
-def compare_profile(profile):
+def differing_event_values(native, wrapped, tolerance=1e-6):
+    """Find differing event values at matching signal-relative positions.
+
+    Multiple events at a position retain trace order. Unmatched event counts
+    are reported, not silently paired with a later point.
+    """
+    streams = []
+    for header, rows in (native, wrapped):
+        if header.get("version") != "2" or int(header["dropped"]):
+            raise ValueError("Complete version 2 traces are required")
+        anchors = [frame for kind, frame, _ in rows if kind == 8]
+        if not anchors:
+            raise ValueError("Missing input signal marker")
+        anchor = min(anchors)
+        events = collections.defaultdict(list)
+        for kind, frame, value in rows:
+            if kind == 3 and frame >= anchor:
+                events[frame - anchor].append(value)
+        streams.append(events)
+    result = []
+    for frame in sorted(streams[0].keys() | streams[1].keys()):
+        left, right = streams[0][frame], streams[1][frame]
+        if len(left) != len(right) or any(abs(a - b) > tolerance for a, b in zip(left, right)):
+            result.append({"relative_frame": frame, "native": left, "wrapped": right})
+    return result
+
+
+def profile_tag(repeat=False, trial=None):
+    if trial is not None and (not isinstance(trial, str) or not trial.isascii()
+                              or not trial.isdigit() or not 1 <= int(trial) <= 999
+                              or str(int(trial)) != trial):
+        raise ValueError("Trial must be an integer from 1 to 999 without leading zeros")
+    return "-auto-shared" + ("-repeat" if repeat else "") + ("-trial-" + trial if trial else "")
+
+
+def compare_profile(profile, repeat=False, trial=None):
     traces, audio = [], []
+    tag = profile_tag(repeat, trial)
     for mode in ("native", "wrapped"):
-        candidates = [read_trace(path) for path in (profile / f"{mode}-auto-shared-gain-traces").glob("*.log")]
+        candidates = [read_trace(path) for path in (profile / f"{mode}{tag}-gain-traces").glob("*.log")]
         candidates = [item for item in candidates if sum(kind == 3 for kind, _, _ in item[1]) >= 10]
         if len(candidates) != 1:
             raise ValueError(f"Expected exactly one automated {mode} fixture")
         traces.append(candidates[0])
-        with wave.open(str(profile / f"{mode}-auto-shared.wav"), "rb") as wav:
+        with wave.open(str(profile / f"{mode}{tag}.wav"), "rb") as wav:
             if wav.getsampwidth() != 2 or wav.getnchannels() != 2:
                 raise ValueError("Expected stereo PCM16")
             params = wav.getparams()
@@ -97,11 +133,69 @@ def compare_profile(profile):
     return compare_envelopes(traces[0], traces[1], audio[0][1], audio[1][1], 2)
 
 
+def explain_frame(trace, relative_frame):
+    """Show trace records around a frame; record order is not a memory-order proof."""
+    header, rows = trace
+    if header.get("version") != "2" or int(header["dropped"]):
+        raise ValueError("Complete version 2 trace required")
+    anchors = [frame for kind, frame, _ in rows if kind == 8]
+    if not anchors or relative_frame < 0:
+        raise ValueError("Missing input marker or invalid frame")
+    anchor = min(anchors)
+    target = anchor + relative_frame
+    reads = [(i, f, v) for i, (k, f, v) in enumerate(rows) if k == 2 and f <= target]
+    if not reads:
+        raise ValueError("No preceding processor read")
+    index, frame, value = max(reads, key=lambda row: (row[1], row[0]))
+    before = [(i, k, v) for i, (k, _, v) in enumerate(rows[:index]) if k in (5, 7)]
+    events = [(i, f, v) for i, (k, f, v) in enumerate(rows) if k == 3 and frame <= f <= target]
+    following = [(i, f, v) for i, (k, f, v) in enumerate(rows) if k == 3 and f > target]
+    # This is a value match, not a correlation identifier: a later point may
+    # coincidentally have the same normalized value.
+    matching = [row for row in following if abs(row[2] - value) <= 1e-6]
+    def update(row):
+        i, kind, v = row
+        return {"record": i, "kind": "processor_store" if kind == 5 else "controller_store", "value": v}
+    def event(row):
+        i, f, v = row
+        return {"record": i, "relative_frame": f - anchor, "value": v}
+    return {"anchor": anchor, "read": {"record": index, "relative_frame": frame - anchor, "value": value},
+            "last_completed_store_in_trace": update(before[-1]) if before else None,
+            "events_since_read": [event(row) for row in events],
+            "next_event": event(min(following, key=lambda row: (row[1], row[0]))) if following else None,
+            "next_matching_value_event": event(min(matching, key=lambda row: (row[1], row[0]))) if matching else None}
+
+
 if __name__ == "__main__":
+    trials = [arg.removeprefix("--trial=") for arg in sys.argv[2:] if arg.startswith("--trial=")]
+    if len(trials) > 1:
+        raise SystemExit("Specify at most one trial")
+    trial = trials[0] if trials else None
+    tag = profile_tag("--repeat" in sys.argv[2:], trial)
     paths = sorted(Path(sys.argv[1]).glob("*gain-traces/*.log"))
     if not paths:
         raise SystemExit("No diagnostic traces found")
-    if "--compare-audio" in sys.argv[2:]:
-        print(json.dumps(compare_profile(Path(sys.argv[1])), indent=2))
+    if "--event-differences" in sys.argv[2:]:
+        traces = []
+        for mode in ("native", "wrapped"):
+            candidates = [read_trace(path) for path in (Path(sys.argv[1]) / f"{mode}{tag}-gain-traces").glob("*.log")]
+            candidates = [item for item in candidates if sum(kind == 3 for kind, _, _ in item[1]) >= 10]
+            if len(candidates) != 1:
+                raise ValueError(f"Expected exactly one automated {mode} fixture")
+            traces.append(candidates[0])
+        print(json.dumps(differing_event_values(*traces), indent=2))
+    elif "--explain-frame" in sys.argv[2:]:
+        position = sys.argv.index("--explain-frame")
+        frame = int(sys.argv[position + 1])
+        result = {}
+        for mode in ("native", "wrapped"):
+            candidates = [read_trace(path) for path in (Path(sys.argv[1]) / f"{mode}{tag}-gain-traces").glob("*.log")]
+            candidates = [item for item in candidates if sum(kind == 3 for kind, _, _ in item[1]) >= 10]
+            if len(candidates) != 1:
+                raise ValueError(f"Expected exactly one automated {mode} fixture")
+            result[mode] = explain_frame(candidates[0], frame)
+        print(json.dumps(result, indent=2))
+    elif "--compare-audio" in sys.argv[2:]:
+        print(json.dumps(compare_profile(Path(sys.argv[1]), repeat="--repeat" in sys.argv[2:], trial=trial), indent=2))
     else:
         print(json.dumps([summarize(path) for path in paths], indent=2))

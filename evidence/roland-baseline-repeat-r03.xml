@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<d50_preparation component_sha256="315ea91afd19697214808eee356a9e6c790424e5e43becab9f73cdc81571b30f" worker_sha256="28a942384eb961f8f67316cbc35ad9e069538e6d0d38f0f57acb6afdba2db6da" wrapper_sha256="dfe30f1f41bf3e3d4595dece328c2197a8791912f4a9f593008f1089a7218930" lead_frames="4725" note_ticks="24" scope="FL CLI offline, one D-50 patch, one note, disposable profile; diagnostic worker" limitations="One stock attack invalid; small sample, native MIDI unobserved, diagnostic I/O may affect timing; no causal or realtime conclusion">
+  <run name="stock" project_sha256="f1f52b118b942d9ab3c2c2bc4d8de46d5ffffdb434c682181a84808634f7eecb" pcm_sha256="f535a3725c32c0232f8552ffc34bbf20ddf57727c0ed0e1af383710843372ff8" last_above_512="26019" frames="105131" note_peak="32" attack_frame="-1" attack_valid="false" worker_path_observed="false" normalized_rms_1_5_to_2_seconds="0.018109" />
+  <run name="enabled" project_sha256="69afda08cfe20173b5748c3b1b8cdcd7819f5ed568c31ecf285baf936c8dcd08" pcm_sha256="3d314e7d6eb0e22ff7e3b3d34ec02c53e15cb7bca10a9b6d8a76100e2a6aa6f7" last_above_512="75021" frames="166359" note_peak="6865" attack_frame="1685" attack_valid="true" worker_path_observed="true" preparation_frames_observed="4410" normalized_rms_1_5_to_2_seconds="0.019320" missed_frames="0">
+    <midi position="4725" offset="0" status="144" note="36" velocity="100" present="true" playing="true" />
+    <midi position="9450" offset="0" status="128" note="36" velocity="64" present="true" playing="true" />
+    <vst3_midi position="4725" offset="0" type="0" bus="0" channel="0" pitch="36" velocity="0.787401557" />
+    <vst3_midi position="9450" offset="0" type="1" bus="0" channel="0" pitch="36" velocity="0.503937006" />
+  </run>
+  <run name="stock-repeat-1" project_sha256="f1f52b118b942d9ab3c2c2bc4d8de46d5ffffdb434c682181a84808634f7eecb" pcm_sha256="92c88e52204ef1030332b9f0b6e67b2d1c8e98c10d1e5a232271b425ef8d2592" last_above_512="62898" frames="164981" note_peak="6611" attack_frame="1628" attack_valid="true" worker_path_observed="false" normalized_rms_1_5_to_2_seconds="0.015236" />
+  <run name="disabled" project_sha256="69afda08cfe20173b5748c3b1b8cdcd7819f5ed568c31ecf285baf936c8dcd08" pcm_sha256="554cec5466bc837d6dc4db127cd9fe63dab79ef0fc5106896c7e0da68277678f" last_above_512="62892" frames="169706" note_peak="6494" attack_frame="1595" attack_valid="true" worker_path_observed="true" preparation_frames_observed="0" normalized_rms_1_5_to_2_seconds="0.018146" missed_frames="0">
+    <midi position="4725" offset="0" status="144" note="36" velocity="100" present="true" playing="true" />
+    <midi position="9450" offset="0" status="128" note="36" velocity="64" present="true" playing="true" />
+    <vst3_midi position="4725" offset="0" type="0" bus="0" channel="0" pitch="36" velocity="0.787401557" />
+    <vst3_midi position="9450" offset="0" type="1" bus="0" channel="0" pitch="36" velocity="0.503937006" />
+  </run>
+  <run name="stock-repeat-2" project_sha256="f1f52b118b942d9ab3c2c2bc4d8de46d5ffffdb434c682181a84808634f7eecb" pcm_sha256="c517c6b4fbdf0114349f9442c99ecd40b8a995d2cb723ecabe58ee7cd431bd08" last_above_512="62902" frames="159862" note_peak="6585" attack_frame="1602" attack_valid="true" worker_path_observed="false" normalized_rms_1_5_to_2_seconds="0.015322" />
+  <run name="enabled-repeat" project_sha256="69afda08cfe20173b5748c3b1b8cdcd7819f5ed568c31ecf285baf936c8dcd08" pcm_sha256="b1ddb8bceb5d47449f0c28014569f3ca47a3c4b13afcd4bb671d416eb26ff0bf" last_above_512="73505" frames="170100" note_peak="6893" attack_frame="1597" attack_valid="true" worker_path_observed="true" preparation_frames_observed="4410" normalized_rms_1_5_to_2_seconds="0.018367" missed_frames="0">
+    <midi position="4725" offset="0" status="144" note="36" velocity="100" present="true" playing="true" />
+    <midi position="9450" offset="0" status="128" note="36" velocity="64" present="true" playing="true" />
+    <vst3_midi position="4725" offset="0" type="0" bus="0" channel="0" pitch="36" velocity="0.787401557" />
+    <vst3_midi position="9450" offset="0" type="1" bus="0" channel="0" pitch="36" velocity="0.503937006" />
+  </run>
+  <run name="stock-repeat-3" project_sha256="f1f52b118b942d9ab3c2c2bc4d8de46d5ffffdb434c682181a84808634f7eecb" pcm_sha256="0753d075181578663f8d18915886734c5ebc70cf7c8c82b1ac9946571e2652de" last_above_512="74907" frames="159469" note_peak="6605" attack_frame="1584" attack_valid="true" worker_path_observed="false" normalized_rms_1_5_to_2_seconds="0.017187" />
+  <run name="disabled-repeat" project_sha256="69afda08cfe20173b5748c3b1b8cdcd7819f5ed568c31ecf285baf936c8dcd08" pcm_sha256="4182c1f0386e3972bca9285af6b4566841c0cc163cdef72e685dc791ba2b93da" last_above_512="62893" frames="170297" note_peak="6536" attack_frame="1595" attack_valid="true" worker_path_observed="true" preparation_frames_observed="0" normalized_rms_1_5_to_2_seconds="0.018104" missed_frames="0">
+    <midi position="4725" offset="0" status="144" note="36" velocity="100" present="true" playing="true" />
+    <midi position="9450" offset="0" status="128" note="36" velocity="64" present="true" playing="true" />
+    <vst3_midi position="4725" offset="0" type="0" bus="0" channel="0" pitch="36" velocity="0.787401557" />
+    <vst3_midi position="9450" offset="0" type="1" bus="0" channel="0" pitch="36" velocity="0.503937006" />
+  </run>
+  <run name="stock-repeat-4" project_sha256="f1f52b118b942d9ab3c2c2bc4d8de46d5ffffdb434c682181a84808634f7eecb" pcm_sha256="6c062e647ba6e089b1c179077fd0a3fe478ba95322d75b968384fd170865cbbc" last_above_512="62902" frames="159862" note_peak="6670" attack_frame="1602" attack_valid="true" worker_path_observed="false" normalized_rms_1_5_to_2_seconds="0.015206" />
+</d50_preparation>

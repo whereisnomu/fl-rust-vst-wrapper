@@ -6,6 +6,7 @@ import unittest
 import menu_bridge as menu
 import recover_native as recovery
 import tail_effect_project as lab
+import gain_trace_report as trace_report
 
 
 class EffectProject(unittest.TestCase):
@@ -111,6 +112,54 @@ class EffectProject(unittest.TestCase):
             self.assertEqual(json.loads(archive.read("state.json"))["model"]["gain"], "0")
         with self.assertRaises(ValueError):
             lab.gain_state(result, "1")
+
+
+class GainTraceExplanation(unittest.TestCase):
+    def test_analysis_trial_tag_matches_experiment_and_rejects_bad_names(self):
+        self.assertEqual(trace_report.profile_tag(trial="3"), "-auto-shared-trial-3")
+        self.assertEqual(trace_report.profile_tag(repeat=True, trial="3"), "-auto-shared-repeat-trial-3")
+        for trial in ("", "0", "01", "1000", "1/..", "１２"):
+            with self.subTest(trial=trial), self.assertRaises(ValueError):
+                trace_report.profile_tag(trial=trial)
+
+    def test_trial_names_are_bounded_and_cannot_escape_profile(self):
+        try:
+            from tail_dynamic_automation import automation_tag
+        except ModuleNotFoundError as error:
+            if error.name == 'fl_studio_mcp':
+                self.skipTest('FL experiment runtime is unavailable')
+            raise
+        self.assertEqual(automation_tag(['--shared-gain', '--gain-trace', '--trial=1']), '-auto-shared-trial-1')
+        for flags in (['--trial=0'], ['--trial=01'], ['--trial=1/..'], ['--trial=1000'],
+                      ['--trial=1', '--trial=2'], ['--repeat', '--repeat']):
+            with self.subTest(flags=flags), self.assertRaises(ValueError):
+                automation_tag(flags)
+
+    def test_event_differences_keep_duplicate_points_and_missing_points(self):
+        header = {"version": "2", "dropped": "0"}
+        native = (header, [(8, 100, 1.0), (3, 110, 0.5), (3, 120, 0.2), (3, 120, 0.3)])
+        wrapped = (header, [(8, 200, 1.0), (3, 210, 1.0), (3, 220, 0.2), (3, 230, 0.4)])
+        self.assertEqual(trace_report.differing_event_values(native, wrapped), [
+            {"relative_frame": 10, "native": [0.5], "wrapped": [1.0]},
+            {"relative_frame": 20, "native": [0.2, 0.3], "wrapped": [0.2]},
+            {"relative_frame": 30, "native": [], "wrapped": [0.4]},
+        ])
+        with self.assertRaises(ValueError):
+            trace_report.differing_event_values(native, ({"version": "2", "dropped": "1"}, []))
+
+    def test_controller_store_and_next_event(self):
+        rows = [(8, 100, 0.1), (5, 110, 0.9), (7, 0, 0.8),
+                (1, 120, 0.0), (2, 120, 0.8), (3, 130, 0.7), (3, 140, 0.8)]
+        result = trace_report.explain_frame(({"version": "2", "dropped": "0"}, rows), 25)
+        self.assertEqual(result["last_completed_store_in_trace"]["kind"], "controller_store")
+        self.assertEqual(result["read"]["relative_frame"], 20)
+        self.assertEqual(result["next_event"]["relative_frame"], 30)
+        self.assertEqual(result["next_matching_value_event"]["relative_frame"], 40)
+        self.assertEqual(result["events_since_read"], [])
+
+    def test_rejects_incomplete_trace(self):
+        with self.assertRaises(ValueError):
+            trace_report.explain_frame(({"version": "2", "dropped": "1"}, []), 0)
 
 
 if __name__ == "__main__":

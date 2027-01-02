@@ -839,7 +839,7 @@ impl<B: Backend> IEditControllerTrait for Shell<B> {
         value
     }
     unsafe fn getParamNormalized(&self, id: u32) -> f64 {
-        if Self::mapped_parameter(id) {
+        let value = if Self::mapped_parameter(id) {
             if (id - MIDI_PARAM_BASE) % MIDI_CONTROLLERS == 129 {
                 8192.0 / 16383.0
             } else {
@@ -847,11 +847,14 @@ impl<B: Backend> IEditControllerTrait for Shell<B> {
             }
         } else {
             self.backend.get_param(id)
-        }
+        };
+        #[cfg(feature = "latency-trace")]
+        self.trace_lifecycle(&format!("get_param_normalized id={id} value={value:.17}"));
+        value
     }
     unsafe fn setParamNormalized(&self, id: u32, value: f64) -> tresult {
         #[cfg(feature = "latency-trace")]
-        self.trace_lifecycle("set_param_normalized");
+        self.trace_lifecycle(&format!("set_param_normalized id={id} value={value:.17}"));
         // MIDI values reach the processor through inputParameterChanges.
         if Self::mapped_parameter(id) && value.is_finite() {
             return kResultOk;

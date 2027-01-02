@@ -15,19 +15,31 @@ from check_fl_session import running
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def automation_tag(flags):
+    fixed = {'--repeat', '--shared-gain', '--gain-trace'}
+    trials = [flag for flag in flags if flag.startswith('--trial=')]
+    if len(flags) != len(set(flags)) or len(trials) > 1 or any(flag not in fixed and flag not in trials for flag in flags):
+        raise ValueError('Invalid automation flags')
+    trial = ''
+    if trials:
+        number = trials[0].removeprefix('--trial=')
+        if not number.isascii() or not number.isdigit() or not 1 <= int(number) <= 999 or str(int(number)) != number:
+            raise ValueError('Trial must be an integer from 1 to 999 without leading zeros')
+        trial = '-trial-' + number
+    return '-auto' + ('-shared' if '--shared-gain' in flags else '') + ('-repeat' if '--repeat' in flags else '') + trial
+
+
 def main():
     out = Path(sys.argv[1]).resolve(strict=True)
     flags = sys.argv[2:]
-    if len(flags) != len(set(flags)) or any(flag not in ('--repeat', '--shared-gain', '--gain-trace') for flag in flags):
-        raise ValueError('Usage: tail_dynamic_automation.py profile-directory [--shared-gain] [--repeat] [--gain-trace]')
+    tag = automation_tag(flags)
     shared_gain = '--shared-gain' in flags
-    tag = '-auto' + ('-shared' if shared_gain else '') + ('-repeat' if '--repeat' in flags else '')
     if not out.is_relative_to((ROOT / 'target').resolve()) or not (out / 'userdata').is_dir():
         raise ValueError('Expected an existing disposable profile inside target')
     if running():
         raise RuntimeError('FL or a worker is already running')
     names = [out / f'{mode}{tag}{suffix}' for mode in ('native', 'wrapped')
-             for suffix in ('.flp', '.wav', '-trace.log', '-engine.log')]
+             for suffix in ('.flp', '.wav', '-trace.log', '-engine.log', '-gain-traces')]
     if any(path.exists() for path in names):
         raise FileExistsError('Refusing to overwrite an existing automation result')
     for mode in ('native', 'wrapped'):

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<vst2_context_regression protocol="6" scope="offline synthetic effect through separate worker, no FL" limitations="No realtime, FL Studio, third-party VST2, or complete numeric-field coverage" mode="values">
+  <artifact path="target\context-values-build\release\fl-audio-regression.exe" sha256="b1084e0c51419dd9efc3c931f79110098ef01ea1556bfe90b42bd62466d51212" />
+  <artifact path="target\vst2-context-values.dll" sha256="7215246d59a9a11b64558bd399c3a51ba4c05534ce9316bede1ad062e4626fc0" />
+  <artifact path="target\vst2-context-values-x86.dll" sha256="396cff338406eeb52a0b4bcf352f74623cd3ea28c4457dd8519e46e1151c05c8" />
+  <artifact path="target\vst2-context-test\fl-wrapper-worker.exe" sha256="b5f8edfa2386b936e2459824c1112dda41d1fe8a36332314c411b43b9fc90788" />
+  <artifact path="target\vst2-context-test\fl-wrapper-worker-x86.exe" sha256="1af7e15b358a0997e50baaed6d91e3d89e61c3a99e188620a4c2b66be0a8db77" />
+  <artifact path="fixture\vst2_context_values.rs" sha256="1729d36dd33be736a8eed569ef30c467ea656e669248d6948f959cfaa2b6a249" />
+  <run architecture="64" result="pass" observed="context_values=pass cases=5 missed_frames=0" />
+  <run architecture="32" result="pass" observed="context_values=pass cases=5 missed_frames=0" />
+</vst2_context_regression>
