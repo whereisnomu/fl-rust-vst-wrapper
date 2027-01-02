@@ -78,6 +78,21 @@
       <strict_gate_control sample_rate="44100" cut_passed="true" leave_failed="true" both_reports_saved="true">Run --expect-identical on Cut remainder, then on Leave remainder. The latter fails due to extra frames even though the shared PCM16 is identical.</strict_gate_control>
       <result>FL's choice of remainder mode isolates the length difference for this state. Changing Trim PDC delay changes the data at the start of the bridge WAV but leaves the total length difference intact. The test does not identify which signal or scheduling condition leads FL to choose a different endpoint in Leave remainder.</result>
     </export_boundary_control>
+    <offline_geometry_control sample_rate="44100" base_commit="f5f299c"
+                              shell_sha256="bb770ef9138510c1f0cda4c4d48d2be91fe5629323d0fdf7c4e9b3cbccaa40b1"
+                              worker_sha256="2474d3785413576671633a60af608297df29dfe99d1d024f3ddfd8a0bed4d08e">
+      <method>Keep BD Decay 255, Leave remainder and Trim PDC delay. In a detached diagnostic build, vary the offline window at engine setup and at the offline slicing loop. Reuse the production worker. Confirm both the endpoint geometry and the latency seen by FL Studio from independent logs. Use the existing 3584-frame host trace as the reference. Each new pair uses the same component state, stock FLP bytes and PCM16 settings in the same disposable profile layout.</method>
+      <stock frames="146475" pcm_sha256="f1c4e2306e91420122a70bc28e3a9fe3031a966c7a9600fa2efd755abec46e9c"/>
+      <wrapped window="1536" quantum="256" latency="1792" frames="146869" extra_frames="394" extra_nonzero_frames="211"
+               pcm_sha256="5bdd0e6791055609b62a6c004e581a89327b176eed3aeee8ed88d0225beea9ba"/>
+      <wrapped window="3072" quantum="512" latency="3584" frames="147262" extra_frames="787" extra_nonzero_frames="412"
+               pcm_sha256="c850764b8f83bfc9cd6bdda3c6606cf06be0d7e51b6c1cd709634e97d552690a"/>
+      <wrapped window="3584" quantum="512" latency="4096" frames="148247" extra_frames="1772" extra_nonzero_frames="779"
+               pcm_sha256="43aec392f56d632541d8cdcaed95de1f0ff115bbcb649767461cc4f09c00edcf" reference="true"/>
+      <wrapped window="4096" quantum="512" latency="4608" frames="150609" extra_frames="4134" extra_nonzero_frames="1423"
+               pcm_sha256="ec31f2e74d5310a67ad6fe380f0c8978d520642506c7d889f7c90ed975f2e6ca"/>
+      <result>All common PCM16 frames agree, all extra peaks are one PCM16 unit and both bridge loss counters are zero. FL queried 640 frames 21 times, 4608 frames five times, and the respective endpoint latency three times for each pair. The last two counts coincide at a 4096-frame window. No tail queries were observed. Geometry changes the cutoff even across the three cases with the same 512-frame worker quantum. The window and the reported latency varied together, so this test does not distinguish host compensation from audio delivery cadence. The reduced window was tested for one state at 44.1 kHz only and is not a production setting.</result>
+    </offline_geometry_control>
   </alternate_state>
   <result>The 441-frame control reproduces the previous bridge PCM. The 882-frame diagnostic case and all distribution pairs at 44.1 and 48 kHz match stock PCM. The release worker uses 20 ms of stopped processing for TR-808's offline stereo main-only route.</result>
   <limit>The FL comparison covers two component states, one note and a single output route at two sample rates. The worker's setup test checks the corresponding frame counts and that the workaround is excluded in live mode and for explicit multi-output. The alternate state's export length still differs. No render speedup is measured here.</limit>
