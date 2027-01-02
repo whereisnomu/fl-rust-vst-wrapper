@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tr808_midi component_sha256="a3d7b83c7c9eba3ceaf111695550bf4508164d1044631a319bb38821bb336523" wrapper_sha256="10f683642dda6d69c4ad73d90dec1c1ea37431364c0c1cf4f53c772d4b820ecb" worker_sha256="b5eacb31c6d7dfe3c663f1e77df5db4a2ba703e0d93172c3d1a57b3378fdea58" source_commit="92daf6dd24dfb81608908792cdd38f8b194a35f6">
+  <method>Two paired offline exports in FL Studio 26.2.2, 44.1 kHz PCM16. The bridge shell and diagnostic worker came from one release build. The pinned stock project was copied as-is. The wrapped project retained its original component and score; only the outer module path changed. Module enumeration found TR-808 in FL for the stock run and in the recorded diagnostic worker PID for the wrapped run. The temporary Shared data setting was restored after each pair.</method>
+  <run mode="stock" project_sha256="051da88638ef120c41a2b3047723c2829df2c884a6a5669df173a3710ccdbf7a" pcm_sha256="1c34fab0cbb97d7884ae3b96377aa3ff94fb619577c58b131d39c850e1eb6c1d" frames="75797" first_above_16="9" last_above_512="16829"/>
+  <run mode="wrapped" project_sha256="b27a73d78079253900c38437eb564a301dda90793f22f291efc5a43e335582ba" pcm_sha256="2908e6066340246b27c91ae1d34558bc712e5ba952aa1ac606f47ec540e05058" frames="75797" first_above_16="9" last_above_512="13663"/>
+  <repeat mode="stock" project_sha256="051da88638ef120c41a2b3047723c2829df2c884a6a5669df173a3710ccdbf7a" pcm_sha256="1c34fab0cbb97d7884ae3b96377aa3ff94fb619577c58b131d39c850e1eb6c1d" frames="75797" first_above_16="9" last_above_512="16829"/>
+  <repeat mode="wrapped" project_sha256="7e0b2083655267b1990836e4f859fc7ec30652dbcb08c4896319c500c083cdf3" pcm_sha256="2908e6066340246b27c91ae1d34558bc712e5ba952aa1ac606f47ec540e05058" frames="75797" first_above_16="9" last_above_512="13663" missed_blocks="0" missed_frames="0"/>
+  <wrapped_events>
+    <midi position="0" offset="0" status="144" note="36" velocity="100" present="true" playing="true"/>
+    <midi position="4725" offset="0" status="128" note="36" velocity="64" present="true" playing="true"/>
+    <vst3-midi position="0" offset="0" type="0" bus="0" channel="0" pitch="36" velocity="0.787401557"/>
+    <vst3-midi position="4725" offset="0" type="1" bus="0" channel="0" pitch="36" velocity="0.503937006"/>
+  </wrapped_events>
+  <standalone_comparison left_f32_sha256="c9b00e898be8662aa1cc9d85f5c3790a322ff625a3cb9d918b379fa96ad9bc1c" frames="32768" rate="44100" block="512" preparation_frames="441">
+    <method>The standalone worker-side VST3 host processed the same component, note events and nominal tempo at 44.1 kHz in stereo offline mode without FL or bridge IPC. For each FL WAV left channel, fit one zero-intercept least-squares gain to the same 32768 raw float32 samples. No time shift. Residual RMS and maximum absolute residual are in PCM16 units. The sample dump stays local.</method>
+    <fit mode="stock" gain="36720.6858388" correlation="0.967438276" residual_rms="405.281713" residual_max="3434.887035"/>
+    <fit mode="wrapped" gain="25533.6005746" correlation="0.999999964" residual_rms="0.288578" residual_max="0.503410"/>
+    <limit>The envelope difference is present in the standalone host relative to stock FL. This comparison does not expose the events or setup passed by FL to TR-808 in the stock route. Live playback was not measured.</limit>
+  </standalone_comparison>
+</tr808_midi>

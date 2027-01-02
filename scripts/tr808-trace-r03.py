@@ -1,0 +1,172 @@
+"""Trace one pinned TR-808 lab note in FL Studio with a matched diagnostic bundle."""
+import argparse
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import time
+import winreg
+import xml.etree.ElementTree as ET
+
+from check_fl_session import audio_summary, running
+from drum_pair import FL, ROOT, measure, samples
+from menu_bridge import CID, NAME, u32, varint
+from recover_native import fields, pack, require, unwrap
+from roland_pair import digest, last_signal
+from tail_effect_fl import bundle, load_script, redirect
+
+
+NATIVE_CID = bytes.fromhex("7519db54e0c17745806ad183dd44c1bc")
+COMPONENT = "a3d7b83c7c9eba3ceaf111695550bf4508164d1044631a319bb38821bb336523"
+SOURCE = {
+    "stock": ("off-0-1", "051da88638ef120c41a2b3047723c2829df2c884a6a5669df173a3710ccdbf7a"),
+    "wrapped": ("off-1-1", "a9b93b2122e46c2aee9f4b3c29c74543194aafd77b2a8d7e10ee9a36f1c51fcd"),
+}
+
+
+def project_event(project, cid):
+    require(project[14:22] == b"FLdt" + u32(len(project) - 22), "Unexpected FLP header")
+    require(project.count(cid) == 1, "Expected exactly one class match")
+    event = project.rindex(b"\x29\x01\xd5", 22, project.index(cid)) + 2
+    header = re.match(rb"[\x80-\xff]{0,4}[\x00-\x7f]", project[event + 1:event + 6])
+    require(header is not None, "Invalid plugin event size")
+    size = sum((byte & 127) << (7 * i) for i, byte in enumerate(header[0]))
+    start = event + 1 + len(header[0])
+    end = start + size
+    require(end <= len(project) and header[0] == varint(size), "Invalid plugin event bounds")
+    wrapper = fields(project[start:end], 8)
+    require(wrapper[52] == cid, "Unexpected plugin class")
+    return event, end, wrapper
+
+
+def projects(source, binary):
+    records = {mode: (source / folder / "tr-editor.flp").read_bytes()
+               for mode, (folder, _) in SOURCE.items()}
+    for mode, data in records.items():
+        require(digest(data) == SOURCE[mode][1], "Unexpected " + mode + " test project")
+    _, _, native = project_event(records["stock"], NATIVE_CID)
+    original = records["wrapped"]
+    start, end, outer = project_event(original, CID)
+    inner = fields(outer[53], 1)
+    component = fields(native[53], 1)[3]
+    require(unwrap(inner[3], native) == component and digest(component) == COMPONENT, "Different TR-808 state")
+    outer[55] = str(binary).encode()
+    body = pack(8, outer)
+    updated = original[:start] + b"\xd5" + varint(len(body)) + body + original[end:]
+    records["wrapped"] = updated[:18] + u32(len(updated) - 22) + updated[22:]
+    return records
+
+
+def observes_tr808(paths):
+    return any(Path(path).name == "tr-808.vst3" for path in paths)
+
+
+def trace_rows(folder, stem):
+    lines = (folder / (stem + ".log")).read_text().splitlines()
+    require(len(lines) == 2, f"Expected a single note pair in {stem}")
+    rows = [dict(part.split("=", 1) for part in line.split()) for line in lines]
+    for index, row in enumerate(rows):
+        require(int(row["position"]) + int(row["offset"]) == index * 4725
+                and int(row["offset"]) >= 0, f"Unexpected note timing in {stem}")
+        velocity = (100, 64)[index]
+        if stem == "midi":
+            require(row["note"] == "36" and row["status"] == str((144, 128)[index])
+                    and int(row["velocity"]) == velocity and row["present"] == row["playing"] == "true",
+                    "Unexpected worker MIDI")
+        else:
+            require(row["pitch"] == "36" and row["type"] == str(index)
+                    and row["bus"] == row["channel"] == "0"
+                    and abs(float(row["velocity"]) - velocity / 127) < 1e-6,
+                    "Unexpected VST3 event")
+    return rows
+
+
+def render(mode, folder, project, binary, worker, module_paths):
+    folder.mkdir()
+    log = folder / "engine.log"
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("FL_WRAPPER_", "FL_FIXTURE_"))}
+    env.update(LOCALAPPDATA=str(folder.parent / "localappdata"), FL_WRAPPER_TRACE=str(log),
+               FL_WRAPPER_TEST_MIDI_LOG=str(folder / "midi.log"),
+               FL_WRAPPER_TEST_VST3_MIDI_LOG=str(folder / "vst3-midi.log"))
+    observed, worker_modules = set(), set()
+    with subprocess.Popen([FL, "/R", "/Ewav", "/O" + str(folder), str(project)],
+                          env=env, creationflags=subprocess.CREATE_NO_WINDOW) as proc:
+        deadline = time.monotonic() + 100
+        try:
+            while proc.poll() is None:
+                observed.update(path.lower() for path in module_paths(proc.pid))
+                if log.exists():
+                    for pid in set(re.findall(r"load_ready pid=(\d+)", log.read_text(errors="replace"))):
+                        worker_modules.update(path.lower() for path in module_paths(int(pid)))
+                if time.monotonic() > deadline:
+                    raise TimeoutError(mode)
+                time.sleep(.07)
+            require(proc.returncode == 0, f"{mode}: FL exited with {proc.returncode}")
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait(timeout=10)
+    require(not running(), "Leftover FL/worker")
+    require((str(binary).lower() in observed) == (mode == "wrapped"), "Wrong FL wrapper module")
+    require(observes_tr808(observed) == (mode == "stock"), "Wrong TR-808 location")
+    row = ET.Element("run", mode=mode, project_sha256=digest(project.read_bytes()))
+    if mode == "wrapped":
+        require(str(worker).lower() in worker_modules and observes_tr808(worker_modules), "Wrong worker modules")
+        signal = re.findall(r"missed_blocks: (\d+), missed_frames: (\d+)", log.read_text())
+        require(bool(signal) and set(signal) == {("0", "0")}, "Missing or nonzero bridge loss counters")
+        row.attrib.update(missed_blocks="0", missed_frames="0")
+        for stem in ("midi", "vst3-midi"):
+            for event in trace_rows(folder, stem):
+                ET.SubElement(row, stem, event)
+    wav = folder / project.with_suffix(".wav").name
+    track = samples(wav)
+    row.attrib.update(audio_summary(str(wav)))
+    row.attrib.update(measure(track))
+    row.set("last_above_512", str(last_signal(track)))
+    print(row.attrib, flush=True)
+    return row
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--build", type=Path, default=ROOT / "target/tr808-trace-build/release")
+    parser.add_argument("--source", type=Path, default=ROOT / "target/tr-editor-r03")
+    args = parser.parse_args()
+    out = args.output.resolve()
+    require((ROOT / "target").resolve() in out.parents and not out.exists(), "Use a new folder under target")
+    require(not running(), "Close FL and finish other worker tests")
+    lab = load_script("tail_lab", "scripts/tail-fl-lab.py")
+    control = load_script("tail_control", "scripts/tail-fl-control.py")
+    wrapper = (args.build / "fl_wrapper.dll").resolve(strict=True)
+    worker = (args.build / "fl-wrapper-worker.exe").resolve(strict=True)
+    out.mkdir()
+    profile = out / "userdata"
+    shutil.copytree(lab.SOURCE, profile)
+    _, binary = bundle(out, NAME, wrapper, worker)
+    worker = binary.with_name(worker.name)
+    redirect(profile / "FL Studio/Presets/Plugin database/Installed", "Generators", NAME, binary)
+    report = ET.Element("tr808_midi", component_sha256=COMPONENT,
+                        wrapper_sha256=digest(binary.read_bytes()), worker_sha256=digest(worker.read_bytes()))
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER, lab.KEY, 0, winreg.KEY_READ | winreg.KEY_SET_VALUE) as key:
+        initial, kind = winreg.QueryValueEx(key, "Shared data")
+        temporary = str(profile) + "\\"
+        require(not running(), "FL started independently")
+        try:
+            winreg.SetValueEx(key, "Shared data", 0, kind, temporary)
+            for mode, data in projects(args.source, binary).items():
+                project = out / (mode + ".flp")
+                with project.open("xb") as file:
+                    file.write(data)
+                report.append(render(mode, out / mode, project, binary, worker, control.module_paths))
+                require(project.read_bytes() == data, "Test FLP changed")
+        finally:
+            require(winreg.QueryValueEx(key, "Shared data")[0] == temporary, "Shared data changed independently")
+            winreg.SetValueEx(key, "Shared data", 0, kind, initial)
+    ET.indent(report)
+    ET.ElementTree(report).write(out / "result.xml", encoding="utf-8", xml_declaration=True)
+
+
+if __name__ == "__main__":
+    main()
