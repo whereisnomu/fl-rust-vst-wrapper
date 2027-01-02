@@ -46,11 +46,18 @@
         <link href="evidence/export-r02-host.xml">Повтор шести сценариев Kontakt через VST3</link>
       </evidence>
     </task>
-    <task id="R03" status="planned" depends="R01">
+    <task id="R03" status="active" depends="R01">
       <title>Контроль живого звука и экспорта</title>
       <scope>scripts/roland_pair.py, scripts/kontakt_pair.py, vendor/vst-audio-worker-sys</scope>
       <action>Разобрать FL-016 на одной ноте D-50 с фиксированным отпусканием и эффектами. Для FL-004 испытать совместимое состояние Portable при наличии. Повторить TR, Phase Plant и сравнение компенсации задержки с включённым и выключенным PDC.</action>
       <accept>Отдельно измерены атака, длительность, затухание, смещение и потерянные блоки. Проверить контроль с импульсом 512 кадров. Воспроизводимые расхождения дают поправку конкретному классу или исключение из поддерживаемого набора. Несовместимое состояние остаётся отрицательным тестом.</accept>
+      <evidence>
+        <link href="evidence/drums-r03.xml">Повтор пяти TR в FL Studio: начало сигнала в пределах одного кадра, длина WAV различается</link>
+        <link href="evidence/phase-r03.xml">Четыре экспорта Phase Plant: пустой и звучащий патчи VST2 и VST3</link>
+        <link href="evidence/tail-fl-control-r03.xml">Штатный и мостовой тракт с включённой и выключенной PDC в FL Studio</link>
+        <link href="evidence/roland-baseline-repeat-r03.xml">Разброс длительности хвоста D-50 между штатными повторами</link>
+      </evidence>
+      <remaining>Проверить повторяемость различий хвоста TR на отдельных ударах. Продолжить диагностику D-50, проверить живой звук и совместимое состояние Kontakt Portable при наличии.</remaining>
     </task>
     <task id="R04" status="planned" depends="">
       <title>Редакторы и первое нажатие</title>
