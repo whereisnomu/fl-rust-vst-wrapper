@@ -65,6 +65,8 @@ struct ModuleLibrary {
     library: Library,
     exit: Option<unsafe extern "system" fn() -> bool>,
 }
+const TR_808_CLASS: u128 = 0x7519db54e0c17745806ad183dd44c1bc;
+
 // These Roland instruments stop writing the main mix if their other stereo
 // buses are disabled. Keep the public stereo layout and discard the extra
 // outputs inside the worker. Never change an explicit multi-output selection.
@@ -75,7 +77,7 @@ fn drum_outputs(id: [u8; 16], setup: &vst_audio_protocol::ProcessingSetup) -> us
         0x14ff5ca72dd4714d92e5f0bc285d2efb
             | 0xa5b9717cbcadee4694ef643a685c4041
             | 0x305042b0a813614896fe26016b698fd9
-            | 0x7519db54e0c17745806ad183dd44c1bc
+            | TR_808_CLASS
             | 0x6bf6e591ec71f8498c4e32bf03b26562
     ) && setup.inputs.is_empty()
         && matches!(buses.len(), 8 | 12)
@@ -93,6 +95,28 @@ fn preparation_frames(id: [u8; 16], setup: &vst_audio_protocol::ProcessingSetup)
         return 0;
     }
     if drum_outputs(id, setup) != 0 {
+        if u128::from_be_bytes(id) == TR_808_CLASS {
+            // In FL's offline export the first hit decays too quickly after
+            // 10 ms of stopped processing. At 44.1 kHz 20 ms matched stock PCM.
+            let frames = setup.sample_rate.div_ceil(50) as usize;
+            #[cfg(feature = "__test-d50-preparation-switch")]
+            let frames = {
+                use std::io::Write;
+                let frames = std::env::var("FL_WRAPPER_TEST_TR808_PREPARATION_FRAMES")
+                    .ok()
+                    .and_then(|value| value.parse::<usize>().ok())
+                    .filter(|&value| value <= setup.sample_rate as usize)
+                    .unwrap_or(frames);
+                if let Some(path) = std::env::var_os("FL_WRAPPER_TEST_PREPARATION_LOG") {
+                    if let Ok(mut log) = std::fs::OpenOptions::new().create(true).append(true).open(path)
+                    {
+                        let _ = writeln!(log, "tr808_preparation_frames={frames}");
+                    }
+                }
+                frames
+            };
+            return frames;
+        }
         return setup.sample_rate.div_ceil(100) as usize;
     }
     // D-50 can silence the first note even with 10 ms of stopped processing.
@@ -2202,18 +2226,24 @@ mod drum_tests {
                 })
                 .collect(),
         };
-        let id = 0x7519db54e0c17745806ad183dd44c1bcu128.to_be_bytes();
+        let id = TR_808_CLASS.to_be_bytes();
         assert_eq!(drum_outputs(id, &setup), 22);
-        assert_eq!(preparation_frames(id, &setup), 441);
+        assert_eq!(preparation_frames(id, &setup), 882);
+        setup.sample_rate = 48000;
+        assert_eq!(preparation_frames(id, &setup), 960);
+        setup.offline = false;
+        assert_eq!(preparation_frames(id, &setup), 0);
+        setup.offline = true;
+        setup.sample_rate = 44100;
         assert_eq!(drum_outputs([0; 16], &setup), 0);
         setup.outputs[3].active = true;
         assert_eq!(drum_outputs(id, &setup), 0);
+        assert_eq!(preparation_frames(id, &setup), 0);
         setup.outputs[3].active = false;
         setup.outputs.truncate(8);
-        assert_eq!(
-            drum_outputs(0x14ff5ca72dd4714d92e5f0bc285d2efbu128.to_be_bytes(), &setup),
-            14
-        );
+        let other_drum = 0x14ff5ca72dd4714d92e5f0bc285d2efbu128.to_be_bytes();
+        assert_eq!(drum_outputs(other_drum, &setup), 14);
+        assert_eq!(preparation_frames(other_drum, &setup), 441);
         setup.outputs[7].layout.arrangement = 0;
         assert_eq!(drum_outputs(id, &setup), 0);
         setup.outputs.truncate(2);

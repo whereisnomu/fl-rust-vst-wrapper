@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tr808_preparation issue="FL-026" fl_version="26.2.2" sample_rate="44100" pcm="s16le-stereo"
+                   component_sha256="a3d7b83c7c9eba3ceaf111695550bf4508164d1044631a319bb38821bb336523">
+  <method>Run scripts/tr808-trace-r03.py in fresh FL processes with a disposable Shared data profile. Each pair exports one note 36 with the same component state and Position Lock to DAW off. Only the diagnostic worker's stopped preparation length varies across the three diagnostic pairs. The lab checks module paths and bridge loss counters, and restores Shared data after each pair. The two distribution pairs use the local release shell and worker built with default features and --no-event-trace.</method>
+  <metric>All exports contain 75797 frames. Onset is the first frame where either absolute PCM16 channel exceeds 16. Decay is the last frame where either exceeds 512. Hashes cover the full interleaved PCM without time or gain correction.</metric>
+  <stock onset="9" decay="16829" peak="7878"
+         pcm_sha256="1c34fab0cbb97d7884ae3b96377aa3ff94fb619577c58b131d39c850e1eb6c1d"/>
+  <diagnostic shell_sha256="ad7b4e68e51381e470d7c61b640395d0223d2f80b1e1e79334c2041a159c69ad"
+              worker_sha256="5bdedde4596e3964188bac6c0a9f67e7b9f0fe01d5941cc1f1537a3976756adc"
+              missed_blocks="0" missed_frames="0">
+    <wrapped preparation_frames="441" onset="9" decay="13663" peak="7860"
+             pcm_sha256="2908e6066340246b27c91ae1d34558bc712e5ba952aa1ac606f47ec540e05058"/>
+    <wrapped preparation_frames="1024" onset="10" decay="16830" peak="7877"
+             pcm_sha256="668bc33dfd9ea63d4e9057b1a1250e6ac581d58df7fb612d2a54863ecdf26eae"/>
+    <wrapped preparation_frames="882" onset="9" decay="16829" peak="7878"
+             pcm_sha256="1c34fab0cbb97d7884ae3b96377aa3ff94fb619577c58b131d39c850e1eb6c1d"/>
+  </diagnostic>
+  <distribution shell_sha256="23346792dc4bdf0eec7cac41645c0be58146d5afbc13d81e88efd150f42b4083"
+                worker_sha256="2474d3785413576671633a60af608297df29dfe99d1d024f3ddfd8a0bed4d08e">
+    <pair index="1" stock_and_wrapped_pcm_sha256="1c34fab0cbb97d7884ae3b96377aa3ff94fb619577c58b131d39c850e1eb6c1d"
+          missed_blocks="0" missed_frames="0"/>
+    <pair index="2" stock_and_wrapped_pcm_sha256="1c34fab0cbb97d7884ae3b96377aa3ff94fb619577c58b131d39c850e1eb6c1d"
+          missed_blocks="0" missed_frames="0"/>
+  </distribution>
+  <result>The 441-frame control reproduces the previous bridge PCM. The 882-frame case and both distribution pairs match stock PCM. The release worker uses 20 ms of stopped processing for TR-808's offline stereo main-only route.</result>
+  <limit>The FL comparison covers one component state, one note, a single output route and one sample rate. The worker's setup test checks the 48 kHz frame count and that the workaround is excluded in live mode and for explicit multi-output. No render speedup is measured here.</limit>
+</tr808_preparation>

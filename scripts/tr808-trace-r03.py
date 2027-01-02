@@ -82,17 +82,22 @@ def trace_rows(folder, stem):
     return rows
 
 
-def render(mode, folder, project, binary, worker, module_paths, *, host_notes, replay_note_fields):
+def render(mode, folder, project, binary, worker, module_paths, *, event_trace, host_notes,
+           replay_note_fields, preparation_frames):
     folder.mkdir()
     log = folder / "engine.log"
     env = {k: v for k, v in os.environ.items() if not k.startswith(("FL_WRAPPER_", "FL_FIXTURE_"))}
-    env.update(LOCALAPPDATA=str(folder.parent / "localappdata"), FL_WRAPPER_TRACE=str(log),
-               FL_WRAPPER_TEST_MIDI_LOG=str(folder / "midi.log"),
-               FL_WRAPPER_TEST_VST3_MIDI_LOG=str(folder / "vst3-midi.log"))
+    env.update(LOCALAPPDATA=str(folder.parent / "localappdata"), FL_WRAPPER_TRACE=str(log))
+    if event_trace and mode == "wrapped":
+        env.update(FL_WRAPPER_TEST_MIDI_LOG=str(folder / "midi.log"),
+                   FL_WRAPPER_TEST_VST3_MIDI_LOG=str(folder / "vst3-midi.log"))
     if host_notes and mode == "wrapped":
         env["FL_WRAPPER_LIFECYCLE_TRACE"] = str(folder / "host-notes.log")
     if replay_note_fields and mode == "wrapped":
         env["FL_WRAPPER_TEST_VST3_NOTE_FIELDS"] = "1,1"
+    if preparation_frames is not None and mode == "wrapped":
+        env["FL_WRAPPER_TEST_TR808_PREPARATION_FRAMES"] = str(preparation_frames)
+        env["FL_WRAPPER_TEST_PREPARATION_LOG"] = str(folder / "preparation.log")
     observed, worker_modules = set(), set()
     with subprocess.Popen([FL, "/R", "/Ewav", "/O" + str(folder), str(project)],
                           env=env, creationflags=subprocess.CREATE_NO_WINDOW) as proc:
@@ -120,11 +125,18 @@ def render(mode, folder, project, binary, worker, module_paths, *, host_notes, r
         signal = re.findall(r"missed_blocks: (\d+), missed_frames: (\d+)", log.read_text())
         require(bool(signal) and set(signal) == {("0", "0")}, "Missing or nonzero bridge loss counters")
         row.attrib.update(missed_blocks="0", missed_frames="0")
-        for stem in ("midi", "vst3-midi"):
-            for event in trace_rows(folder, stem):
-                if stem == "vst3-midi" and replay_note_fields:
-                    require(event.get("id") == event.get("flags") == "1", "Note field replay did not reach TR-808")
-                ET.SubElement(row, stem, event)
+        if preparation_frames is not None:
+            preparation = (folder / "preparation.log").read_text().splitlines()
+            require(set(preparation) == {f"tr808_preparation_frames={preparation_frames}"},
+                    "TR-808 did not receive the selected preparation length")
+            row.set("preparation_frames", str(preparation_frames))
+        if event_trace:
+            for stem in ("midi", "vst3-midi"):
+                for event in trace_rows(folder, stem):
+                    if stem == "vst3-midi" and replay_note_fields:
+                        require(event.get("id") == event.get("flags") == "1",
+                                "Note field replay did not reach TR-808")
+                    ET.SubElement(row, stem, event)
         if host_notes:
             lines = (folder / "host-notes.log").read_text().splitlines()
             notes = [line.split(" phase=process_note ", 1)[1]
@@ -153,7 +165,15 @@ def main():
     parser.add_argument("--host-notes", action="store_true", help="Require a shell with latency-trace enabled")
     parser.add_argument("--replay-note-fields", action="store_true",
                         help="Set the native note ID and flags to the values observed in the pinned FL project")
+    parser.add_argument("--preparation-frames", type=int,
+                        help="Set the diagnostic TR-808 worker's stopped preparation length")
+    parser.add_argument("--no-event-trace", action="store_true",
+                        help="Verify module paths, bridge counters and PCM on a distribution build")
     args = parser.parse_args()
+    if args.no_event_trace and (args.host_notes or args.replay_note_fields or args.preparation_frames is not None):
+        parser.error("--no-event-trace cannot be combined with diagnostic options")
+    require(args.preparation_frames is None or 0 <= args.preparation_frames <= 44100,
+            "Preparation frames must be between 0 and 44100")
     out = args.output.resolve()
     require((ROOT / "target").resolve() in out.parents and not out.exists(), "Use a new folder under target")
     require(not running(), "Close FL and finish other worker tests")
@@ -168,7 +188,8 @@ def main():
     worker = binary.with_name(worker.name)
     redirect(profile / "FL Studio/Presets/Plugin database/Installed", "Generators", NAME, binary)
     report = ET.Element("tr808_midi", component_sha256=COMPONENT,
-                        wrapper_sha256=digest(binary.read_bytes()), worker_sha256=digest(worker.read_bytes()))
+                        wrapper_sha256=digest(binary.read_bytes()), worker_sha256=digest(worker.read_bytes()),
+                        event_trace=str(not args.no_event_trace).lower())
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER, lab.KEY, 0, winreg.KEY_READ | winreg.KEY_SET_VALUE) as key:
         initial, kind = winreg.QueryValueEx(key, "Shared data")
         temporary = str(profile) + "\\"
@@ -180,8 +201,10 @@ def main():
                 with project.open("xb") as file:
                     file.write(data)
                 report.append(render(mode, out / mode, project, binary, worker, control.module_paths,
+                                     event_trace=not args.no_event_trace,
                                      host_notes=args.host_notes or args.replay_note_fields,
-                                     replay_note_fields=args.replay_note_fields))
+                                     replay_note_fields=args.replay_note_fields,
+                                     preparation_frames=args.preparation_frames))
                 require(project.read_bytes() == data, "Test FLP changed")
         finally:
             require(winreg.QueryValueEx(key, "Shared data")[0] == temporary, "Shared data changed independently")
