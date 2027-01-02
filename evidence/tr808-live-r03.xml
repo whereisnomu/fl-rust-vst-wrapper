@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<tr808_live issue="FL-026" fl_version="26.2.2" component_sha256="a3d7b83c7c9eba3ceaf111695550bf4508164d1044631a319bb38821bb336523">
+  <method>Two paired ordinary playback runs used fresh FL processes, the pinned single-hit project and the same TR-808 component state. An isolated Shared data profile was active during the runs and the original value was restored. The lab confirmed the TR-808 module in the FL process for stock and in the bridge worker for wrapped playback. It then started and stopped transport through the test instance's own main window. WASAPI captured only that FL process tree, with no endpoint fallback.</method>
+  <build shell_sha256="2aa7ee6e950107ed54a23a18c440a6ad58d089e82007848351726aaecd1cc844" worker_sha256="20dab6828ab745369e1bc8ecc50099acbf69bd369be35cc6bc31511902b5ffdc"/>
+  <metric sample_rate="48000" capture_frames="168000">Stereo float32 capture. Find onset when either absolute channel first exceeds 16/32768. In the first half-second from onset, measure peak, the last frame above 512/32768, and the last frame above 1/16 of that hit's peak. Late RMS is measured on the per-frame maximum of both absolute channels from 100 through 300 ms after onset.</metric>
+  <pair index="1" absolute_threshold_delta_frames="13" relative_threshold_delta_frames="4" late_rms_wrapped_to_stock="1.003106">
+    <stock capture_sha256="41edcc80e50f5a198642f79889a1b218ce2a6f2e5631fd704d0ae7858f7814df" peak="0.072919175" last_above_absolute="514" last_above_relative="2308" late_rms="0.000582409"/>
+    <wrapped capture_sha256="bb6f97805f30415c44a799fb30b40b7f84d3faf2647a8da39834c6cd272e832d" peak="0.072912328" last_above_absolute="527" last_above_relative="2312" late_rms="0.000584218" host_note_on="96256" host_note_off="100981" processed_blocks="1430"/>
+  </pair>
+  <pair index="2" absolute_threshold_delta_frames="14" relative_threshold_delta_frames="3" late_rms_wrapped_to_stock="0.997380">
+    <stock capture_sha256="b4db10a26f02e407e829068ed2fbf4c97eb053ee9843470241ee466a5d2f1965" peak="0.072911307" last_above_absolute="515" last_above_relative="2308" late_rms="0.000582366"/>
+    <wrapped capture_sha256="a67d512908b6d4f81605c0c2dcbd35baee4033aff6d33ed215c81df0ca7a9275" peak="0.072945468" last_above_absolute="529" last_above_relative="2311" late_rms="0.000580840" host_note_on="95232" host_note_off="99957" processed_blocks="1423"/>
+  </pair>
+  <result>The relative threshold crossings differ by 3–4 frames at 48 kHz. Late RMS differs by at most 0.32%. The large envelope difference seen in the prior offline export did not reproduce in these playback captures. The shell traced a single note 36 on/off pair 4725 host frames apart in both wrapped runs. During playback the periodic fallback counter stayed at its initial 5 and invalid stayed at 0.</result>
+  <limit>The live and offline measurements use different capture paths and sample formats. These captures do not establish sample-identical playback, end-to-end latency, or the cause of the offline difference. They cover one instrument state, one note and one machine.</limit>
+</tr808_live>

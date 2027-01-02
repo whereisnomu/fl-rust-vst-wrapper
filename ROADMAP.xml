@@ -58,6 +58,7 @@
         <link href="evidence/tr808-envelope-r03.xml">TR-808: расхождение начинается на атаке, отдельный прогон с блоками 128–4096 кадров</link>
         <link href="evidence/tr808-midi-r03.xml">TR-808: трассировка ноты в FL и сверка сигнала с отдельным хостом</link>
         <link href="evidence/tr808-host-notes-r03.xml">TR-808: контрольный экспорт и экспорт с исходными noteId и flags</link>
+        <link href="evidence/tr808-live-r03.xml">TR-808: две пары захватов живого проигрывания</link>
         <link href="evidence/phase-r03.xml">Четыре экспорта Phase Plant: пустой и звучащий патчи VST2 и VST3</link>
         <link href="evidence/tail-fl-control-r03.xml">Штатный и мостовой тракт с включённой и выключенной PDC в FL Studio</link>
         <link href="evidence/roland-baseline-repeat-r03.xml">Разброс длительности хвоста D-50 между штатными повторами</link>
