@@ -64,7 +64,7 @@
         <link href="evidence/tail-fl-control-r03.xml">Штатный и мостовой тракт с включённой и выключенной PDC в FL Studio</link>
         <link href="evidence/roland-baseline-repeat-r03.xml">Разброс длительности хвоста D-50 между штатными повторами</link>
       </evidence>
-      <remaining>Объяснить и устранить разницу в обрезке WAV при BD Decay 255 (FL-026). Продолжить диагностику D-50, проверить живой звук и совместимое состояние Kontakt Portable при наличии.</remaining>
+      <remaining>Объяснить и устранить разницу длины WAV в Leave remainder при BD Decay 255 (FL-026). Совпадение в Cut remainder и Wrap remainder подтверждено. Продолжить диагностику D-50, проверить живой звук и совместимое состояние Kontakt Portable при наличии.</remaining>
     </task>
     <task id="R04" status="planned" depends="">
       <title>Редакторы и первое нажатие</title>

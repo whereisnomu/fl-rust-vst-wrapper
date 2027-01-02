@@ -52,6 +52,32 @@
                         shell_sha256="67d1467330d855a73381179b7edb9a42c4decd84bd5ad8b4713e91ac557741a0"
                         worker_sha256="2474d3785413576671633a60af608297df29dfe99d1d024f3ddfd8a0bed4d08e">Rebuilt the shell with latency-trace and reused the distribution worker. Recorded FL's calls into the bridge shell. The trace does not cover the stock wrapper's calls or establish the reason for the different cutoff.</host_query_control>
     <result>The shared PCM agrees with the alternate state. The bridge exports 40.2 ms more at 44.1 kHz and 53.6 ms more at 48 kHz. The additional samples have magnitude at most one PCM16 unit. The original sample rate and Shared data path were restored.</result>
+    <export_boundary_control>
+      <method>Run the same alternate-state projects and distribution binaries. Temporarily set the LMBox string in FL Studio 26 General WAVRenderForm and WAVRenderForm (pattern) to 0 for Cut remainder, 1 for Leave remainder, or 2 for Wrap remainder. The FL command-line renderer reads these values on launch. Restore the original settings after the run. The two Cut remainder files at each rate are exact prefixes of the corresponding Leave remainder files. <link href="https://www.image-line.com/fl-studio-learning/fl-studio-online-manual/html/fformats_save_export.htm">FL Studio export modes</link>.</method>
+      <pair tail="cut" sample_rate="44100" frames="75600"
+            stock_and_wrapped_pcm_sha256="4ecd0b5210986d1cd5bb13bbec019a08481a8ef2bf135e7e1155a63f09ea3e52"
+            missed_blocks="0" missed_frames="0"/>
+      <pair tail="cut" sample_rate="48000" frames="82286"
+            stock_and_wrapped_pcm_sha256="08c456e285cf48d9be12482fedbdd4bc7307b5f313428a538acb39dbe86061ab"
+            missed_blocks="0" missed_frames="0"/>
+      <pair tail="wrap" sample_rate="44100" frames="75600"
+            stock_and_wrapped_pcm_sha256="7af65bbf3b729ab8d11ab2353cba2c91549984a5392a5d3905e88f61d37261e4"
+            missed_blocks="0" missed_frames="0"/>
+      <pair tail="wrap" sample_rate="48000" frames="82285"
+            stock_and_wrapped_pcm_sha256="4c0e1f6c0a6dc6338fa7216bc017032ec055c7f563a0ae06b644d8e66bd48c96"
+            missed_blocks="0" missed_frames="0"/>
+      <trim_pdc_control tail="leave" sample_rate="44100" LCBox="0" stock_frames="146475"
+                        wrapped_frames="148247" leading_zero_frames="4096" missed_blocks="0" missed_frames="0"
+                        wrapped_pcm_sha256="b91de68a983939ce89ac6e837a983ba526d3ffba14a79b18f02799e37f7e8552">Disabling the render trim left the stock WAV unchanged. The bridge WAV had the same total length as with trim enabled. After the 4096 zero frames, its PCM exactly matched the corresponding prefix of the bridge WAV with trim enabled.</trim_pdc_control>
+      <float_control tail="leave" sample_rate="44100" format="IEEE-float32-stereo"
+                     stock_frames="146475" wrapped_frames="148247" shared_different_frames="1"
+                     different_frame="0" shared_peak_difference="3.263e-13" extra_peak="2.024e-5"
+                     missed_blocks="0" missed_frames="0"
+                     stock_pcm_sha256="184b77c2795d9fa2240f3a7130a1b0137fcb03a6361c3719abe4d36de54cbb94"
+                     wrapped_pcm_sha256="8b115be568819a28d44aa2004491e510221e542bc1cd89e3bfb71c349c071f7d">Temporarily set WFBox to 2 in both render form keys and verify the RIFF format. The same length difference survives float export. All common frames from index 1 are bitwise identical. At index 0 the stock value is zero and the bridge channels are approximately -3.04e-13 and -3.26e-13. Both routes end on nonzero samples. Restore WFBox to 0.</float_control>
+      <strict_gate_control sample_rate="44100" cut_passed="true" leave_failed="true" both_reports_saved="true">Run --expect-identical on Cut remainder, then on Leave remainder. The latter fails due to extra frames even though the shared PCM16 is identical.</strict_gate_control>
+      <result>FL's choice of remainder mode isolates the length difference for this state. Changing Trim PDC delay changes the data at the start of the bridge WAV but leaves the total length difference intact. The test does not identify which signal or scheduling condition leads FL to choose a different endpoint in Leave remainder.</result>
+    </export_boundary_control>
   </alternate_state>
   <result>The 441-frame control reproduces the previous bridge PCM. The 882-frame diagnostic case and all distribution pairs at 44.1 and 48 kHz match stock PCM. The release worker uses 20 ms of stopped processing for TR-808's offline stereo main-only route.</result>
   <limit>The FL comparison covers two component states, one note and a single output route at two sample rates. The worker's setup test checks the corresponding frame counts and that the workaround is excluded in live mode and for explicit multi-output. The alternate state's export length still differs. No render speedup is measured here.</limit>

@@ -214,6 +214,8 @@ def main():
                         help="Set the diagnostic TR-808 worker's stopped preparation length")
     parser.add_argument("--no-event-trace", action="store_true",
                         help="Verify module paths, bridge counters and PCM on a distribution build")
+    parser.add_argument("--expect-identical", action="store_true",
+                        help="Fail after writing the report if the complete stock and bridge PCM differs")
     parser.add_argument("--rate", type=int, choices=(44100, 48000), default=44100,
                         help="Require this rate in the WAV header. Set FL's sample rate before running.")
     args = parser.parse_args()
@@ -264,6 +266,9 @@ def main():
     print(comparison, flush=True)
     ET.indent(report)
     ET.ElementTree(report).write(out / "result.xml", encoding="utf-8", xml_declaration=True)
+    if args.expect_identical:
+        require(comparison["longer"] == "none" and comparison["shared_different_frames"] == "0",
+                f"Full PCM differs: {comparison}")
 
 
 if __name__ == "__main__":
